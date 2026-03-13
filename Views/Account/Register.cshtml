@@ -42,7 +42,6 @@
                         <label class="form-label-custom" for="IdNumber">ID Number</label>
                         <input class="input-pill" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" />
                         <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
-                        <div class="invalid-feedback">ID Number is required.</div>
                     </div>
 
                     <!-- Name Row -->
@@ -51,7 +50,6 @@
                             <label class="form-label-custom" for="FirstName">First Name</label>
                             <input class="input-pill" asp-for="FirstName" type="text" />
                             <span asp-validation-for="FirstName" class="text-danger small mt-1 d-block"></span>
-                            <div class="invalid-feedback">First Name is required.</div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="MiddleName">Middle Name</label>
@@ -61,13 +59,11 @@
                             <label class="form-label-custom" for="LastName">Last Name</label>
                             <input class="input-pill" asp-for="LastName" type="text" />
                             <span asp-validation-for="LastName" class="text-danger small mt-1 d-block"></span>
-                            <div class="invalid-feedback">Last Name is required.</div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="Email">Email Address</label>
                             <input class="input-pill" asp-for="Email" type="email" />
                             <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
-                            <div class="invalid-feedback">A valid email address is required.</div>
                         </div>
                     </div>
 
@@ -98,7 +94,6 @@
                                 </select>
                             </div>
                             <span asp-validation-for="YearLevel" class="text-danger small mt-1 d-block"></span>
-                            <div class="invalid-feedback">Please select a year level.</div>
                         </div>
                     </div>
 
@@ -107,7 +102,6 @@
                         <label class="form-label-custom" for="Address">Home Address</label>
                         <input class="input-pill" asp-for="Address" type="text" placeholder="Unit, Street, Barangay, City" />
                         <span asp-validation-for="Address" class="text-danger small mt-1 d-block"></span>
-                        <div class="invalid-feedback">Home Address is required.</div>
                     </div>
 
                     <!-- Passwords -->
