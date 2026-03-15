@@ -1,0 +1,186 @@
+﻿
+
+// ====================== GENERAL DASHBOARD FUNCTIONS ======================
+        function updateStats() {
+            fetch('/Admin/GetStats')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('stat-total').textContent = data.totalStudents;
+                    document.getElementById('stat-current').textContent = data.currentlySitIn;
+                    document.getElementById('stat-sitin').textContent = data.totalSitIn;
+                })
+                .catch(err => console.error('Stats update failed:', err));
+}
+        setInterval(updateStats, 10000);
+
+        // ====================== ADMIN SEARCH ======================
+        const searchInput = document.getElementById('searchInput');
+        const studentsBody = document.getElementById('studentsBody');
+        const studentCount = document.getElementById('studentCount');
+        let searchTimer;
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    const query = this.value.trim();
+                    fetch(`/Admin/SearchStudents?search=${encodeURIComponent(query)}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            studentCount.textContent = data.length;
+                            if (data.length === 0) {
+                                studentsBody.innerHTML = `
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    No students found.
+                                </td>
+                            </tr>`;
+                                return;
+                            }
+
+                            studentsBody.innerHTML = data.map((s, i) => `
+                        <tr class="${i % 2 === 0 ? '' : 'row-alt'}">
+                            <td>${s.idNumber}</td>
+                            <td>${s.fullName}</td>
+                            <td>${s.yearLevel}</td>
+                            <td>${s.course}</td>
+                            <td>
+                                <span class="sessions-badge ${s.remainingSessions <= 5 ? 'sessions-low' : ''}">
+                                    ${s.remainingSessions}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="/Admin/EditStudent/${s.id}" class="btn-table-edit">
+                                        <span class="material-symbols-outlined" style="font-size:0.9rem;">edit</span>
+                                        Edit
+                                    </a>
+                                    <button class="btn-table-delete"
+                                            onclick="deleteStudent('${s.id}', '${s.fullName}')">
+                                        <span class="material-symbols-outlined" style="font-size:0.9rem;">delete</span>
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>`).join('');
+                        });
+                }, 300);
+            });
+}
+
+        function deleteStudent(id, name) {
+    if (!confirm(`Delete ${name}?`)) return;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/Admin/DeleteStudent';
+        form.innerHTML = `
+        <input type="hidden" name="id" value="${id}" />
+        <input type="hidden" name="__RequestVerificationToken"
+            value="${document.querySelector('input[name=__RequestVerificationToken]')?.value}" />`;
+        document.body.appendChild(form);
+        form.submit();
+}
+
+        // ====================== EDIT STUDENT PROGRESS BAR ======================
+        const sessionsInput = document.getElementById('sessionsInput');
+        const barFill = document.getElementById('sessionsBarFill');
+        const barLabel = document.getElementById('sessionsBarLabel');
+
+        if (sessionsInput) {
+            function updateBar(value) {
+                const val = Math.min(Math.max(parseInt(value) || 0, 0), 30);
+                const pct = (val / 30) * 100;
+                barFill.style.width = pct + '%';
+                barLabel.textContent = val + ' / 30';
+
+                if (val <= 5) barFill.style.backgroundColor = '#e11d48';
+                else if (val <= 15) barFill.style.backgroundColor = '#f97316';
+                else barFill.style.backgroundColor = '#bdf33c';
+            }
+
+    updateBar(sessionsInput.value);
+    sessionsInput.addEventListener('input', () => updateBar(sessionsInput.value));
+}
+
+        // ====================== SIT-IN FORM LOGIC (UPDATED WITH NAME FIELD) ======================
+        const idInput = document.getElementById('idNumberInput');
+        const studentNameInput = document.getElementById('studentFullNameInput');   // ← NEW
+        const studentFound = document.getElementById('studentFoundCard');
+        const studentNotFound = document.getElementById('studentNotFound');
+        const studentNameDisp = document.getElementById('studentName');
+        const studentCourse = document.getElementById('studentCourse');
+        const sessionsBox = document.getElementById('sessionsBox');
+        const sessionsCount = document.getElementById('sessionsCount');
+        const submitBtn = document.getElementById('submitBtn');
+        const idSpinner = document.getElementById('idSpinner');
+
+        let lookupTimer;
+
+        function resetLookup() {
+            studentFound.classList.remove('visible');
+        studentNotFound.classList.remove('visible');
+        sessionsCount.textContent = '— Sessions';
+        sessionsBox.classList.remove('sessions-low');
+        sessionsCount.classList.remove('low');
+        submitBtn.disabled = true;
+
+        // Clear the new name field when resetting
+        if (studentNameInput) studentNameInput.value = '';
+}
+
+        if (idInput) {
+            idInput.addEventListener('input', function () {
+                clearTimeout(lookupTimer);
+                resetLookup();
+
+                const id = this.value.trim();
+                if (id.length < 4) return;
+
+                idSpinner.classList.add('visible');
+
+                lookupTimer = setTimeout(async () => {
+                    try {
+                        const res = await fetch(`/Admin/LookupStudent?idNumber=${encodeURIComponent(id)}`);
+                        const data = await res.json();
+                        idSpinner.classList.remove('visible');
+
+                        if (data.found) {
+                            // Populate BOTH the card AND the new form field
+                            studentNameDisp.textContent = data.fullName;
+                            studentCourse.textContent = `${data.course} — Year ${data.yearLevel}`;
+                            studentNameInput.value = data.fullName;                    // ← THIS IS THE KEY LINE
+
+                            studentFound.classList.add('visible');
+                            studentNotFound.classList.remove('visible');
+
+                            const s = data.remainingSessions;
+                            sessionsCount.textContent = `${s} Session${s !== 1 ? 's' : ''}`;
+
+                            if (s <= 5) {
+                                sessionsBox.classList.add('sessions-low');
+                                sessionsCount.classList.add('low');
+                            } else {
+                                sessionsBox.classList.remove('sessions-low');
+                                sessionsCount.classList.remove('low');
+                            }
+
+                            submitBtn.disabled = s <= 0;
+
+                        } else {
+                            studentNotFound.classList.add('visible');
+                            studentFound.classList.remove('visible');
+                            submitBtn.disabled = true;
+                            if (studentNameInput) studentNameInput.value = '';   // clear on not found
+                        }
+                    } catch (e) {
+                        idSpinner.classList.remove('visible');
+                        if (studentNameInput) studentNameInput.value = '';
+                    }
+                }, 400);
+            });
+}
+
+// Optional: Clear everything on page load (in case of back/refresh)
+window.addEventListener('load', () => {
+    if (studentNameInput) studentNameInput.value = '';
+});

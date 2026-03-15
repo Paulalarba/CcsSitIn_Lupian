@@ -11,5 +11,6 @@ namespace ALARBA_SITIN_SYSTEM.Models
         public string Course { get; set; } = string.Empty;
         public string YearLevel { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
+        public int RemainingSessions { get; set; } = 30;
     }
 }

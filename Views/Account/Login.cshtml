@@ -91,11 +91,12 @@
                 </div>
 
                 @* Submit *@
-                <button class="btn-register-submit" type="submit">
-                    Sign In
-                    <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">login</span>
-                </button>
-
+                <form asp-controller="Admin" asp-action="Index" method="get">
+                    <button type="submit" class="btn-register-submit">
+                        Sign In
+                        <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">login</span>
+                    </button>
+                </form>
                 @* Register link *@
                 <div class="text-center">
                     <p style="color: #64748b; font-size: 0.875rem; margin: 0;">

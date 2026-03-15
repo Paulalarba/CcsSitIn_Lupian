@@ -1,6 +1,8 @@
+wwwroot\css\AdminDashboard.css
 wwwroot\css\login.css
 wwwroot\css\Register.css
 wwwroot\css\site.css
+wwwroot\css\SitInForm.css
 wwwroot\favicon.ico
 wwwroot\image\css logo.ico
 wwwroot\image\logo.png
@@ -66,69 +68,73 @@ wwwroot\lib\jquery\dist\jquery.slim.js
 wwwroot\lib\jquery\dist\jquery.slim.min.js
 wwwroot\lib\jquery\dist\jquery.slim.min.map
 wwwroot\lib\jquery\LICENSE.txt
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\css\login.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\css\Register.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\css\site.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\favicon.ico
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\image\css logo.ico
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\js\site.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\js\Validate.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.min.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\dist\additional-methods.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\dist\additional-methods.min.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\dist\jquery.validate.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\LICENSE.md
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.min.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.min.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.min.js
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.min.map
-Z:\TT501\ALARBAPA\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\LICENSE.txt
+wwwroot\js\Admin.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\AdminDashboard.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\login.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\Register.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\site.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\SitInForm.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\favicon.ico
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\image\css logo.ico
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\site.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\Validate.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation-unobtrusive\dist\jquery.validate.unobtrusive.min.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation-unobtrusive\LICENSE.txt
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\dist\additional-methods.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\dist\additional-methods.min.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\dist\jquery.validate.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\dist\jquery.validate.min.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery-validation\LICENSE.md
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.min.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.min.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.min.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.min.map
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\LICENSE.txt
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\Admin.js

@@ -1,0 +1,253 @@
+﻿using ALARBA_SITIN_SYSTEM.Models;
+using ALARBA_SITIN_SYSTEM.Models.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace ALARBA_SITIN_SYSTEM.Controllers
+{
+    [Authorize]
+    public class AdminController : Controller
+    {
+        private readonly ApplicationDbContext _db;
+        private readonly UserManager<ApplicationUser> _userManager;
+
+        public AdminController(ApplicationDbContext db, UserManager<ApplicationUser> userManager)
+        {
+            _db = db;
+            _userManager = userManager;
+        }
+
+        // ── Dashboard ──
+        public async Task<IActionResult> Index()
+        {
+            var model = new AdminDashboardViewModel
+            {
+                TotalStudents = await _db.Users.CountAsync(),
+                CurrentlySitIn = 0,
+                TotalSitIn = 0,
+                RecentAnnouncements = await _db.Announcements
+                    .OrderByDescending(a => a.CreatedAt)
+                    .Take(5)
+                    .ToListAsync()
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> PostAnnouncement(string content)
+        {
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                _db.Announcements.Add(new Announcement
+                {
+                    Content = content,
+                    PostedBy = "CCS Admin",
+                    CreatedAt = DateTime.Now
+                });
+                await _db.SaveChangesAsync();
+                TempData["AnnouncementSuccess"] = "Announcement posted successfully!";
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteAnnouncement(int id)
+        {
+            var ann = await _db.Announcements.FindAsync(id);
+            if (ann != null) { _db.Announcements.Remove(ann); await _db.SaveChangesAsync(); }
+            return RedirectToAction("Index");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetStats()
+        {
+            return Json(new
+            {
+                totalStudents = await _db.Users.CountAsync(),
+                currentlySitIn = 0,
+                totalSitIn = 0
+            });
+        }
+
+        // ── Students ──
+        public async Task<IActionResult> Students(string? search)
+        {
+            var query = _db.Users.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim().ToLower();
+                query = query.Where(u =>
+                    u.IdNumber.ToLower().Contains(search) ||
+                    u.FirstName.ToLower().Contains(search) ||
+                    u.LastName.ToLower().Contains(search) ||
+                    u.Course.ToLower().Contains(search));
+            }
+
+            var students = await query
+                .OrderBy(u => u.LastName)
+                .ToListAsync();
+
+            ViewBag.Search = search;
+            return View(students);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteStudent(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user != null)
+                await _userManager.DeleteAsync(user);
+
+            TempData["StudentSuccess"] = "Student deleted successfully.";
+            return RedirectToAction("Students");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResetAllSessions()
+        {
+            var users = await _db.Users.ToListAsync();
+            foreach (var u in users)
+                u.RemainingSessions = 30;
+
+            await _db.SaveChangesAsync();
+            TempData["StudentSuccess"] = "All sessions have been reset to 30.";
+            return RedirectToAction("Students");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditStudent(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null) return NotFound();
+
+            var model = new EditStudentViewModel
+            {
+                Id = user.Id,
+                IdNumber = user.IdNumber,
+                FirstName = user.FirstName,
+                MiddleName = user.MiddleName,
+                LastName = user.LastName,
+                Course = user.Course,
+                YearLevel = user.YearLevel,
+                Address = user.Address,
+                RemainingSessions = user.RemainingSessions
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditStudent(EditStudentViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByIdAsync(model.Id);
+            if (user == null) return NotFound();
+
+            user.FirstName = model.FirstName;
+            user.MiddleName = model.MiddleName;
+            user.LastName = model.LastName;
+            user.Course = model.Course;
+            user.YearLevel = model.YearLevel;
+            user.Address = model.Address;
+            user.RemainingSessions = model.RemainingSessions;
+
+            await _userManager.UpdateAsync(user);
+            TempData["StudentSuccess"] = "Student updated successfully.";
+            return RedirectToAction("Students");
+        }
+
+        // AJAX — search students without page reload
+        [HttpGet]
+        public async Task<IActionResult> SearchStudents(string? search)
+        {
+            var query = _db.Users.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim().ToLower();
+                query = query.Where(u =>
+                    u.IdNumber.ToLower().Contains(search) ||
+                    u.FirstName.ToLower().Contains(search) ||
+                    u.LastName.ToLower().Contains(search) ||
+                    u.Course.ToLower().Contains(search));
+            }
+
+            var students = await query
+                .OrderBy(u => u.LastName)
+                .Select(u => new {
+                    u.Id,
+                    u.IdNumber,
+                    fullName = u.LastName + ", " + u.FirstName +
+                               (u.MiddleName != null ? " " + u.MiddleName : ""),
+                    u.YearLevel,
+                    u.Course,
+                    u.RemainingSessions
+                })
+                .ToListAsync();
+
+            return Json(students);
+        }
+        [HttpGet]
+        public IActionResult SitIn()
+        {
+            return View(new SitInViewModel());
+        }
+
+        // AJAX: lookup student by ID number
+        [HttpGet]
+        public async Task<IActionResult> LookupStudent(string idNumber)
+        {
+            if (string.IsNullOrWhiteSpace(idNumber))
+                return Json(new { found = false });
+
+            var user = await _db.Users
+                .FirstOrDefaultAsync(u => u.IdNumber == idNumber);
+
+            if (user == null)
+                return Json(new { found = false });
+
+            return Json(new
+            {
+                found = true,
+                fullName = $"{user.LastName}, {user.FirstName}" +
+                           (user.MiddleName != null ? $" {user.MiddleName}" : ""),
+                remainingSessions = user.RemainingSessions,
+                course = user.Course,
+                yearLevel = user.YearLevel
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SitIn(SitInViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _db.Users
+                .FirstOrDefaultAsync(u => u.IdNumber == model.IdNumber);
+
+            if (user == null)
+            {
+                ModelState.AddModelError("IdNumber", "Student not found.");
+                return View(model);
+            }
+
+            if (user.RemainingSessions <= 0)
+            {
+                ModelState.AddModelError("IdNumber", "Student has no remaining sessions.");
+                return View(model);
+            }
+
+            // Deduct one session
+            user.RemainingSessions--;
+            await _db.SaveChangesAsync();
+
+            TempData["SitInSuccess"] = $"{user.FirstName} {user.LastName} has been logged in to {model.Lab}.";
+            return RedirectToAction("Index");
+        }
+    }
+}

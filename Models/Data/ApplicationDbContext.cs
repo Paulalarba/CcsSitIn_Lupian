@@ -10,5 +10,16 @@ namespace ALARBA_SITIN_SYSTEM.Models.Data
             : base(options)
         {
         }
+
+        public DbSet<Announcement> Announcements { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<ApplicationUser>()
+                .HasIndex(u => u.IdNumber)
+                .IsUnique();
+        }
     }
 }

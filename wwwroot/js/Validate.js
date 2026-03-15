@@ -101,8 +101,7 @@
                 showError(fields.Email.el, "Please enter a valid email address.");
                 isValid = false;
             }
-
-            // Check password length
+            
             if (fields.Password.el && fields.Password.el.value.length > 0 &&
                 fields.Password.el.value.length < 6) {
                 showError(fields.Password.el, "Password must be at least 6 characters.");

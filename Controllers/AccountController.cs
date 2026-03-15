@@ -1,4 +1,5 @@
 ﻿using ALARBA_SITIN_SYSTEM.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,7 +10,6 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
 
-        // Constructor - this is where DI happens
         public AccountController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager)
@@ -18,15 +18,13 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             _signInManager = signInManager;
         }
 
-        // Optional: remove or keep if you need a default page
-        public IActionResult Index()
-        {
-            return View();
-        }
-
         [HttpGet]
         public IActionResult Login()
         {
+            // If already logged in, skip login page
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "Admin");
+
             return View(new LoginViewModel());
         }
 
@@ -44,7 +42,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             if (result.Succeeded)
             {
-                return RedirectToAction("Index", "Home");
+                // ← redirect to Admin Dashboard
+                return RedirectToAction("Index", "Admin");
             }
 
             ModelState.AddModelError(string.Empty, "Invalid ID Number or password.");
@@ -80,7 +79,6 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             if (result.Succeeded)
             {
-                // DO NOT sign in — redirect to login with success message
                 TempData["SuccessMessage"] = $"Account created successfully! Welcome, {model.FirstName}. Please log in.";
                 return RedirectToAction("Login", "Account");
             }
@@ -92,5 +90,18 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             return View(model);
         }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Login", "Account");
+
+
+
+        }
+
+
     }
 }

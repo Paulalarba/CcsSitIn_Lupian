@@ -1,0 +1,339 @@
+﻿/* ══════════════════════════════════════
+   SIT-IN FORM PAGE
+══════════════════════════════════════ */
+
+/* Page backdrop — sits below the sticky header */
+.modal-backdrop-custom {
+    min-height: calc(100dvh - 4.5rem);
+    background: rgba(15, 35, 35, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+/* ── Modal Card ── */
+.sitin-modal {
+    background: #fcfaf2;
+    border-radius: 1.25rem;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 24px 64px rgba(15, 35, 35, 0.14);
+    border: 1px solid rgba(15, 35, 35, 0.07);
+    overflow: hidden;
+}
+
+/* ── Modal Header ── */
+.sitin-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid rgba(15, 35, 35, 0.08);
+    background: #fff;
+}
+
+.sitin-modal-icon {
+    width: 44px;
+    height: 44px;
+    background: #0f2323;
+    border-radius: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+    .sitin-modal-icon .material-symbols-outlined {
+        color: #bdf33c;
+        font-size: 1.35rem;
+    }
+
+.sitin-modal-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f2323;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+.sitin-modal-subtitle {
+    font-size: 0.775rem;
+    color: rgba(15, 35, 35, 0.45);
+    margin: 0;
+}
+
+.btn-close-modal {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(15, 35, 35, 0.3);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+}
+
+    .btn-close-modal:hover {
+        background: rgba(15, 35, 35, 0.06);
+        color: #0f2323;
+    }
+
+/* ── Modal Body ── */
+.sitin-modal-body {
+    padding: 1.75rem 2rem 2rem;
+}
+
+/* ── Field Labels ── */
+.sitin-field-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: rgba(15, 35, 35, 0.5);
+    margin-bottom: 0.4rem;
+    display: block;
+}
+
+/* ── Inputs ── */
+.sitin-input-wrap {
+    position: relative;
+}
+
+.sitin-input-icon {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(15, 35, 35, 0.3);
+    font-size: 1.15rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.sitin-input {
+    width: 100%;
+    height: 50px;
+    padding: 0 1rem 0 3rem;
+    background: #fff;
+    border: 1.5px solid rgba(15, 35, 35, 0.1);
+    border-radius: 0.75rem;
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    color: #0f2323;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+    .sitin-input:focus {
+        border-color: #bdf33c;
+        box-shadow: 0 0 0 3px rgba(189, 243, 60, 0.2);
+        background: #fff;
+    }
+
+    .sitin-input:disabled {
+        background: #f8fafc;
+        color: #94a3b8;
+        cursor: not-allowed;
+        border-color: rgba(15, 35, 35, 0.06);
+    }
+
+    .sitin-input.is-invalid {
+        border-color: #e11d48;
+        box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
+    }
+
+select.sitin-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%230f2323' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 1.25em;
+    background-color: #fff;
+    padding-right: 2.5rem;
+}
+
+/* ── Loading Spinner ── */
+.id-spinner {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+}
+
+    .id-spinner.visible {
+        display: block;
+    }
+
+/* ── Student Found Card ── */
+.student-info-card {
+    background: #fff;
+    border: 1.5px solid #bbf7d0;
+    border-radius: 0.75rem;
+    padding: 0.875rem 1.125rem;
+    margin-top: 0.625rem;
+    display: none;
+    align-items: center;
+    gap: 0.875rem;
+    animation: fadeSlideIn 0.25s ease;
+}
+
+    .student-info-card.visible {
+        display: flex;
+    }
+
+.student-info-avatar {
+    width: 40px;
+    height: 40px;
+    background: #0f2323;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* ── Student Not Found ── */
+.student-not-found {
+    background: #fff1f2;
+    border: 1.5px solid #fecdd3;
+    border-radius: 0.75rem;
+    padding: 0.875rem 1.125rem;
+    margin-top: 0.625rem;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fadeSlideIn 0.25s ease;
+}
+
+    .student-not-found.visible {
+        display: flex;
+    }
+
+/* ── Sessions Info Box ── */
+.sessions-info-box {
+    background: rgba(189, 243, 60, 0.1);
+    border: 1.5px solid rgba(189, 243, 60, 0.3);
+    border-radius: 0.875rem;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+    .sessions-info-box.sessions-low {
+        background: #fff1f2;
+        border-color: #fecdd3;
+    }
+
+.sessions-count {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #0f2323;
+    transition: color 0.2s;
+}
+
+    .sessions-count.low {
+        color: #e11d48;
+    }
+
+/* ── Action Buttons ── */
+.btn-sitin-cancel {
+    flex: 1;
+    height: 50px;
+    background: transparent;
+    border: 1.5px solid rgba(15, 35, 35, 0.12);
+    border-radius: 0.75rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: #475569;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .btn-sitin-cancel:hover {
+        background: rgba(15, 35, 35, 0.04);
+        color: #0f2323;
+    }
+
+.btn-sitin-submit {
+    flex: 2;
+    height: 50px;
+    background: #bdf33c;
+    border: none;
+    border-radius: 0.75rem;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #0f172a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: box-shadow 0.15s, transform 0.1s, filter 0.15s;
+}
+
+    .btn-sitin-submit:hover:not(:disabled) {
+        box-shadow: 0 8px 20px rgba(189, 243, 60, 0.35);
+        filter: brightness(1.05);
+    }
+
+    .btn-sitin-submit:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+
+    .btn-sitin-submit:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+/* ── Accent Bar ── */
+.sitin-accent-bar {
+    height: 5px;
+    display: flex;
+}
+
+    .sitin-accent-bar div:nth-child(1) {
+        flex: 1;
+        background: #bdf33c;
+    }
+
+    .sitin-accent-bar div:nth-child(2) {
+        flex: 1;
+        background: #0f2323;
+    }
+
+    .sitin-accent-bar div:nth-child(3) {
+        flex: 1;
+        background: rgba(189, 243, 60, 0.5);
+    }
+
+    .sitin-accent-bar div:nth-child(4) {
+        flex: 1;
+        background: rgba(15, 35, 35, 0.75);
+    }
+
+/* ── Animation ── */
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

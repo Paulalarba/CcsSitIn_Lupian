@@ -1,0 +1,134 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    bool IsActive(string controller, string? action = null)
+    {
+        if (action != null)
+            return currentController == controller && currentAction == action;
+        return currentController == controller;
+    }
+}
+<link rel="stylesheet" href="~/css/SitInForm.css" asp-append-version="true" />
+<header class="site-header">
+    <div class="container-xl header-inner">
+
+        <!-- Brand -->
+        <a asp-controller="Admin" asp-action="Index" class="brand-link">
+            <div class="brand-icon">
+                <span class="material-symbols-outlined" style="color:#bdf33c;font-size:1.2rem;">computer</span>
+            </div>
+            <span class="brand-name">CCS SIT-IN</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class="header-nav d-none d-md-flex align-items-center gap-1">
+            <a class="nav-link-custom @(IsActive("Admin", "Index") ? "active" : "")"
+                   asp-controller="Admin" asp-action="Index">
+                <span class="material-symbols-outlined nav-icon">dashboard</span>
+                Dashboard
+            </a>
+            <a class="nav-link-custom @(IsActive("Admin", "Students") ? "active" : "")"
+                   asp-controller="Admin" asp-action="Students">
+                <span class="material-symbols-outlined nav-icon">group</span>
+                Students
+            </a>
+            <a class="nav-link-custom @(IsActive("Admin", "SitIn") ? "active" : "")"
+                   asp-controller="Admin" asp-action="SitIn">
+                <span class="material-symbols-outlined nav-icon">login</span>
+                Sit-in
+            </a>
+            <a class="nav-link-custom @(IsActive("Admin", "Records") ? "active" : "")"
+                   asp-controller="Admin" asp-action="Records">
+                <span class="material-symbols-outlined nav-icon">table_view</span>
+                Records
+            </a>
+            <a class="nav-link-custom @(IsActive("Admin", "Reports") ? "active" : "")"
+                   asp-controller="Admin" asp-action="Reports">
+                <span class="material-symbols-outlined nav-icon">bar_chart</span>
+                Reports
+            </a>
+        </nav>
+
+        <!-- Right Side -->
+        <div class="d-flex align-items-center gap-3">
+
+            <!-- Admin Badge -->
+            <div class="admin-badge d-none d-md-flex">
+                <span class="material-symbols-outlined" style="font-size:1rem;">shield_person</span>
+                <span>Admin</span>
+            </div>
+
+            <!-- Logout -->
+            <form asp-action="Logout" asp-controller="Account" method="post" class="mb-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-logout-nav d-none d-md-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">logout</span>
+                    Log out
+                </button>
+            </form>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-toggle d-flex d-md-none"
+                    id="mobileMenuToggle"
+                    aria-label="Toggle menu">
+                <span class="material-symbols-outlined" id="menuIcon">menu</span>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div class="mobile-nav d-md-none" id="mobileNav">
+        <div class="container-xl py-2">
+            <a class="mobile-nav-link @(IsActive("Admin", "Index") ? "active" : "")"
+                   asp-controller="Admin" asp-action="Index">
+                <span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+            <a class="mobile-nav-link @(IsActive("Admin", "Students") ? "active" : "")"
+                   asp-controller="Admin" asp-action="Students">
+                <span class="material-symbols-outlined">group</span>
+                Students
+            </a>
+            <a class="mobile-nav-link @(IsActive("Admin", "SitIn") ? "active" : "")"
+                   asp-controller="Admin" asp-action="SitIn">
+                <span class="material-symbols-outlined">login</span>
+                Sit-in
+            </a>
+            <a class="mobile-nav-link @(IsActive("Admin", "Records") ? "active" : "")"
+                   asp-controller="Admin" asp-action="Records">
+                <span class="material-symbols-outlined">table_view</span>
+                Records
+            </a>
+            <a class="mobile-nav-link @(IsActive("Admin", "Reports") ? "active" : "")"
+                   asp-controller="Admin" asp-action="Reports">
+                <span class="material-symbols-outlined">bar_chart</span>
+                Reports
+            </a>
+            <div class="mobile-nav-divider"></div>
+            <form asp-action="Logout" asp-controller="Account" method="post" class="mb-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="mobile-nav-link w-100 text-start border-0 bg-transparent"
+                        style="color:#e11d48;">
+                    <span class="material-symbols-outlined">logout</span>
+                    Log out
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<script>
+    // Mobile menu toggle
+    const toggle = document.getElementById('mobileMenuToggle');
+    const mobileNav = document.getElementById('mobileNav');
+    const menuIcon = document.getElementById('menuIcon');
+
+    if (toggle) {
+        toggle.addEventListener('click', () => {
+            const isOpen = mobileNav.classList.toggle('open');
+            menuIcon.textContent = isOpen ? 'close' : 'menu';
+        });
+    }
+</script>
