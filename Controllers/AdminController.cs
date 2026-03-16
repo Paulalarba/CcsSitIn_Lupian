@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ALARBA_SITIN_SYSTEM.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]  // ← Only Admin role
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _db;
@@ -19,12 +19,14 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             _userManager = userManager;
         }
 
-        // ── Dashboard ──
         public async Task<IActionResult> Index()
         {
+            // Get only users in Student role
+            var students = await _userManager.GetUsersInRoleAsync("Student");
+
             var model = new AdminDashboardViewModel
             {
-                TotalStudents = await _db.Users.CountAsync(),
+                TotalStudents = students.Count,
                 CurrentlySitIn = 0,
                 TotalSitIn = 0,
                 RecentAnnouncements = await _db.Announcements
@@ -32,6 +34,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     .Take(5)
                     .ToListAsync()
             };
+
             return View(model);
         }
 
@@ -63,18 +66,20 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         [HttpGet]
         public async Task<IActionResult> GetStats()
         {
+            var students = await _userManager.GetUsersInRoleAsync("Student");
             return Json(new
             {
-                totalStudents = await _db.Users.CountAsync(),
+                totalStudents = students.Count,
                 currentlySitIn = 0,
                 totalSitIn = 0
             });
         }
 
-        // ── Students ──
         public async Task<IActionResult> Students(string? search)
         {
-            var query = _db.Users.AsQueryable();
+            // Only fetch users with Student role
+            var studentUsers = await _userManager.GetUsersInRoleAsync("Student");
+            var query = studentUsers.AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -86,10 +91,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     u.Course.ToLower().Contains(search));
             }
 
-            var students = await query
-                .OrderBy(u => u.LastName)
-                .ToListAsync();
-
+            var students = query.OrderBy(u => u.LastName).ToList();
             ViewBag.Search = search;
             return View(students);
         }
@@ -108,8 +110,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         [HttpPost]
         public async Task<IActionResult> ResetAllSessions()
         {
-            var users = await _db.Users.ToListAsync();
-            foreach (var u in users)
+            var students = await _userManager.GetUsersInRoleAsync("Student");
+            foreach (var u in students)
                 u.RemainingSessions = 30;
 
             await _db.SaveChangesAsync();
@@ -141,8 +143,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         [HttpPost]
         public async Task<IActionResult> EditStudent(EditStudentViewModel model)
         {
-            if (!ModelState.IsValid)
-                return View(model);
+            if (!ModelState.IsValid) return View(model);
 
             var user = await _userManager.FindByIdAsync(model.Id);
             if (user == null) return NotFound();
@@ -160,11 +161,11 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             return RedirectToAction("Students");
         }
 
-        // AJAX — search students without page reload
         [HttpGet]
         public async Task<IActionResult> SearchStudents(string? search)
         {
-            var query = _db.Users.AsQueryable();
+            var studentUsers = await _userManager.GetUsersInRoleAsync("Student");
+            var query = studentUsers.AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -176,7 +177,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     u.Course.ToLower().Contains(search));
             }
 
-            var students = await query
+            var students = query
                 .OrderBy(u => u.LastName)
                 .Select(u => new {
                     u.Id,
@@ -187,17 +188,17 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     u.Course,
                     u.RemainingSessions
                 })
-                .ToListAsync();
+                .ToList();
 
             return Json(students);
         }
+
         [HttpGet]
         public IActionResult SitIn()
         {
             return View(new SitInViewModel());
         }
 
-        // AJAX: lookup student by ID number
         [HttpGet]
         public async Task<IActionResult> LookupStudent(string idNumber)
         {
@@ -208,6 +209,10 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 .FirstOrDefaultAsync(u => u.IdNumber == idNumber);
 
             if (user == null)
+                return Json(new { found = false });
+
+            // Make sure it's a student not admin
+            if (!await _userManager.IsInRoleAsync(user, "Student"))
                 return Json(new { found = false });
 
             return Json(new
@@ -242,7 +247,6 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return View(model);
             }
 
-            // Deduct one session
             user.RemainingSessions--;
             await _db.SaveChangesAsync();
 

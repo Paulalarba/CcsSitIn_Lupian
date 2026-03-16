@@ -1,0 +1,483 @@
+﻿@model ALARBA_SITIN_SYSTEM.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Student Dashboard";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard | CCS SIT-IN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <style>
+            :root {
+                --primary:     #d4ff5d;
+                --accent-dark: #0f2323;
+                --bg-light:    #fcfaf2;
+                --border:      #e2e8f0;
+            }
+
+            *, *::before, *::after { box-sizing: border-box; }
+
+            html, body {
+                margin: 0;
+                padding: 0;
+                font-family: 'Inter', sans-serif;
+                background-color: var(--bg-light);
+                color: #0f172a;
+                min-height: 100vh;
+            }
+
+            /* ── Header ── */
+            .dashboard-header {
+                background: var(--accent-dark);
+                padding: 0 2rem;
+                height: 4.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            }
+
+            .brand-wrap {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                text-decoration: none;
+            }
+
+            .brand-icon {
+                width: 40px;
+                height: 40px;
+                background: rgba(212,255,93,0.12);
+                border: 1px solid rgba(212,255,93,0.25);
+                border-radius: 0.6rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .brand-name {
+                color: #fff;
+                font-size: 1.1rem;
+                font-weight: 900;
+                letter-spacing: -0.02em;
+                text-transform: uppercase;
+            }
+
+            .header-nav {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+            .header-nav-link {
+                color: rgba(255,255,255,0.65);
+                font-size: 0.825rem;
+                font-weight: 600;
+                text-decoration: none;
+                padding: 0.45rem 0.875rem;
+                border-radius: 0.5rem;
+                transition: color 0.15s, background 0.15s;
+                white-space: nowrap;
+            }
+
+            .header-nav-link:hover {
+                color: #fff;
+                background: rgba(255,255,255,0.08);
+            }
+
+            .btn-logout {
+                background: rgba(212,255,93,0.12);
+                color: var(--primary);
+                border: 1px solid rgba(212,255,93,0.25);
+                border-radius: 9999px;
+                padding: 0.45rem 1.25rem;
+                font-weight: 700;
+                font-size: 0.8rem;
+                cursor: pointer;
+                transition: background 0.15s;
+                display: flex;
+                align-items: center;
+                gap: 0.3rem;
+            }
+
+            .btn-logout:hover {
+                background: rgba(212,255,93,0.22);
+            }
+
+            /* ── Main ── */
+            .hero-gradient {
+                background: radial-gradient(circle at top right,
+                    rgba(212,255,93,0.12), transparent 50%);
+                min-height: calc(100vh - 4.5rem);
+                padding: 2.5rem 0;
+            }
+
+            /* ── Glass Card ── */
+            .glass-card {
+                background: rgba(255,255,255,0.9);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(0,0,0,0.06);
+                border-radius: 1.25rem;
+                padding: 2rem;
+                box-shadow: 0 8px 32px rgba(0,0,0,0.07);
+            }
+
+            /* ── Student Avatar ── */
+            .student-avatar {
+                width: 96px;
+                height: 96px;
+                border-radius: 50%;
+                background: var(--accent-dark);
+                border: 4px solid var(--primary);
+                box-shadow: 0 8px 24px rgba(212,255,93,0.25);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
+            /* ── Info Fields ── */
+            .info-label {
+                font-size: 0.7rem;
+                font-weight: 700;
+                color: #94a3b8;
+                text-transform: uppercase;
+                letter-spacing: 0.07em;
+                margin-bottom: 0.2rem;
+            }
+
+            .info-value {
+                font-size: 1rem;
+                font-weight: 700;
+                color: var(--accent-dark);
+            }
+
+            .info-row {
+                padding: 0.875rem 0;
+                border-bottom: 1px solid #f1f5f9;
+            }
+
+            .info-row:last-child { border-bottom: none; }
+
+            /* ── Sessions ── */
+            .sessions-display {
+                background: linear-gradient(135deg,
+                    rgba(212,255,93,0.12), rgba(212,255,93,0.05));
+                border: 1px solid rgba(212,255,93,0.3);
+                border-radius: 0.875rem;
+                padding: 1rem 1.25rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .sessions-number {
+                font-size: 2.5rem;
+                font-weight: 900;
+                color: var(--accent-dark);
+                line-height: 1;
+            }
+
+            .sessions-number.low { color: #e11d48; }
+
+            .sessions-bar {
+                height: 8px;
+                background: #f1f5f9;
+                border-radius: 9999px;
+                overflow: hidden;
+                margin-top: 0.5rem;
+            }
+
+            .sessions-bar-fill {
+                height: 100%;
+                border-radius: 9999px;
+                transition: width 0.4s ease;
+            }
+
+            /* ── Active Badge ── */
+            .active-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                background: #f0fdf4;
+                border: 1px solid #bbf7d0;
+                color: #15803d;
+                font-size: 0.75rem;
+                font-weight: 700;
+                padding: 0.35rem 0.875rem;
+                border-radius: 9999px;
+                letter-spacing: 0.04em;
+            }
+
+            /* ── Announcement Card ── */
+            .announcement-card {
+                border-left: 4px solid var(--primary) !important;
+            }
+
+            .announcement-item {
+                padding: 0.875rem 0;
+                border-bottom: 1px solid #f1f5f9;
+            }
+
+            .announcement-item:last-child { border-bottom: none; }
+
+            .announcement-date {
+                font-size: 0.75rem;
+                color: #94a3b8;
+                font-weight: 600;
+                margin-bottom: 0.25rem;
+            }
+
+            .announcement-text {
+                font-size: 0.875rem;
+                color: #334155;
+                font-weight: 500;
+                margin: 0;
+            }
+
+            /* ── Rules Card ── */
+            .rules-list {
+                padding-left: 1.25rem;
+                margin: 0;
+            }
+
+            .rules-list li {
+                font-size: 0.875rem;
+                color: #475569;
+                line-height: 1.75;
+                margin-bottom: 0.5rem;
+            }
+
+            .rules-list li:last-child { margin-bottom: 0; }
+
+            /* ── Mobile nav hidden on small screens ── */
+            @media (max-width: 768px) {
+                .header-nav { display: none; }
+                .dashboard-header { padding: 0 1rem; }
+            }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <div class="brand-wrap">
+            <div class="brand-icon">
+                <span class="material-symbols-outlined"
+                      style="color:var(--primary);font-size:1.3rem;">computer</span>
+            </div>
+            <span class="brand-name">CCS SIT-IN</span>
+        </div>
+
+        <nav class="header-nav">
+            <a class="header-nav-link" href="#">
+                <span class="material-symbols-outlined"
+                      style="font-size:1rem;vertical-align:middle;">notifications</span>
+                Notifications
+            </a>
+            <a class="header-nav-link" asp-action="Index" asp-controller="Student">Home</a>
+            <a class="header-nav-link" href="#">Edit Profile</a>
+            <a class="header-nav-link" href="#">History</a>
+            <a class="header-nav-link" href="#">Reservation</a>
+        </nav>
+
+        <form asp-action="Logout" asp-controller="Account" method="post" class="mb-0">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-logout">
+                <span class="material-symbols-outlined" style="font-size:1rem;">logout</span>
+                Log out
+            </button>
+        </form>
+    </header>
+
+    <!-- MAIN -->
+    <main class="hero-gradient">
+        <div class="container-xl px-4 px-md-5">
+            <div class="row g-4">
+
+                <!-- LEFT: Student Info Card -->
+                <div class="col-12 col-lg-4">
+                    <div class="glass-card h-100">
+
+                        <!-- Avatar + Name -->
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="student-avatar">
+                                <span class="material-symbols-outlined"
+                                      style="color:var(--primary);font-size:2.5rem;">person</span>
+                            </div>
+                            <div>
+                                <h2 class="mb-0 fw-800"
+                                    style="font-size:1.2rem;font-weight:800;color:var(--accent-dark);">
+                                    @Model.LastName, @Model.FirstName
+                                    @if (!string.IsNullOrEmpty(Model.MiddleName))
+                                    {
+                                        @Model.MiddleName
+                                    }
+                                </h2>
+                                <p class="text-muted mb-0" style="font-size:0.85rem;">
+                                    @Model.Course &nbsp;·&nbsp; Year @Model.YearLevel
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Info Fields -->
+                        <div class="info-row">
+                            <div class="info-label">ID Number</div>
+                            <div class="info-value">@Model.IdNumber</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Email Address</div>
+                            <div class="info-value" style="font-size:0.9rem;">@Model.Email</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Home Address</div>
+                            <div class="info-value" style="font-size:0.9rem;">@Model.Address</div>
+                        </div>
+
+                        <!-- Sessions -->
+                        <div class="info-row">
+                            <div class="info-label mb-2">Remaining Sessions</div>
+                            <div class="sessions-display">
+                                <div>
+                                    <p style="font-size:0.75rem;color:#64748b;
+                                        font-weight:600;margin:0;">
+                                        Available
+                                    </p>
+                                    <span class="sessions-number @(Model.RemainingSessions <= 5 ? "low" : "")">
+                                        @Model.RemainingSessions
+                                    </span>
+                                    <span style="font-size:0.8rem;color:#94a3b8;
+                                    font-weight:600;">/ 30</span>
+                                </div>
+                                <div style="text-align:right;">
+                                    <span class="material-symbols-outlined"
+                                          style="font-size:2.5rem;
+                                        color:@(Model.RemainingSessions <= 5 ? "#e11d48" : "var(--primary)");">
+                                        schedule
+                                    </span>
+                                </div>
+                            </div>
+                            <!-- Progress bar -->
+                            <div class="sessions-bar mt-2">
+                                @{
+                                    var pct = (Model.RemainingSessions / 30.0) * 100;
+                                    var barColor = Model.RemainingSessions <= 5 ? "#e11d48"
+                                                 : Model.RemainingSessions <= 15 ? "#f97316"
+                                                 : "#bdf33c";
+                                }
+                                <div class="sessions-bar-fill"
+                                     style="width:@pct%;background:@barColor;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Active Badge -->
+                        <div class="mt-3">
+                            <span class="active-badge">
+                                <span class="material-symbols-outlined"
+                                      style="font-size:0.9rem;">verified</span>
+                                ACTIVE STUDENT
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- RIGHT: Announcements + Rules -->
+                <div class="col-12 col-lg-8">
+
+                    <!-- Announcements -->
+                    <div class="glass-card announcement-card mb-4">
+                        <h5 class="fw-bold mb-3" style="color:var(--accent-dark);">
+                            <span class="me-2">📢</span> CCS Admin Announcements
+                        </h5>
+
+                        @* This will be wired to real announcements from DB *@
+                        <div id="announcementsList">
+                            <div class="announcement-item">
+                                <p class="announcement-date">Loading announcements...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lab Rules -->
+                    <div class="glass-card">
+                        <h5 class="fw-bold mb-1" style="color:var(--accent-dark);">
+                            University of Cebu
+                        </h5>
+                        <p class="text-muted mb-3"
+                               style="font-size:0.8rem;font-weight:700;
+                            text-transform:uppercase;letter-spacing:0.05em;">
+                            Laboratory Rules and Regulations
+                        </p>
+                        <ol class="rules-list">
+                            <li>
+                                Maintain silence, proper decorum, and discipline inside the
+                                laboratory. Mobile phones, walkmans and other personal pieces of
+                                equipment must be switched off.
+                            </li>
+                            <li>
+                                Games are not allowed inside the lab. This includes
+                                computer-related games, card games and other games that may
+                                disturb the operation of the lab.
+                            </li>
+                            <li>
+                                Surfing the Internet is allowed only with the permission of the
+                                instructor. Downloading and installing of software are strictly
+                                prohibited.
+                            </li>
+                            <li>
+                                No food and drinks allowed inside the laboratory.
+                            </li>
+                            <li>
+                                Students are held responsible for any damage done to the
+                                computer units and peripherals.
+                            </li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Load real announcements from DB via AJAX
+        fetch('/Student/GetAnnouncements')
+        .then(res => res.json())
+        .then(data => {
+        const list = document.getElementById('announcementsList');
+        if (!data || data.length === 0) {
+        list.innerHTML = `
+        <div class="announcement-item">
+        <p class="announcement-date">No announcements yet.</p>
+        </div>`;
+        return;
+        }
+        list.innerHTML = data.map(a => `
+        <div class="announcement-item">
+        <p class="announcement-date">${a.postedBy} · ${a.createdAt}</p>
+        <p class="announcement-text">${a.content}</p>
+        </div>`).join('');
+        })
+        .catch(() => {
+        document.getElementById('announcementsList').innerHTML = `
+        <div class="announcement-item">
+        <p class="announcement-date text-danger">Failed to load announcements.</p>
+        </div>`;
+        });
+    </script>
+
+</body>
+</html>

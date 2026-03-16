@@ -6,6 +6,7 @@ wwwroot\css\SitInForm.css
 wwwroot\favicon.ico
 wwwroot\image\css logo.ico
 wwwroot\image\logo.png
+wwwroot\js\Admin.js
 wwwroot\js\site.js
 wwwroot\js\Validate.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
@@ -68,7 +69,6 @@ wwwroot\lib\jquery\dist\jquery.slim.js
 wwwroot\lib\jquery\dist\jquery.slim.min.js
 wwwroot\lib\jquery\dist\jquery.slim.min.map
 wwwroot\lib\jquery\LICENSE.txt
-wwwroot\js\Admin.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\AdminDashboard.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\login.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\Register.css
@@ -76,6 +76,7 @@ C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SIT
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\SitInForm.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\favicon.ico
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\image\css logo.ico
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\Admin.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\site.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\Validate.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
@@ -137,4 +138,3 @@ C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SIT
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.min.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.min.map
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\LICENSE.txt
-C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\Admin.js

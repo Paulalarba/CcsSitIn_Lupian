@@ -21,9 +21,13 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         [HttpGet]
         public IActionResult Login()
         {
-            // If already logged in, skip login page
             if (User.Identity?.IsAuthenticated == true)
-                return RedirectToAction("Index", "Admin");
+            {
+                if (User.IsInRole("Admin"))
+                    return RedirectToAction("Index", "Admin");
+
+                return RedirectToAction("Index", "Student");
+            }
 
             return View(new LoginViewModel());
         }
@@ -42,8 +46,11 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             if (result.Succeeded)
             {
-                // ← redirect to Admin Dashboard
-                return RedirectToAction("Index", "Admin");
+                var user = await _userManager.FindByNameAsync(model.IdNumber);
+                if (user != null && await _userManager.IsInRoleAsync(user, "Admin"))
+                    return RedirectToAction("Index", "Admin");
+
+                return RedirectToAction("Index", "Student");
             }
 
             ModelState.AddModelError(string.Empty, "Invalid ID Number or password.");
@@ -79,14 +86,15 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             if (result.Succeeded)
             {
+                // Always assign Student role on registration
+                await _userManager.AddToRoleAsync(user, "Student");
+
                 TempData["SuccessMessage"] = $"Account created successfully! Welcome, {model.FirstName}. Please log in.";
                 return RedirectToAction("Login", "Account");
             }
 
             foreach (var error in result.Errors)
-            {
                 ModelState.AddModelError(string.Empty, error.Description);
-            }
 
             return View(model);
         }
@@ -97,11 +105,12 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Login", "Account");
-
-
-
         }
 
-
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
     }
 }
