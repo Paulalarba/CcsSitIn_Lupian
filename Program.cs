@@ -1,5 +1,6 @@
 using ALARBA_SITIN_SYSTEM.Models;
 using ALARBA_SITIN_SYSTEM.Models.Data;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,18 +46,18 @@ using (var scope = app.Services.CreateScope())
     }
 
     // Create default admin account if it doesn't exist
-    var adminId = "admin";
+    var adminUserName = "CSSADMIN123";
     var adminEmail = "admin@ccs.edu";
     var adminPass = "Admin@123";
 
-    var existingAdmin = await userManager.FindByNameAsync(adminId);
+    var existingAdmin = await userManager.FindByNameAsync(adminUserName);
     if (existingAdmin == null)
     {
         var adminUser = new ApplicationUser
         {
-            UserName = adminId,
+            UserName = adminUserName,
             Email = adminEmail,
-            IdNumber = adminId,
+            IdNumber = adminUserName,
             FirstName = "CCS",
             LastName = "Admin",
             Course = "N/A",
@@ -69,11 +70,30 @@ using (var scope = app.Services.CreateScope())
         if (result.Succeeded)
             await userManager.AddToRoleAsync(adminUser, "Admin");
     }
+
+    // ── Assign Student role to existing users who have no role ──
+    var allUsers = userManager.Users.ToList();
+    foreach (var user in allUsers)
+    {
+        var userRoles = await userManager.GetRolesAsync(user);
+        if (userRoles.Count == 0)
+            await userManager.AddToRoleAsync(user, "Student");
+    }
 }
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler(errorApp =>
+    {
+        errorApp.Run(async context =>
+        {
+            var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+            var logPath = Path.Combine(Directory.GetCurrentDirectory(), "crash.log");
+            await File.AppendAllTextAsync(logPath, $"{DateTime.Now}: {exception}\n");
+            context.Response.StatusCode = 500;
+            await context.Response.WriteAsync("An error occurred.");
+        });
+    });
     app.UseHsts();
 }
 
@@ -85,6 +105,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Account}/{action=Index}/{id?}");
+    pattern: "{controller=Account}/{action=Login}/{id?}"); // ← fixed
 
 app.Run();

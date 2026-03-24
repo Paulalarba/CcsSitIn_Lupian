@@ -1,13 +1,18 @@
 wwwroot\css\AdminDashboard.css
+wwwroot\css\EditStudentProfile.css
 wwwroot\css\login.css
 wwwroot\css\Register.css
 wwwroot\css\site.css
 wwwroot\css\SitInForm.css
+wwwroot\css\StudentDashboard.css
+wwwroot\css\StudentLayout.css
 wwwroot\favicon.ico
 wwwroot\image\css logo.ico
 wwwroot\image\logo.png
 wwwroot\js\Admin.js
+wwwroot\js\EditProfile.js
 wwwroot\js\site.js
+wwwroot\js\Student.js
 wwwroot\js\Validate.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
@@ -74,10 +79,12 @@ C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SIT
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\Register.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\site.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\SitInForm.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\StudentDashboard.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\favicon.ico
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\image\css logo.ico
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\Admin.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\site.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\Student.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\Validate.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map
@@ -138,3 +145,6 @@ C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SIT
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.min.js
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\dist\jquery.slim.min.map
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\lib\jquery\LICENSE.txt
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\js\EditProfile.js
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\EditStudentProfile.css
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\wwwroot\css\StudentLayout.css

@@ -1,7 +1,7 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
 
     // =========================
-    // FORM VALIDATION
+    // FORM VALIDATION (Register only)
     // =========================
     const form = document.getElementById("registerForm");
 
@@ -18,11 +18,9 @@
             RepeatPassword: { el: document.getElementById("RepeatPassword"), msg: "Passwords do not match." },
         };
 
-        // Helper: show error on a field
         function showError(fieldEl, message) {
             fieldEl.classList.add("is-invalid");
             fieldEl.classList.remove("is-valid");
-            // Find or create the client-side error span
             let span = fieldEl.parentElement.querySelector(".client-error");
             if (!span) {
                 span = document.createElement("span");
@@ -32,7 +30,6 @@
             span.textContent = message;
         }
 
-        // Helper: clear error on a field
         function clearError(fieldEl) {
             fieldEl.classList.remove("is-invalid");
             fieldEl.classList.add("is-valid");
@@ -40,23 +37,17 @@
             if (span) span.textContent = "";
         }
 
-        // Real-time validation on blur (when user leaves a field)
         Object.values(fields).forEach(({ el, msg }) => {
             if (!el) return;
             el.addEventListener("blur", () => {
-                if (!el.value.trim()) {
-                    showError(el, msg);
-                } else {
-                    clearError(el);
-                }
+                if (!el.value.trim()) showError(el, msg);
+                else clearError(el);
             });
-            // Clear error as user types
             el.addEventListener("input", () => {
                 if (el.value.trim()) clearError(el);
             });
         });
 
-        // Email format check on blur
         if (fields.Email.el) {
             fields.Email.el.addEventListener("blur", () => {
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -70,7 +61,6 @@
             });
         }
 
-        // Password match check on repeat password blur
         if (fields.RepeatPassword.el) {
             fields.RepeatPassword.el.addEventListener("blur", () => {
                 if (fields.Password.el.value !== fields.RepeatPassword.el.value) {
@@ -81,34 +71,27 @@
             });
         }
 
-        // On submit — validate ALL fields at once
         form.addEventListener("submit", function (event) {
             let isValid = true;
 
-            // Check all required fields
             Object.entries(fields).forEach(([key, { el, msg }]) => {
                 if (!el) return;
-                if (!el.value.trim()) {
-                    showError(el, msg);
-                    isValid = false;
-                }
+                if (!el.value.trim()) { showError(el, msg); isValid = false; }
             });
 
-            // Check email format
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (fields.Email.el && fields.Email.el.value.trim() &&
                 !emailRegex.test(fields.Email.el.value)) {
                 showError(fields.Email.el, "Please enter a valid email address.");
                 isValid = false;
             }
-            
+
             if (fields.Password.el && fields.Password.el.value.length > 0 &&
                 fields.Password.el.value.length < 6) {
                 showError(fields.Password.el, "Password must be at least 6 characters.");
                 isValid = false;
             }
 
-            // Check password match
             if (fields.Password.el && fields.RepeatPassword.el &&
                 fields.Password.el.value !== fields.RepeatPassword.el.value) {
                 showError(fields.RepeatPassword.el, "Passwords do not match.");
@@ -118,7 +101,6 @@
             if (!isValid) {
                 event.preventDefault();
                 event.stopPropagation();
-                // Scroll to first error
                 const firstError = form.querySelector(".is-invalid");
                 if (firstError) firstError.scrollIntoView({ behavior: "smooth", block: "center" });
             }
@@ -128,6 +110,21 @@
     // =========================
     // PASSWORD VISIBILITY
     // =========================
+
+    // Login page — single toggle button
+    const loginToggle = document.getElementById("toggle-password");
+    const loginPassword = document.getElementById("Password");
+    const loginIcon = document.getElementById("visibility-icon");
+
+    if (loginToggle && loginPassword && loginIcon) {
+        loginToggle.addEventListener("click", () => {
+            const isPassword = loginPassword.type === "password";
+            loginPassword.type = isPassword ? "text" : "password";
+            loginIcon.textContent = isPassword ? "visibility_off" : "visibility";
+        });
+    }
+
+    // Register page — multiple toggle buttons
     const registerToggles = document.querySelectorAll(".btn-toggle-visibility");
     registerToggles.forEach(toggle => {
         toggle.addEventListener("click", () => {
@@ -143,10 +140,12 @@
     });
 
     // =========================
-    // ID NUMBER — numbers only
+    // ID NUMBER — numbers only on REGISTER page only
     // =========================
+    const isRegisterPage = document.getElementById("registerForm") !== null;
     const idInput = document.getElementById("IdNumber");
-    if (idInput) {
+
+    if (idInput && isRegisterPage) {
         idInput.addEventListener("keypress", (e) => {
             if (!/[0-9]/.test(e.key)) e.preventDefault();
         });

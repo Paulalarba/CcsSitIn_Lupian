@@ -12,5 +12,7 @@ namespace ALARBA_SITIN_SYSTEM.Models
         public string YearLevel { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public int RemainingSessions { get; set; } = 30;
+        public string? ProfilePicture { get; set; }
+
     }
 }

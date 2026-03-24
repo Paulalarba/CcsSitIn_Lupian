@@ -25,7 +25,6 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             {
                 if (User.IsInRole("Admin"))
                     return RedirectToAction("Index", "Admin");
-
                 return RedirectToAction("Index", "Student");
             }
 

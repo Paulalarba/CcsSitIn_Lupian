@@ -1,0 +1,308 @@
+@model ALARBA_SITIN_SYSTEM.Models.EditProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Profile | CCS SIT-IN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="~/css/EditStudentProfile.css" rel="stylesheet" />
+</head>
+<body>
+
+    @await Html.PartialAsync("_StudentHeader")
+
+    <div class="page-wrapper">
+        <div class="container-xl px-4 px-md-5">
+
+            <!-- Back link -->
+            <a asp-action="Index" asp-controller="Student"
+               class="d-inline-flex align-items-center gap-1
+                      text-muted text-decoration-none small mb-4">
+                <span class="material-symbols-outlined" style="font-size:1rem;">arrow_back</span>
+                Back to Dashboard
+            </a>
+
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-8 col-xl-7">
+                    <div class="profile-card">
+
+                        <!-- ── Card Header ── -->
+                        <div class="profile-card-header">
+
+                            <!-- Clickable Avatar — label is purely visual here;
+                                 the actual <input type="file"> lives inside the form below.
+                                 The `for="profilePictureInput"` links them by ID. -->
+                            <label for="profilePictureInput"
+                                   class="profile-avatar-upload"
+                                   title="Click to change photo">
+                                @if (!string.IsNullOrEmpty(Model.CurrentProfilePicture))
+                                {
+                                    <img src="@Model.CurrentProfilePicture"
+                                         id="avatarPreview"
+                                         alt="Profile"
+                                         style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
+                                }
+                                else
+                                {
+                                    <span class="material-symbols-outlined"
+                                          id="avatarIcon"
+                                          style="color:var(--primary);font-size:2rem;">person</span>
+                                    <img id="avatarPreview"
+                                         alt="Profile"
+                                         style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:none;" />
+                                }
+                                <div class="avatar-overlay">
+                                    <span class="material-symbols-outlined"
+                                          style="font-size:1.25rem;color:#fff;">photo_camera</span>
+                                </div>
+                            </label>
+
+                            <!-- Name + file pill -->
+                            <div>
+                                <h2>@Model.LastName, @Model.FirstName</h2>
+                                <p>Edit your profile information</p>
+                                <!-- File name pill appears here after selection -->
+                                <div id="fileNamePill" class="file-name-pill">
+                                    <span class="material-symbols-outlined"
+                                          style="font-size:0.8rem;">image</span>
+                                    <span id="fileNameText"></span>
+                                </div>
+                            </div>
+
+                            <div class="ms-auto">
+                                <span class="id-pill">
+                                    <span class="material-symbols-outlined"
+                                          style="font-size:0.85rem;">badge</span>
+                                    @Model.IdNumber
+                                </span>
+                            </div>
+
+                        </div>
+                        <!-- ── End Card Header ── -->
+
+                        <!-- ── Card Body ── -->
+                        <div class="profile-card-body">
+
+                            @* Server errors *@
+                            @{
+                                var identityErrors = ViewData.ModelState[""]?.Errors;
+                            }
+                            @if (identityErrors != null && identityErrors.Count > 0)
+                            {
+                                <div class="d-flex align-items-center gap-2 mb-4"
+                                     style="background:#fff1f2;border:1.5px solid #fecdd3;
+                                            border-left:4px solid #e11d48;border-radius:0.75rem;
+                                            padding:12px 16px;color:#be123c;font-size:0.875rem;
+                                            font-weight:500;">
+                                    <span class="material-symbols-outlined"
+                                          style="font-size:1.1rem;color:#e11d48;">error</span>
+                                    <span>@identityErrors[0].ErrorMessage</span>
+                                </div>
+                            }
+
+                            <form asp-action="EditProfile"
+                                  asp-controller="Student"
+                                  method="post"
+                                  enctype="multipart/form-data"
+                                  id="editProfileForm">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" asp-for="Id" />
+                                <input type="hidden" asp-for="IdNumber" />
+
+                                @* Hidden file input — linked to the avatar label above via matching id *@
+                                <input type="file"
+                                       id="profilePictureInput"
+                                       name="ProfilePicture"
+                                       accept="image/jpeg,image/png,image/webp,image/gif"
+                                       style="display:none;" />
+
+                                <!-- Personal Info -->
+                                <div class="form-section">Personal Information</div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-4">
+                                        <label class="field-label">First Name</label>
+                                        <input class="field-input" asp-for="FirstName"
+                                               placeholder="First name" />
+                                        <span asp-validation-for="FirstName"
+                                              class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="field-label">Middle Name</label>
+                                        <input class="field-input" asp-for="MiddleName"
+                                               placeholder="Middle name (optional)" />
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="field-label">Last Name</label>
+                                        <input class="field-input" asp-for="LastName"
+                                               placeholder="Last name" />
+                                        <span asp-validation-for="LastName"
+                                              class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-3">
+                                    <label class="field-label">Email Address</label>
+                                    <input class="field-input" asp-for="Email"
+                                           type="email" placeholder="your@email.com" />
+                                    <span asp-validation-for="Email"
+                                          class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <div class="mt-3">
+                                    <label class="field-label">Home Address</label>
+                                    <input class="field-input" asp-for="Address"
+                                           placeholder="Unit, Street, Barangay, City" />
+                                    <span asp-validation-for="Address"
+                                          class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <!-- Academic Info -->
+                                <div class="form-section">Academic Information</div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="field-label">Course</label>
+                                        <select class="field-input" asp-for="Course">
+                                            <option value="BSCS">BS Computer Science</option>
+                                            <option value="BSIT">BS Information Technology</option>
+                                            <option value="BSIS">BS Information Systems</option>
+                                        </select>
+                                        <span asp-validation-for="Course"
+                                              class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="field-label">Year Level</label>
+                                        <select class="field-input" asp-for="YearLevel">
+                                            <option value="1">1st Year</option>
+                                            <option value="2">2nd Year</option>
+                                            <option value="3">3rd Year</option>
+                                            <option value="4">4th Year</option>
+                                        </select>
+                                        <span asp-validation-for="YearLevel"
+                                              class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Change Password -->
+                                <div class="form-section">Change Password
+                                    <span style="font-size:0.65rem;color:#cbd5e1;
+                                                  font-weight:500;text-transform:none;
+                                                  letter-spacing:0;">
+                                        (leave blank to keep current)
+                                    </span>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="field-label">New Password</label>
+                                        <div class="pw-wrap">
+                                            <input class="field-input"
+                                                   asp-for="NewPassword"
+                                                   id="newPassword"
+                                                   type="password"
+                                                   placeholder="••••••••"
+                                                   autocomplete="new-password" />
+                                            <button type="button" class="pw-toggle"
+                                                    onclick="togglePw('newPassword','icon1')">
+                                                <span class="material-symbols-outlined"
+                                                      id="icon1" style="font-size:1.1rem;">
+                                                    visibility
+                                                </span>
+                                            </button>
+                                        </div>
+                                        <div class="pw-strength">
+                                            <div class="pw-strength-fill" id="pwStrengthFill"></div>
+                                        </div>
+                                        <p class="pw-strength-label" id="pwStrengthLabel"></p>
+                                        <span asp-validation-for="NewPassword"
+                                              class="text-danger small d-block"></span>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="field-label">Confirm New Password</label>
+                                        <div class="pw-wrap">
+                                            <input class="field-input"
+                                                   asp-for="ConfirmNewPassword"
+                                                   id="confirmPassword"
+                                                   type="password"
+                                                   placeholder="••••••••"
+                                                   autocomplete="new-password" />
+                                            <button type="button" class="pw-toggle"
+                                                    onclick="togglePw('confirmPassword','icon2')">
+                                                <span class="material-symbols-outlined"
+                                                      id="icon2" style="font-size:1.1rem;">
+                                                    visibility
+                                                </span>
+                                            </button>
+                                        </div>
+                                        <span asp-validation-for="ConfirmNewPassword"
+                                              class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Current Password -->
+                                <div class="form-section">Confirm Identity</div>
+
+                                <div>
+                                    <label class="field-label">Current Password</label>
+                                    <div class="pw-wrap">
+                                        <input class="field-input"
+                                               asp-for="CurrentPassword"
+                                               id="currentPassword"
+                                               type="password"
+                                               placeholder="Enter your current password to save"
+                                               autocomplete="current-password" />
+                                        <button type="button" class="pw-toggle"
+                                                onclick="togglePw('currentPassword','icon3')">
+                                            <span class="material-symbols-outlined"
+                                                  id="icon3" style="font-size:1.1rem;">
+                                                visibility
+                                            </span>
+                                        </button>
+                                    </div>
+                                    <span asp-validation-for="CurrentPassword"
+                                          class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="row g-3 mt-3">
+                                    <div class="col-12 col-md-6">
+                                        <a asp-action="Index" asp-controller="Student"
+                                           class="btn-back">
+                                            <span class="material-symbols-outlined"
+                                                  style="font-size:1rem;">close</span>
+                                            Cancel
+                                        </a>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <button type="submit" class="btn-save">
+                                            <span class="material-symbols-outlined"
+                                                  style="font-size:1rem;">save</span>
+                                            Save Changes
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </form>
+                        </div>
+                        <!-- ── End Card Body ── -->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/EditProfile.js"></script>
+
+</body>
+</html>

@@ -13,15 +13,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
-</head>
+</head>     
 <body>
-
     <main class="d-flex align-items-center justify-content-center px-3" style="min-height: 100dvh;">
         <div class="login-card">
-
-            <div class="blob-tl"></div>
-            <div class="blob-br"></div>
-
             <div class="card-header-section">
                 <h1 class="card-title">Welcome Back</h1>
                 <p class="card-subtitle">Enter your credentials to access the laboratory portal</p>
@@ -32,7 +27,8 @@
             {
                 <div class="px-4">
                     <div class="alert-success-toast d-flex align-items-center gap-2 mb-2" role="alert">
-                        <span class="material-symbols-outlined" style="color: #16a34a; font-size: 1.25rem;">check_circle</span>
+                        <span class="material-symbols-outlined"
+                              style="color:#16a34a;font-size:1.25rem;">check_circle</span>
                         <span>@TempData["SuccessMessage"]</span>
                     </div>
                 </div>
@@ -43,13 +39,17 @@
             {
                 <div class="px-4">
                     <div class="d-flex align-items-center gap-2 mb-2"
-                         style="background:#fff1f2;border:1px solid #fecdd3;border-left:4px solid #e11d48;border-radius:10px;padding:12px 16px;color:#be123c;font-weight:500;font-size:0.9rem;">
-                        <span class="material-symbols-outlined" style="color:#e11d48;font-size:1.25rem;">error</span>
+                         style="background:#fff1f2;border:1px solid #fecdd3;
+                        border-left:4px solid #e11d48;border-radius:10px;
+                        padding:12px 16px;color:#be123c;font-weight:500;font-size:0.9rem;">
+                        <span class="material-symbols-outlined"
+                              style="color:#e11d48;font-size:1.25rem;">error</span>
                         <span>Invalid ID Number or password. Please try again.</span>
                     </div>
                 </div>
             }
 
+            @* Single form — no nested forms *@
             <form class="login-form" asp-action="Login" asp-controller="Account" method="post">
                 @Html.AntiForgeryToken()
 
@@ -60,10 +60,12 @@
                         <span class="material-symbols-outlined input-icon-left">person</span>
                         <input class="input-field"
                                asp-for="IdNumber"
+                               id="IdNumber"
                                type="text"
                                placeholder="e.g. 23745418" />
                     </div>
-                    <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
+                    <span asp-validation-for="IdNumber"
+                          class="text-danger small mt-1 d-block"></span>
                 </div>
 
                 @* Password *@
@@ -76,13 +78,16 @@
                                id="Password"
                                type="password"
                                placeholder="••••••••" />
-                        <button class="input-icon-right" type="button"
+                        <button class="input-icon-right"
+                                type="button"
                                 id="toggle-password"
                                 aria-label="Toggle password visibility">
-                            <span class="material-symbols-outlined" id="visibility-icon">visibility</span>
+                            <span class="material-symbols-outlined"
+                                  id="visibility-icon">visibility</span>
                         </button>
                     </div>
-                    <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                    <span asp-validation-for="Password"
+                          class="text-danger small mt-1 d-block"></span>
                 </div>
 
                 @* Forgot password *@
@@ -91,17 +96,17 @@
                 </div>
 
                 @* Submit *@
-                <form asp-controller="Admin" asp-action="Index" method="get">
-                    <button type="submit" class="btn-register-submit">
-                        Sign In
-                        <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">login</span>
-                    </button>
-                </form>
+                <button type="submit" class="btn-register-submit">
+                    Sign In
+                    <span class="material-symbols-outlined"
+                          style="font-size:1rem;vertical-align:middle;">login</span>
+                </button>
+
                 @* Register link *@
                 <div class="text-center">
-                    <p style="color: #64748b; font-size: 0.875rem; margin: 0;">
+                    <p style="color:#64748b;font-size:0.875rem;margin:0;">
                         Don't have an account?
-                        <a class="link-primary" style="font-weight: 700;"
+                        <a class="link-primary" style="font-weight:700;"
                            asp-action="Register" asp-controller="Account">Register here</a>
                     </p>
                 </div>

@@ -104,6 +104,9 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ProfilePicture")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("RemainingSessions")
                         .HasColumnType("INTEGER");
 

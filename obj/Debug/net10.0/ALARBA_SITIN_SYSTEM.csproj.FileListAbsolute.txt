@@ -256,15 +256,17 @@ C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SIT
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\scopedcss\bundle\ALARBA_SITIN_SYSTEM.styles.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\scopedcss\projectbundle\ALARBA_SITIN_SYSTEM.bundle.scp.css
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\gdaiaax4i4-{0}-lkmnnqyip9-lkmnnqyip9.gz
-C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\dt438ix3ve-{0}-artyv634wp-artyv634wp.gz
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\dt438ix3ve-{0}-a0he61r6l4-a0he61r6l4.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\ajagl7xd2i-{0}-0xlc3y4dj2-0xlc3y4dj2.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\jte23hfd97-{0}-vxdy8808c7-vxdy8808c7.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\2udunf36nc-{0}-8x2mszbn4b-8x2mszbn4b.gz
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\pvdjlkwutt-{0}-4uam2fi5tl-4uam2fi5tl.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\vs5yn5prg3-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\ctf4djhkrj-{0}-2u0g8zsphg-2u0g8zsphg.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\fjggr8qn65-{0}-owryzmdq30-owryzmdq30.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\w2625guf6h-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
-C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\l7s47f8369-{0}-p91cm0abnw-p91cm0abnw.gz
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\plhuhnck42-{0}-9ng57flaxc-9ng57flaxc.gz
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\l7s47f8369-{0}-8rhkpj9grv-8rhkpj9grv.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\oy53y5c639-{0}-bqjiyaj88i-bqjiyaj88i.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\da2fdzy6l1-{0}-c2jlpeoesf-c2jlpeoesf.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\akkwh0fp5g-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -337,4 +339,7 @@ C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SIT
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\ALARBA_SITIN_SYSTEM.pdb
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\ALARBA_SITIN_SYSTEM.genruntimeconfig.cache
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\ref\ALARBA_SITIN_SYSTEM.dll
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\ln9v2lpf4r-{0}-gbr6m3tpyy-gbr6m3tpyy.gz
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\w42v3uzt8y-{0}-gj63jrq3l2-gj63jrq3l2.gz
+C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\g5ctr8p1zc-{0}-vktjzn1mod-vktjzn1mod.gz
 C:\Users\user\CODE 3RD YEAR ALL IN\MVC PROJECTS\SystemsAdministration\ALARBA_SITIN_SYSTEM\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
