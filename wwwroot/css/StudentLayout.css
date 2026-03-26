@@ -144,7 +144,7 @@
         font-weight: 700;
     }
 
-@@keyframes shFadeIn {
+@keyframes shFadeIn {
     from {
         opacity: 0;
         transform: translateY(-6px);
@@ -154,4 +154,29 @@
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* ── Brand / Logo ── */
+.nav-logo-box {
+    width: 3rem;
+    height: 3rem;
+    background-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+    .nav-logo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+
+.nav-brand-name {
+    color: var(--accent-dark, #0f2323);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }

@@ -135,7 +135,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 Course = user.Course,
                 YearLevel = user.YearLevel,
                 Address = user.Address,
-                RemainingSessions = user.RemainingSessions
+                RemainingSessions = user.RemainingSessions,
+                ProfilePicture = user.ProfilePicture
             };
             return View(model);
         }
@@ -186,7 +187,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                                (u.MiddleName != null ? " " + u.MiddleName : ""),
                     u.YearLevel,
                     u.Course,
-                    u.RemainingSessions
+                    u.RemainingSessions,
+                    profilePicture = u.ProfilePicture ?? ""  // ← add this
                 })
                 .ToList();
 
@@ -227,6 +229,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         }
 
         [HttpPost]
+        [HttpPost]
         public async Task<IActionResult> SitIn(SitInViewModel model)
         {
             if (!ModelState.IsValid)
@@ -247,11 +250,133 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return View(model);
             }
 
+            // Deduct session
             user.RemainingSessions--;
+
+            // ── Create sit-in record ──
+            _db.SitInRecords.Add(new SitInRecord
+            {
+                UserId = user.Id,
+                Lab = model.Lab,
+                Purpose = model.Purpose,
+                TimeIn = DateTime.Now,
+                Status = "Ongoing"
+            });
+
             await _db.SaveChangesAsync();
 
-            TempData["SitInSuccess"] = $"{user.FirstName} {user.LastName} has been logged in to {model.Lab}.";
+            TempData["SitInSuccess"] =
+                $"{user.FirstName} {user.LastName} has been logged in to {model.Lab}.";
             return RedirectToAction("Index");
         }
+
+        // ── Records page ──
+        [HttpGet]
+        public async Task<IActionResult> Records(
+            string? search, string? lab, string? date, int page = 1)
+        {
+            const int pageSize = 10;
+
+            var query = _db.SitInRecords
+                .Include(r => r.User)
+                .AsQueryable();
+
+            // Filters
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim().ToLower();
+                query = query.Where(r =>
+                    r.User!.IdNumber.ToLower().Contains(search) ||
+                    r.User!.FirstName.ToLower().Contains(search) ||
+                    r.User!.LastName.ToLower().Contains(search));
+            }
+
+            if (!string.IsNullOrWhiteSpace(lab))
+                query = query.Where(r => r.Lab == lab);
+
+            if (!string.IsNullOrWhiteSpace(date) &&
+                DateTime.TryParse(date, out var parsedDate))
+                query = query.Where(r => r.TimeIn.Date == parsedDate.Date);
+
+            var totalRecords = await query.CountAsync();
+            var totalPages = (int)Math.Ceiling(totalRecords / (double)pageSize);
+
+            var records = await query
+                .OrderByDescending(r => r.TimeIn)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            ViewBag.Search = search;
+            ViewBag.Lab = lab;
+            ViewBag.Date = date;
+            ViewBag.Page = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalRecords = totalRecords;
+
+            return View(records);
+        }
+
+        // ── Timeout a student ──
+        [HttpPost]
+        public async Task<IActionResult> TimeOut(int id)
+        {
+            var record = await _db.SitInRecords.FindAsync(id);
+            if (record != null && record.Status == "Ongoing")
+            {
+                record.TimeOut = DateTime.Now;
+                record.Status = "Done";
+                await _db.SaveChangesAsync();
+            }
+            return RedirectToAction("Records");
+        }
+
+        // ── Delete record ──
+        [HttpPost]
+        public async Task<IActionResult> DeleteRecord(int id)
+        {
+            var record = await _db.SitInRecords.FindAsync(id);
+            if (record != null)
+            {
+                _db.SitInRecords.Remove(record);
+                await _db.SaveChangesAsync();
+            }
+            TempData["RecordSuccess"] = "Record deleted.";
+            return RedirectToAction("Records");
+        }
+
+        // ── Export to CSV ──
+        [HttpGet]
+        public async Task<IActionResult> ExportCsv(string? lab, string? date)
+        {
+            var query = _db.SitInRecords.Include(r => r.User).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(lab))
+                query = query.Where(r => r.Lab == lab);
+
+            if (!string.IsNullOrWhiteSpace(date) &&
+                DateTime.TryParse(date, out var parsedDate))
+                query = query.Where(r => r.TimeIn.Date == parsedDate.Date);
+
+            var records = await query.OrderByDescending(r => r.TimeIn).ToListAsync();
+
+            var csv = "Student ID,Name,Lab,Purpose,Time In,Time Out,Date,Status\n";
+            foreach (var r in records)
+            {
+                csv += $"{r.User?.IdNumber}," +
+                       $"\"{r.User?.LastName} {r.User?.FirstName}\"," +
+                       $"{r.Lab}," +
+                       $"{r.Purpose}," +
+                       $"{r.TimeIn:hh:mm tt}," +
+                       $"{(r.TimeOut.HasValue ? r.TimeOut.Value.ToString("hh:mm tt") : "Ongoing")}," +
+                       $"{r.TimeIn:MMM dd yyyy}," +
+                       $"{r.Status}\n";
+            }
+
+            var bytes = System.Text.Encoding.UTF8.GetBytes(csv);
+            return File(bytes, "text/csv",
+                $"sitin-records-{DateTime.Now:yyyy-MM-dd}.csv");
+        }
+
     }
 }

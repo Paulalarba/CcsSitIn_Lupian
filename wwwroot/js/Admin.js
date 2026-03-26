@@ -39,30 +39,43 @@
                             }
 
                             studentsBody.innerHTML = data.map((s, i) => `
-                        <tr class="${i % 2 === 0 ? '' : 'row-alt'}">
-                            <td>${s.idNumber}</td>
-                            <td>${s.fullName}</td>
-                            <td>${s.yearLevel}</td>
-                            <td>${s.course}</td>
-                            <td>
-                                <span class="sessions-badge ${s.remainingSessions <= 5 ? 'sessions-low' : ''}">
-                                    ${s.remainingSessions}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="d-flex gap-2">
-                                    <a href="/Admin/EditStudent/${s.id}" class="btn-table-edit">
-                                        <span class="material-symbols-outlined" style="font-size:0.9rem;">edit</span>
-                                        Edit
-                                    </a>
-                                    <button class="btn-table-delete"
-                                            onclick="deleteStudent('${s.id}', '${s.fullName}')">
-                                        <span class="material-symbols-outlined" style="font-size:0.9rem;">delete</span>
-                                        Delete
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>`).join('');
+                                <tr class="${i % 2 === 0 ? '' : 'row-alt'}">
+                                    <td>
+                                        ${s.profilePicture
+                                                                ? `<img src="${s.profilePicture}"
+                                                    alt="${s.fullName}"
+                                                    class="student-table-avatar" />`
+                                                                : `<div class="student-table-avatar-placeholder">
+                                                   <span class="material-symbols-outlined"
+                                                         style="font-size:1.1rem;color:#94a3b8;">person</span>
+                                               </div>`
+                                                            }
+                                    </td>
+                                    <td>${s.idNumber}</td>
+                                    <td>${s.fullName}</td>
+                                    <td>${s.yearLevel}</td>
+                                    <td>${s.course}</td>
+                                    <td>
+                                        <span class="sessions-badge ${s.remainingSessions <= 5 ? 'sessions-low' : ''}">
+                                            ${s.remainingSessions}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a href="/Admin/EditStudent/${s.id}" class="btn-table-edit">
+                                                <span class="material-symbols-outlined"
+                                                      style="font-size:0.9rem;">edit</span>
+                                                Edit
+                                            </a>
+                                            <button class="btn-table-delete"
+                                                    onclick="deleteStudent('${s.id}', '${s.fullName}')">
+                                                <span class="material-symbols-outlined"
+                                                      style="font-size:0.9rem;">delete</span>
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('');
                         });
                 }, 300);
             });

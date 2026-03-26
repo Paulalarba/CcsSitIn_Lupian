@@ -14,8 +14,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/AdminDashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
+    <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
+    <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
 
 </head>
+<script src="~/js/darkmode.js" asp-append-version="true"></script>
 <body>
 
     <!-- HEADER -->
@@ -37,8 +41,18 @@
                     <!-- Card Header -->
                     <div class="edit-card-header">
                         <div class="edit-avatar">
-                            <span class="material-symbols-outlined"
-                                  style="color:#bdf33c; font-size:2rem;">person</span>
+                            @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+                            {
+                                <img src="@Model.ProfilePicture"
+                                     alt="@Model.FirstName"
+                                     style="width:100%;height:100%;
+                                object-fit:cover;border-radius:50%;" />
+                            }
+                            else
+                            {
+                                <span class="material-symbols-outlined"
+                                      style="color:#bdf33c;font-size:2rem;">person</span>
+                            }
                         </div>
                         <div>
                             <h2>@Model.LastName, @Model.FirstName</h2>
@@ -46,7 +60,8 @@
                         </div>
                         <div class="ms-auto">
                             <span class="id-badge">
-                                <span class="material-symbols-outlined" style="font-size:0.85rem;">badge</span>
+                                <span class="material-symbols-outlined"
+                                      style="font-size:0.85rem;">badge</span>
                                 @Model.IdNumber
                             </span>
                         </div>

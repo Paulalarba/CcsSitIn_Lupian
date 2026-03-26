@@ -1,0 +1,574 @@
+/* ══════════════════════════════════════════════════════
+   darkmode.css  —  CCS SIT-IN SYSTEM
+   Drop this ONE file into wwwroot/css/ and link it in
+   every layout (_LayoutAdmin, _LayoutStudent) LAST.
+   Toggle by adding / removing [data-theme="dark"] on <html>.
+══════════════════════════════════════════════════════ */
+
+/* ── Dark palette ─────────────────────────────────── */
+[data-theme="dark"] {
+    /* Core surfaces */
+    --bg-page:        #0d1117;
+    --bg-card:        #161b22;
+    --bg-card-2:      #1c2128;   /* slightly lighter card for nesting */
+    --bg-thead:       #1c2128;
+    --bg-input:       #0d1117;
+
+    /* Borders */
+    --border:         #30363d;
+    --border-subtle:  #21262d;
+
+    /* Text */
+    --text-main:      #e6edf3;
+    --text-muted:     #8b949e;
+    --text-faint:     #484f58;
+
+    /* Brand accent — keep the lime green, just slightly brighter */
+    --primary:        #bdf33c;
+    --primary-hover:  #ceff5a;
+    --accent-dark:    #bdf33c;   /* flip: accent is NOW lime on dark bg */
+    --accent-text:    #0d1117;   /* text ON lime buttons */
+
+    /* Status colours */
+    --success-bg:     #0d2818;
+    --success-border: #196127;
+    --success-text:   #3fb950;
+    --error-bg:       #2d1117;
+    --error-border:   #6e1a1a;
+    --error-text:     #f85149;
+    --warn-bg:        #2b1d0e;
+    --warn-border:    #6a3c10;
+    --warn-text:      #d29922;
+
+    /* Shadows */
+    --shadow-sm:      0 1px 3px rgba(0,0,0,0.4);
+    --shadow-md:      0 4px 16px rgba(0,0,0,0.5);
+    --shadow-lg:      0 8px 32px rgba(0,0,0,0.6);
+}
+
+/* ── Base ─────────────────────────────────────────── */
+[data-theme="dark"] html,
+[data-theme="dark"] body,
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+    background-color: var(--bg-page) !important;
+    color: var(--text-main) !important;
+}
+
+/* ── Navbars (admin + student) ───────────────────── */
+[data-theme="dark"] .admin-navbar,
+[data-theme="dark"] .student-navbar {
+    background: rgba(13, 17, 23, 0.92) !important;
+    border-bottom-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .nav-brand-name {
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .sh-nav-link {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .sh-nav-link:hover {
+    color: var(--text-main) !important;
+    background: rgba(189, 243, 60, 0.08) !important;
+}
+
+[data-theme="dark"] .sh-nav-link.sh-active {
+    color: var(--primary) !important;
+    background: rgba(189, 243, 60, 0.12) !important;
+    font-weight: 700;
+}
+
+[data-theme="dark"] .sh-user-pill {
+    background: rgba(189, 243, 60, 0.08) !important;
+    border-color: rgba(189, 243, 60, 0.2) !important;
+    color: var(--primary) !important;
+}
+
+[data-theme="dark"] .sh-user-dot {
+    background: rgba(189, 243, 60, 0.15) !important;
+}
+
+[data-theme="dark"] .sh-logout-btn {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .sh-logout-btn:hover {
+    color: var(--primary) !important;
+    opacity: 1 !important;
+}
+
+[data-theme="dark"] .sh-mobile-toggle {
+    border-color: var(--border) !important;
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .sh-mobile-toggle:hover {
+    background: rgba(189, 243, 60, 0.06) !important;
+}
+
+[data-theme="dark"] .sh-mobile-nav {
+    background: rgba(13, 17, 23, 0.98) !important;
+    border-top-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .sh-mobile-link {
+    color: var(--text-muted) !important;
+    border-bottom-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .sh-mobile-link:hover,
+[data-theme="dark"] .sh-mobile-link.sh-mob-active {
+    color: var(--primary) !important;
+}
+
+/* ── Cards ────────────────────────────────────────── */
+[data-theme="dark"] .dash-card,
+[data-theme="dark"] .glass-card,
+[data-theme="dark"] .edit-card,
+[data-theme="dark"] .profile-card,
+[data-theme="dark"] .sitin-modal {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+[data-theme="dark"] .glass-card {
+    background: rgba(22, 27, 34, 0.9) !important;
+    border-color: var(--border) !important;
+}
+
+/* ── Page backgrounds ─────────────────────────────── */
+[data-theme="dark"] .page-wrapper,
+[data-theme="dark"] .hero-gradient {
+    background: var(--bg-page) !important;
+}
+
+[data-theme="dark"] .modal-backdrop-custom {
+    background: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ── Typography ───────────────────────────────────── */
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] p,
+[data-theme="dark"] span,
+[data-theme="dark"] label,
+[data-theme="dark"] li {
+    color: var(--text-main);
+}
+
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .stat-label,
+[data-theme="dark"] .field-label,
+[data-theme="dark"] .info-label,
+[data-theme="dark"] .sitin-field-label,
+[data-theme="dark"] .announcement-date,
+[data-theme="dark"] .section-label {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .subsection-title,
+[data-theme="dark"] .stat-number,
+[data-theme="dark"] .info-value {
+    color: var(--text-main) !important;
+}
+
+/* ── Tables ───────────────────────────────────────── */
+[data-theme="dark"] .dash-table thead tr {
+    background-color: var(--bg-thead) !important;
+}
+
+[data-theme="dark"] .dash-table thead th {
+    color: var(--text-muted) !important;
+    border-bottom-color: var(--border) !important;
+}
+
+[data-theme="dark"] .dash-table tbody td {
+    color: var(--text-main) !important;
+    border-bottom-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .dash-table tbody tr:hover td {
+    background-color: var(--bg-card-2) !important;
+}
+
+[data-theme="dark"] .row-alt td {
+    background-color: #161b22 !important;
+}
+
+[data-theme="dark"] .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-main);
+    --bs-table-striped-bg: var(--bg-card-2);
+    --bs-table-hover-bg: var(--bg-card-2);
+}
+
+/* ── Inputs & Textareas ───────────────────────────── */
+[data-theme="dark"] .field-input,
+[data-theme="dark"] .sitin-input,
+[data-theme="dark"] .input-field,
+[data-theme="dark"] .input-pill,
+[data-theme="dark"] .dash-textarea {
+    background: var(--bg-input) !important;
+    border-color: var(--border) !important;
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .field-input::placeholder,
+[data-theme="dark"] .sitin-input::placeholder,
+[data-theme="dark"] .input-field::placeholder,
+[data-theme="dark"] .input-pill::placeholder {
+    color: var(--text-faint) !important;
+}
+
+[data-theme="dark"] .field-input:focus,
+[data-theme="dark"] .sitin-input:focus,
+[data-theme="dark"] .input-field:focus,
+[data-theme="dark"] .dash-textarea:focus {
+    border-color: var(--primary) !important;
+    background: var(--bg-card) !important;
+    box-shadow: 0 0 0 3px rgba(189, 243, 60, 0.15) !important;
+}
+
+[data-theme="dark"] .field-input:disabled,
+[data-theme="dark"] .sitin-input:disabled {
+    background: var(--bg-card-2) !important;
+    color: var(--text-faint) !important;
+    border-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] select.field-input,
+[data-theme="dark"] select.sitin-input,
+[data-theme="dark"] select.input-pill {
+    background-color: var(--bg-input) !important;
+}
+
+[data-theme="dark"] select.field-input option,
+[data-theme="dark"] select.sitin-input option,
+[data-theme="dark"] select.input-pill option {
+    background: var(--bg-card) !important;
+    color: var(--text-main) !important;
+}
+
+/* ── Buttons — primary (lime) ─────────────────────── */
+[data-theme="dark"] .btn-dash-primary,
+[data-theme="dark"] .btn-save,
+[data-theme="dark"] .btn-sitin-submit,
+[data-theme="dark"] .btn-register-submit {
+    background-color: var(--primary) !important;
+    color: var(--accent-text) !important;
+}
+
+[data-theme="dark"] .btn-dash-primary:hover,
+[data-theme="dark"] .btn-save:hover {
+    background-color: var(--primary-hover) !important;
+}
+
+/* ── Buttons — secondary / outline ───────────────── */
+[data-theme="dark"] .btn-cancel,
+[data-theme="dark"] .btn-back,
+[data-theme="dark"] .btn-sitin-cancel {
+    background: transparent !important;
+    border-color: var(--border) !important;
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .btn-cancel:hover,
+[data-theme="dark"] .btn-back:hover,
+[data-theme="dark"] .btn-sitin-cancel:hover {
+    background: var(--bg-card-2) !important;
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .btn-table-action {
+    background: var(--bg-card-2) !important;
+    border-color: var(--border) !important;
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .btn-table-edit {
+    background: rgba(63, 185, 80, 0.1) !important;
+    border-color: rgba(63, 185, 80, 0.3) !important;
+    color: #3fb950 !important;
+}
+
+[data-theme="dark"] .btn-table-delete {
+    background: rgba(248, 81, 73, 0.1) !important;
+    border-color: rgba(248, 81, 73, 0.3) !important;
+    color: #f85149 !important;
+}
+
+[data-theme="dark"] .btn-reset-sessions {
+    border-color: rgba(248, 81, 73, 0.4) !important;
+    color: #f85149 !important;
+}
+
+[data-theme="dark"] .btn-reset-sessions:hover {
+    background: rgba(248, 81, 73, 0.1) !important;
+}
+
+[data-theme="dark"] .btn-delete-ann:hover {
+    background: rgba(248, 81, 73, 0.12) !important;
+    color: #f85149 !important;
+}
+
+/* ── Edit card header ─────────────────────────────── */
+[data-theme="dark"] .edit-card-header,
+[data-theme="dark"] .profile-card-header {
+    background: linear-gradient(135deg, #161b22 0%, #1c2128 100%) !important;
+}
+
+[data-theme="dark"] .edit-card-header h2,
+[data-theme="dark"] .profile-card-header h2 {
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .section-divider,
+[data-theme="dark"] .form-section {
+    color: var(--text-faint) !important;
+}
+
+[data-theme="dark"] .section-divider::after,
+[data-theme="dark"] .form-section::after {
+    background: var(--border-subtle) !important;
+}
+
+/* ── Sessions bar ─────────────────────────────────── */
+[data-theme="dark"] .sessions-bar,
+[data-theme="dark"] .pw-strength {
+    background: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .sessions-box {
+    background: rgba(189, 243, 60, 0.06) !important;
+    border-color: rgba(189, 243, 60, 0.2) !important;
+}
+
+[data-theme="dark"] .sessions-box.low,
+[data-theme="dark"] .sessions-info-box.sessions-low {
+    background: rgba(248, 81, 73, 0.08) !important;
+    border-color: rgba(248, 81, 73, 0.3) !important;
+}
+
+[data-theme="dark"] .sessions-number,
+[data-theme="dark"] .sessions-count {
+    color: var(--text-main) !important;
+}
+
+/* ── Badges & pills ───────────────────────────────── */
+[data-theme="dark"] .sessions-badge {
+    background: rgba(63, 185, 80, 0.1) !important;
+    border-color: rgba(63, 185, 80, 0.25) !important;
+    color: #3fb950 !important;
+}
+
+[data-theme="dark"] .sessions-badge.sessions-low {
+    background: rgba(248, 81, 73, 0.1) !important;
+    border-color: rgba(248, 81, 73, 0.25) !important;
+    color: #f85149 !important;
+}
+
+[data-theme="dark"] .active-badge {
+    background: rgba(63, 185, 80, 0.1) !important;
+    border-color: rgba(63, 185, 80, 0.25) !important;
+    color: #3fb950 !important;
+}
+
+[data-theme="dark"] .id-pill,
+[data-theme="dark"] .id-badge {
+    background: rgba(189, 243, 60, 0.08) !important;
+    border-color: rgba(189, 243, 60, 0.2) !important;
+    color: var(--primary) !important;
+}
+
+/* ── Announcements ────────────────────────────────── */
+[data-theme="dark"] .announcement-item {
+    border-bottom-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .announcement-text {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .announcement-author {
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .announcement-card {
+    border-left-color: var(--primary) !important;
+}
+
+[data-theme="dark"] .dash-divider {
+    border-color: var(--border) !important;
+}
+
+/* ── Dividers & info rows ─────────────────────────── */
+[data-theme="dark"] .info-row {
+    border-bottom-color: var(--border-subtle) !important;
+}
+
+/* ── Toast alerts ─────────────────────────────────── */
+[data-theme="dark"] .alert-success-toast {
+    background-color: var(--success-bg) !important;
+    border-color: var(--success-border) !important;
+    color: var(--success-text) !important;
+}
+
+/* ── Student avatar ───────────────────────────────── */
+[data-theme="dark"] .student-avatar {
+    background: var(--bg-card-2) !important;
+    border-color: rgba(189, 243, 60, 0.35) !important;
+}
+
+[data-theme="dark"] .profile-avatar,
+[data-theme="dark"] .edit-avatar,
+[data-theme="dark"] .profile-avatar-upload {
+    background: rgba(189, 243, 60, 0.08) !important;
+    border-color: rgba(189, 243, 60, 0.25) !important;
+}
+
+/* ── Sit-in modal specific ────────────────────────── */
+[data-theme="dark"] .sitin-modal {
+    background: var(--bg-card) !important;
+}
+
+[data-theme="dark"] .sitin-modal-header {
+    background: var(--bg-card-2) !important;
+    border-bottom-color: var(--border-subtle) !important;
+}
+
+[data-theme="dark"] .sitin-modal-title {
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .sitin-modal-subtitle {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .student-info-card {
+    background: var(--bg-card-2) !important;
+    border-color: rgba(63, 185, 80, 0.25) !important;
+}
+
+[data-theme="dark"] .sessions-info-box {
+    background: rgba(189, 243, 60, 0.06) !important;
+    border-color: rgba(189, 243, 60, 0.2) !important;
+}
+
+[data-theme="dark"] .btn-close-modal {
+    color: var(--text-faint) !important;
+}
+
+[data-theme="dark"] .btn-close-modal:hover {
+    background: var(--bg-card-2) !important;
+    color: var(--text-main) !important;
+}
+
+/* ── Login & Register cards ───────────────────────── */
+[data-theme="dark"] .login-card,
+[data-theme="dark"] .register-card {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+
+[data-theme="dark"] .card-title {
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .card-subtitle {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .form-label-custom {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .input-field {
+    background-color: var(--bg-input) !important;
+    border-color: var(--border) !important;
+    color: var(--text-main) !important;
+}
+
+[data-theme="dark"] .input-field:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(189, 243, 60, 0.15) !important;
+}
+
+/* ── Password strength ────────────────────────────── */
+[data-theme="dark"] .pw-strength {
+    background: var(--border-subtle) !important;
+}
+
+/* ── Scrollbar ────────────────────────────────────── */
+[data-theme="dark"] ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+    background: var(--bg-page);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 9999px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+    background: #484f58;
+}
+
+/* ── Dark mode toggle button ──────────────────────── */
+.dm-toggle {
+    width: 38px;
+    height: 38px;
+    background: transparent;
+    border: 1.5px solid rgba(15, 35, 35, 0.12);
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #64748b;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+}
+
+.dm-toggle:hover {
+    background: rgba(15, 35, 35, 0.05);
+    color: #0f2323;
+}
+
+[data-theme="dark"] .dm-toggle {
+    border-color: var(--border) !important;
+    color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .dm-toggle:hover {
+    background: rgba(189, 243, 60, 0.08) !important;
+    color: var(--primary) !important;
+}
+
+/* ── Transition for smooth theme switch ───────────── */
+*,
+*::before,
+*::after {
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-duration: 0.2s;
+    transition-timing-function: ease;
+}
+
+/* Disable transition on page load (added/removed via JS) */
+.no-transition *,
+.no-transition *::before,
+.no-transition *::after {
+    transition: none !important;
+}

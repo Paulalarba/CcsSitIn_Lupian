@@ -12,6 +12,8 @@ namespace ALARBA_SITIN_SYSTEM.Models.Data
         }
 
         public DbSet<Announcement> Announcements { get; set; }
+        public DbSet<SitInRecord> SitInRecords { get; set; } 
+
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

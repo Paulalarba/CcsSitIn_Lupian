@@ -8,6 +8,7 @@ namespace ALARBA_SITIN_SYSTEM.Models
 
         [Display(Name = "ID Number")]
         public string IdNumber { get; set; } = string.Empty;
+        public string? ProfilePicture { get; set; }
 
         [Required]
         [Display(Name = "First Name")]

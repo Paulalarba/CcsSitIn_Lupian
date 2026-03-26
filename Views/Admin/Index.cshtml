@@ -14,6 +14,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/AdminDashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
+    <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
+    <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
     <style>
         /* ── Stat Cards ── */
         .stat-card { padding: 1.25rem 1.5rem; }
@@ -65,6 +68,7 @@
         }
     </style>
 </head>
+<script src="~/js/darkmode.js" asp-append-version="true"></script>
 <body>
 
     @await Html.PartialAsync("_AdminHeader")
