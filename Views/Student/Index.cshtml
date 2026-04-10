@@ -1,7 +1,11 @@
 @model ALARBA_SITIN_SYSTEM.Models.ApplicationUser
 @{
-    ViewData["Title"] = "Student Dashboard";
+    ViewData["Title"] = "Dashboard";
     Layout = null;
+    var pct = (int)Math.Round((Model.RemainingSessions / 30.0) * 100);
+    var barColor = Model.RemainingSessions <= 5 ? "#e11d48"
+                 : Model.RemainingSessions <= 15 ? "#f97316"
+                 : "#bdf33c";
 }
 
 <!DOCTYPE html>
@@ -9,454 +13,249 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student Dashboard | CCS SIT-IN</title>
+    <title>CCS SIT-IN | Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link href="~/css/StudentDashboard.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/StudentLayout.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
     <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
-    <style>
-        :root {
-            --primary:     #d4ff5d;
-            --accent-dark: #0f2323;
-            --bg-light:    #fcfaf2;
-        }
-
-        *, *::before, *::after { box-sizing: border-box; }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-light);
-            color: #0f172a;
-            min-height: 100vh;
-        }
-
-        /* ── Navbar logo box used by the partial ── */
-        .nav-logo-box {
-            width: 3rem;
-            height: 3rem;
-            background-color: transparent;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .nav-logo-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-        }
-
-        .nav-brand-name {
-            color: var(--accent-dark);
-            font-size: 1.25rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-        }
-
-        /* ── Main ── */
-        .hero-gradient {
-            background: radial-gradient(circle at top right,
-                rgba(212,255,93,0.12), transparent 50%);
-            min-height: calc(100vh - 4.5rem);
-            padding: 2.5rem 0 3rem;
-        }
-
-        /* ── Glass Card ── */
-        .glass-card {
-            background: rgba(255,255,255,0.9);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(0,0,0,0.06);
-            border-radius: 1.25rem;
-            padding: 2rem;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.07);
-        }
-
-        /* ── Student Avatar ── */
-        .student-avatar {
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            background: var(--accent-dark);
-            border: 3px solid var(--primary);
-            box-shadow: 0 6px 20px rgba(212,255,93,0.25);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        /* ── Info Rows ── */
-        .info-row {
-            padding: 0.875rem 0;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .info-row:last-child { border-bottom: none; }
-
-        .info-label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: #94a3b8;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            margin-bottom: 0.2rem;
-        }
-
-        .info-value {
-            font-size: 0.975rem;
-            font-weight: 700;
-            color: var(--accent-dark);
-            word-break: break-word;
-        }
-
-        /* ── Sessions Box ── */
-        .sessions-box {
-            background: linear-gradient(135deg,
-                rgba(212,255,93,0.12), rgba(212,255,93,0.04));
-            border: 1.5px solid rgba(212,255,93,0.3);
-            border-radius: 0.875rem;
-            padding: 1rem 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .sessions-box.low {
-            background: rgba(225,29,72,0.05);
-            border-color: #fecdd3;
-        }
-
-        .sessions-number {
-            font-size: 2.75rem;
-            font-weight: 900;
-            color: var(--accent-dark);
-            line-height: 1;
-        }
-
-        .sessions-number.low { color: #e11d48; }
-
-        .sessions-bar {
-            height: 7px;
-            background: #f1f5f9;
-            border-radius: 9999px;
-            overflow: hidden;
-            margin-top: 0.625rem;
-        }
-
-        .sessions-bar-fill {
-            height: 100%;
-            border-radius: 9999px;
-        }
-
-        /* ── Active Badge ── */
-        .active-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #15803d;
-            font-size: 0.72rem;
-            font-weight: 800;
-            padding: 0.3rem 0.875rem;
-            border-radius: 9999px;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-        }
-
-        /* ── Announcements Card ── */
-        .announcement-card {
-            border-left: 4px solid var(--primary) !important;
-        }
-
-        .announcement-item {
-            padding: 0.875rem 0;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .announcement-item:last-child { border-bottom: none; }
-
-        .announcement-date {
-            font-size: 0.72rem;
-            color: #94a3b8;
-            font-weight: 600;
-            margin-bottom: 0.2rem;
-        }
-
-        /* ── FIX: long announcement text wraps cleanly ── */
-        .announcement-text {
-            font-size: 0.875rem;
-            color: #334155;
-            font-weight: 500;
-            margin: 0;
-            line-height: 1.6;
-            word-break: break-word;
-            overflow-wrap: anywhere;
-            white-space: pre-wrap;
-        }
-
-        /* ── FIX: scrollable list when too many announcements ── */
-        .announcement-scroll {
-            max-height: 260px;
-            overflow-y: auto;
-            padding-right: 0.25rem;
-        }
-
-        .announcement-scroll::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .announcement-scroll::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 9999px;
-        }
-
-        .announcement-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-
-        .announcement-scroll::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        /* ── Rules ── */
-        .rules-list {
-            padding-left: 1.25rem;
-            margin: 0;
-        }
-
-        .rules-list li {
-            font-size: 0.875rem;
-            color: #475569;
-            line-height: 1.75;
-            margin-bottom: 0.5rem;
-        }
-
-        .rules-list li:last-child { margin-bottom: 0; }
-
-        .section-label {
-            font-size: 0.7rem;
-            font-weight: 800;
-            color: #94a3b8;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-            margin-bottom: 0.5rem;
-        }
-    </style>
 </head>
 <script src="~/js/darkmode.js" asp-append-version="true"></script>
-
 <body>
 
     @await Html.PartialAsync("_StudentHeader")
 
-    <main class="hero-gradient">
-        <div class="container-xl px-4 px-md-5">
-            <div class="row g-4 align-items-start">
+    <div class="hero-gradient">
+        <div class="container-xl px-4 px-md-5 py-4">
 
-                <!-- LEFT: Student Info Card -->
-                <div class="col-12 col-lg-4">
-                    <div class="glass-card">
+            @if (TempData["ProfileSuccess"] != null)
+            {
+                <div class="d-flex align-items-center gap-2 mb-4"
+                     style="background:#f0fdf4;border:1.5px solid #bbf7d0; border-left:4px solid #16a34a;border-radius:0.75rem; padding:12px 16px;color:#15803d;font-size:0.875rem;font-weight:500;">
+                    <span class="material-symbols-outlined" style="font-size:1.1rem;color:#16a34a;">check_circle</span>
+                    <span>@TempData["ProfileSuccess"]</span>
+                </div>
+            }
 
-                        <!-- Avatar + Name -->
-                        <div class="d-flex align-items-center gap-3 mb-4">
-                            <div class="student-avatar">
+            <div class="row g-4">
+
+                <div class="col-12 col-lg-5 col-xl-4">
+
+                    <div class="glass-card mb-4">
+
+                        <div class="d-flex flex-column align-items-center pb-3" style="border-bottom:1px solid #f1f5f9;">
+                            <div class="student-avatar mb-3">
                                 @if (!string.IsNullOrEmpty(Model.ProfilePicture))
                                 {
                                     <img src="@Model.ProfilePicture"
-                                         alt="Profile"
-                                         style="width:100%;height:100%;
-                                    object-fit:cover;border-radius:50%;" />
+                                         alt="@Model.FirstName"
+                                         style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
                                 }
                                 else
                                 {
                                     <span class="material-symbols-outlined"
-                                          style="color:var(--primary);font-size:2.25rem;">
-                                        person
-                                    </span>
+                                          style="color:#d4ff5d;font-size:3rem;">person</span>
                                 }
                             </div>
-                            <div>
-                                <h2 style="font-size:1.1rem;font-weight:800;
-                                    color:var(--accent-dark);margin:0;
-                                    letter-spacing:-0.02em;">
-                                    @Model.LastName, @Model.FirstName
-                                    @if (!string.IsNullOrEmpty(Model.MiddleName))
-                                    {
-                                        @(" " + Model.MiddleName)
-                                    }
-                                </h2>
-                                <p class="text-muted mb-0"
-                                       style="font-size:0.825rem;font-weight:500;">
-                                    @Model.Course &nbsp;·&nbsp; Year @Model.YearLevel
-                                </p>
-                            </div>
-                        </div>
 
-                        <!-- Info Fields -->
-                        <div class="info-row">
-                            <div class="info-label">ID Number</div>
-                            <div class="info-value">@Model.IdNumber</div>
-                        </div>
-                        <div class="info-row">
-                            <div class="info-label">Email Address</div>
-                            <div class="info-value" style="font-size:0.875rem;">
-                                @Model.Email
-                            </div>
-                        </div>
-                        <div class="info-row">
-                            <div class="info-label">Home Address</div>
-                            <div class="info-value" style="font-size:0.875rem;">
-                                @(string.IsNullOrEmpty(Model.Address) ? "—" : Model.Address)
-                            </div>
-                        </div>
+                            <h2 style="font-size:1.15rem;font-weight:800;margin:0;color:#0f2323;">
+                                @Model.LastName, @Model.FirstName
+                                @if (!string.IsNullOrEmpty(Model.MiddleName))
+                                {
+                                    <text>@Model.MiddleName</text>
+                                }
+                            </h2>
+                            <p style="font-size:0.8rem;color:#94a3b8;margin:0.2rem 0 0.75rem;">
+                                @Model.Course &mdash; Year @Model.YearLevel
+                            </p>
 
-                        <!-- Sessions -->
-                        <div class="info-row">
-                            <div class="info-label mb-2">Remaining Sessions</div>
-                            @{
-                                var isLow    = Model.RemainingSessions <= 5;
-                                var pct      = ((Model.RemainingSessions / 30.0) * 100).ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
-                                var barColor = isLow ? "#e11d48"
-                                             : Model.RemainingSessions <= 15 ? "#f97316"
-                                             : "#bdf33c";
-                            }
-                            <div class="sessions-box @(isLow ? "low" : "")">
-                                <div>
-                                    <p style="font-size:0.72rem;color:#64748b;font-weight:700;
-                                               margin:0;text-transform:uppercase;
-                                               letter-spacing:0.05em;">
-                                        Available
-                                    </p>
-                                    <span class="sessions-number @(isLow ? "low" : "")">
-                                        @Model.RemainingSessions
-                                    </span>
-                                    <span style="font-size:0.8rem;color:#94a3b8;
-                                                 font-weight:600;">&nbsp;/ 30</span>
-                                </div>
-                                <span class="material-symbols-outlined"
-                                      style="font-size:2.5rem;
-                                             color:@(isLow ? "#e11d48" : "var(--primary)");">
-                                    schedule
-                                </span>
-                            </div>
-                            <div class="sessions-bar">
-                                <div class="sessions-bar-fill"
-                                     style="width:@pct%;background:@barColor;"></div>
-                            </div>
-                        </div>
-
-                        <!-- Active Badge -->
-                        <div class="mt-3">
                             <span class="active-badge">
-                                <span class="material-symbols-outlined"
-                                      style="font-size:0.85rem;">verified</span>
-                                Active Student
+                                <span class="material-symbols-outlined" style="font-size:0.8rem;">circle</span>
+                                Active
                             </span>
                         </div>
 
+                        <div class="mt-3">
+                            <div class="info-row">
+                                <span class="info-label">ID Number</span>
+                                <span class="info-value" style="font-size:0.9rem;">@Model.IdNumber</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Email</span>
+                                <span class="info-value" style="font-size:0.85rem;word-break:break-all;">@Model.Email</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Address</span>
+                                <span class="info-value" style="font-size:0.85rem;">@Model.Address</span>
+                            </div>
+                        </div>
+
+                        <a asp-action="EditProfile" asp-controller="Student"
+                           class="d-flex align-items-center justify-content-center gap-2 mt-4"
+                           style="background:#0f2323;color:#d4ff5d;font-weight:700;font-size:0.85rem; border-radius:9999px;padding:0.6rem 1.5rem;text-decoration:none; transition:opacity 0.15s;">
+                            <span class="material-symbols-outlined" style="font-size:1rem;">edit</span>
+                            Edit Profile
+                        </a>
                     </div>
-                </div>
 
-                <!-- RIGHT: Announcements + Rules -->
-                <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+                    <div class="glass-card">
+                        <h3 style="font-size:0.75rem;font-weight:800;text-transform:uppercase; letter-spacing:0.07em;color:#94a3b8;margin-bottom:1rem;">
+                            Remaining Sessions
+                        </h3>
 
-                    <!-- Announcements — scrollable list -->
-                    <div class="glass-card announcement-card">
-                        <h5 style="font-weight:800;color:var(--accent-dark);
-                                   margin-bottom:1rem;font-size:1rem;">
-                            📢 &nbsp;CCS Admin Announcements
-                        </h5>
+                        <div class="sessions-display mb-3">
+                            <div>
+                                <div class="sessions-number @(Model.RemainingSessions <= 5 ? "low" : "")">
+                                    @Model.RemainingSessions
+                                </div>
+                                <div style="font-size:0.75rem;color:#94a3b8;font-weight:600;">
+                                    of 30 sessions left
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined"
+                                  style="font-size:2rem;color:@barColor;opacity:0.7;">
+                                event_seat
+                            </span>
+                        </div>
 
-                        <!-- Scrollable container -->
-                        <div class="announcement-scroll"
-                             id="announcementsList">
+                        <div class="sessions-bar">
+                            <div class="sessions-bar-fill"
+                                 style="width:@(pct)%;background:@barColor;"></div>
+                        </div>
+
+                        @if (Model.RemainingSessions <= 5)
+                        {
+                            <p style="font-size:0.775rem;color:#e11d48;font-weight:600;margin-top:0.5rem;">
+                                <span class="material-symbols-outlined" style="font-size:0.9rem;vertical-align:middle;">warning</span>
+                                Low sessions — contact your admin.
+                            </p>
+                        }
+                    </div>
+
+                </div><div class="col-12 col-lg-7 col-xl-8">
+
+                    <div class="glass-card announcement-card mb-4">
+                        <h3 style="font-size:0.75rem;font-weight:800;text-transform:uppercase; letter-spacing:0.07em;color:#94a3b8;margin-bottom:1rem;">
+                            <span class="material-symbols-outlined"
+                                  style="font-size:1rem;vertical-align:middle;margin-right:0.25rem;">
+                                campaign
+                            </span>
+                            Announcements
+                        </h3>
+                        <div id="announcementsList">
                             <div class="announcement-item">
-                                <p class="announcement-date">Loading...</p>
+                                <p class="announcement-date">Loading…</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Lab Rules -->
-                    <div class="glass-card">
-                        <p class="section-label">University of Cebu</p>
-                        <h5 style="font-weight:800;color:var(--accent-dark);
-                                   margin-bottom:1rem;font-size:1rem;">
-                            Laboratory Rules and Regulations
-                        </h5>
-                        <ol class="rules-list">
-                            <li>
-                                Maintain silence, proper decorum, and discipline inside the
-                                laboratory. Mobile phones, walkmans and other personal pieces of
-                                equipment must be switched off.
-                            </li>
-                            <li>
-                                Games are not allowed inside the lab. This includes
-                                computer-related games, card games and other games that may
-                                disturb the operation of the lab.
-                            </li>
-                            <li>
-                                Surfing the Internet is allowed only with the permission of the
-                                instructor. Downloading and installing of software are strictly
-                                prohibited.
-                            </li>
-                            <li>
-                                No food and drinks are allowed inside the laboratory.
-                            </li>
-                            <li>
-                                Students are held responsible for any damage done to the
-                                computer units and peripherals.
-                            </li>
-                            <li>
-                                Only registered students with valid sit-in sessions may use
-                                the laboratory computers.
-                            </li>
-                        </ol>
+                    <div class="rules-regulations-container">
+                        <div class="rules-regulations-header">
+                            <h1 class="rules-regulations-title"> Rules & Regulations</h1>
+                            <p class="rules-regulations-subtitle">University of Cebu - College of Information & Computer Studies</p>
+                        </div>
+
+                        <div class="rules-grid">
+                            <div class="rules-card">
+                                <div class="rules-card-header">
+                                    Sit-In Rules & Regulations
+                                </div>
+                                <div class="rules-card-content">
+
+                                    <div class="rules-section">
+                                        <div class="rules-section-title">
+                                            <span></span> General Rules
+                                        </div>
+                                        <p class="rules-section-desc">To ensure a conducive and respectful learning environment for all, please adhere to the following Sit-In rules:</p>
+                                        <ul class="rules-list">
+                                            <li>Only authorized sit-in students with prior approval from the instructor are allowed.</li>
+                                            <li>Sit-in students must not disrupt the class or engage in side conversations.</li>
+                                            <li>Mobile phones and other electronic devices must be set to silent mode during the session.</li>
+                                            <li>Sit-in students must not use laboratory computers unless explicitly permitted by the instructor.</li>
+                                            <li>Seats are prioritized for officially enrolled students. Sit-in students should occupy vacant seats only.</li>
+                                            <li>Participation in discussions or activities is allowed only if the instructor permits.</li>
+                                            <li>Eating, drinking, or any form of littering is strictly prohibited inside the classroom.</li>
+                                            <li>Sit-in students must follow the instructor's guidelines and classroom rules at all times.</li>
+                                            <li>Disruptive behavior, including excessive talking, arguing, or any form of distraction, will not be tolerated.</li>
+                                            <li>Failure to follow these rules may result in the immediate removal from the class and possible restrictions on future sit-in requests.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="rules-section">
+                                        <div class="disciplinary-section">
+                                            <div class="disciplinary-title">
+                                                 Disciplinary Action
+                                            </div>
+                                            <ul class="disciplinary-list">
+                                                <li><strong>First Offense</strong> - A verbal warning will be issued by the instructor.</li>
+                                                <li><strong>Second Offense</strong> - The student will be asked to leave and reported to the administration.</li>
+                                                <li><strong>Third Offense</strong> - A formal complaint may be filed, leading to further disciplinary actions.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="rules-card">
+                                <div class="rules-card-header">
+                                    Laboratory Rules & Regulations
+                                </div>
+                                <div class="rules-card-content">
+
+                                    <div class="rules-section">
+                                        <div class="rules-section-title">
+                                            <span></span> Laboratory Conduct
+                                        </div>
+                                        <p class="rules-section-desc">To avoid embarrassment and maintain camaraderie with your friends and superiors at our laboratories, please observe the following:</p>
+                                        <ul class="rules-list">
+                                            <li>Maintain silence, proper decorum, and discipline inside the laboratory. Mobile phones, walkmans and other personal pieces of equipment must be switched off.</li>
+                                            <li>Games are not allowed inside the lab. This includes computer-related games, card games and other games that may disturb the operation of the lab.</li>
+                                            <li>Surfing the Internet is allowed only with the permission of the instructor. Downloading and installing of software are strictly prohibited.</li>
+                                            <li>Getting access to other websites not related to the course (especially pornographic and illicit sites) is strictly prohibited.</li>
+                                            <li>Deleting computer files and changing the set-up of the computer is a major offense.</li>
+                                            <li>Observe computer time usage carefully. A fifteen-minute allowance is given for each use. Otherwise, the unit will be given to those who wish to "sit-in".</li>
+                                            <li>Observe proper decorum while inside the laboratory.</li>
+                                            <li>Do not get inside the lab unless the instructor is present.</li>
+                                            <li>All bags, knapsacks, and the likes must be deposited at the counter.</li>
+                                            <li>Follow the seating arrangement of your instructor.</li>
+                                            <li>At the end of class, all software programs must be closed.</li>
+                                            <li>Return all chairs to their proper places after using.</li>
+                                            <li>Chewing gum, eating, drinking, smoking, and other forms of vandalism are prohibited inside the lab.</li>
+                                            <li>Anyone causing a continual disturbance will be asked to leave the lab.</li>
+                                            <li>Acts or gestures offensive to the members of the community, including public display of physical intimacy, are not tolerated.</li>
+                                            <li>Persons exhibiting hostile or threatening behavior such as yelling, swearing, or disregarding requests made by lab personnel will be asked to leave the lab.</li>
+                                            <li>For serious offense, the lab personnel may call the Civil Security Office (CSO) for assistance.</li>
+                                            <li>Any technical problem or difficulty must be addressed to the laboratory supervisor, student assistant or instructor immediately.</li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="rules-section">
+                                        <div class="disciplinary-section">
+                                            <div class="disciplinary-title">
+                                                 Disciplinary Action
+                                            </div>
+                                            <ul class="disciplinary-list">
+                                                <li><strong>First Offense</strong> - The Head or the Dean or OIC recommends to the Guidance Center for a suspension from classes for each offender.</li>
+                                                <li><strong>Second and Subsequent Offenses</strong> - A recommendation for a heavier sanction will be endorsed to the Guidance Center.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                 </div>
             </div>
         </div>
-    </main>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        fetch('/Student/GetAnnouncements')
-            .then(res => res.json())
-            .then(data => {
-                const list = document.getElementById('announcementsList');
-                if (!data || data.length === 0) {
-                    list.innerHTML = `
-                        <div class="announcement-item">
-                            <p class="announcement-date">No announcements yet.</p>
-                        </div>`;
-                    return;
-                }
-                list.innerHTML = data.map(a => `
-                    <div class="announcement-item">
-                        <p class="announcement-date">
-                            ${a.postedBy} &nbsp;·&nbsp; ${a.createdAt}
-                        </p>
-                        <p class="announcement-text">${a.content}</p>
-                    </div>`).join('');
-            })
-            .catch(() => {
-                document.getElementById('announcementsList').innerHTML = `
-                    <div class="announcement-item">
-                        <p class="announcement-date" style="color:#e11d48;">
-                            Failed to load announcements.
-                        </p>
-                    </div>`;
-            });
-    </script>
+    <script src="~/js/Student.js" asp-append-version="true"></script>
 
 </body>
 </html>

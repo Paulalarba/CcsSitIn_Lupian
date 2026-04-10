@@ -44,8 +44,8 @@
         <div class="d-flex gap-3 mb-3">
             <!-- Add Student -->
             <a asp-controller="Account" asp-action="Register"
-                   class="btn-dash-primary d-flex align-items-center gap-2 text-decoration-none px-4"
-                   style="border-radius:0.5rem; height:48px;">
+               class="btn-dash-primary d-flex align-items-center gap-2 text-decoration-none px-4"
+               style="border-radius:0.5rem; height:48px;">
                 <span class="material-symbols-outlined" style="font-size:1.1rem;">person_add</span>
                 Add Student
             </a>
@@ -92,65 +92,67 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    @foreach (var (student, i) in Model.Select((s, i) => (s, i)))
-                    {
-                        <tr class="@(i % 2 == 0 ? "" : "row-alt")">
-                            <td>
-                                @if (!string.IsNullOrEmpty(student.ProfilePicture))
-                                {
-                                    <img src="@student.ProfilePicture"
-                                         alt="@student.FirstName"
-                                         class="student-table-avatar" />
-                                }
-                                else
-                                {
-                                    <div class="student-table-avatar-placeholder">
-                                        <span class="material-symbols-outlined"
-                                              style="font-size:1.1rem;color:#94a3b8;">person</span>
-                                    </div>
-                                }
-                            </td>
-                            <td>@student.IdNumber</td>
-                            <td>
-                                @student.LastName, @student.FirstName
-                                @if (!string.IsNullOrEmpty(student.MiddleName))
-                                {
-                                    @student.MiddleName
-                                }
-                            </td>
-                            <td>@student.YearLevel</td>
-                            <td>@student.Course</td>
-                            <td>
-                                <span class="sessions-badge
-                                    @(student.RemainingSessions <= 5 ? "sessions-low" : "")">
-                                    @student.RemainingSessions
-                                </span>
-                            </td>
-                            <td>
-                                <div class="d-flex gap-2">
-                                    <a asp-action="EditStudent" asp-controller="Admin"
+
+                    <tbody id="studentsBody">
+                        @foreach (var (student, i) in Model.Select((s, i) => (s, i)))
+                        {
+                            <tr class="@(i % 2 == 0 ? "" : "row-alt")">
+                                <td>
+                                    @if (!string.IsNullOrEmpty(student.ProfilePicture))
+                                    {
+                                        <img src="@student.ProfilePicture"
+                                             alt="@student.FirstName"
+                                             class="student-table-avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="student-table-avatar-placeholder">
+                                            <span class="material-symbols-outlined"
+                                                  style="font-size:1.1rem;color:#94a3b8;">person</span>
+                                        </div>
+                                    }
+                                </td>
+                                <td>@student.IdNumber</td>
+                                <td>
+                                    @student.LastName, @student.FirstName
+                                    @if (!string.IsNullOrEmpty(student.MiddleName))
+                                    {
+                                        @student.MiddleName
+                                    }
+                                </td>
+                                <td>@student.YearLevel</td>
+                                <td>@student.Course</td>
+                                <td>
+                                    <span class="sessions-badge @(student.RemainingSessions <= 5 ? "sessions-low" : "")">
+                                        @student.RemainingSessions
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="EditStudent" asp-controller="Admin"
                                            asp-route-id="@student.Id"
                                            class="btn-table-edit">
-                                        <span class="material-symbols-outlined"
-                                              style="font-size:0.9rem;">edit</span>
-                                        Edit
-                                    </a>
-                                    <form asp-action="DeleteStudent" asp-controller="Admin"
-                                          method="post">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@student.Id" />
-                                        <button type="submit" class="btn-table-delete"
-                                                onclick="return confirm('Delete @student.FirstName @student.LastName?')">
                                             <span class="material-symbols-outlined"
-                                                  style="font-size:0.9rem;">delete</span>
-                                            Delete
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    }
+                                                  style="font-size:0.9rem;">edit</span>
+                                            Edit
+                                        </a>
+                                        <form asp-action="DeleteStudent" asp-controller="Admin" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@student.Id" />
+                                            <button type="submit" class="btn-table-delete"
+                                                    onclick="return confirm('Delete @student.FirstName @student.LastName?')">
+                                                <span class="material-symbols-outlined"
+                                                      style="font-size:0.9rem;">delete</span>
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
                 </table>
+
             </div>
         </div>
 
