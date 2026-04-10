@@ -70,15 +70,15 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             var model = new EditProfileViewModel
             {
-                Id                  = user.Id,
-                IdNumber            = user.IdNumber,
-                FirstName           = user.FirstName,
-                MiddleName          = user.MiddleName,
-                LastName            = user.LastName,
-                Email               = user.Email ?? string.Empty,
-                Course              = user.Course,
-                YearLevel           = user.YearLevel,
-                Address             = user.Address,
+                Id = user.Id,
+                IdNumber = user.IdNumber,
+                FirstName = user.FirstName,
+                MiddleName = user.MiddleName,
+                LastName = user.LastName,
+                Email = user.Email ?? string.Empty,
+                Course = user.Course,
+                YearLevel = user.YearLevel,
+                Address = user.Address,
                 CurrentProfilePicture = user.ProfilePicture
             };
 
@@ -126,34 +126,37 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 var webRoot = _env.WebRootPath
                               ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
 
+                // Delete the previous image file if one exists
                 if (!string.IsNullOrEmpty(user.ProfilePicture))
                 {
-                    var oldPath = Path.Combine(webRoot, user.ProfilePicture.TrimStart('/'));
+                    var oldPath = Path.Combine(webRoot,
+                        user.ProfilePicture.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
                     if (System.IO.File.Exists(oldPath))
                         System.IO.File.Delete(oldPath);
                 }
 
+                // Save to wwwroot/images/profiles/ — create the folder if it doesn't exist
                 var uploadsFolder = Path.Combine(webRoot, "uploads", "profiles");
                 Directory.CreateDirectory(uploadsFolder);
 
-                var ext      = Path.GetExtension(model.ProfilePicture.FileName);
+                var ext = Path.GetExtension(model.ProfilePicture.FileName);
                 var fileName = $"{user.Id}{ext}";
                 var filePath = Path.Combine(uploadsFolder, fileName);
-
 
                 using (var stream = new FileStream(filePath, FileMode.Create))
                     await model.ProfilePicture.CopyToAsync(stream);
 
+                // Store a root-relative path — works with <img src="..."> directly
                 user.ProfilePicture = $"/uploads/profiles/{fileName}";
             }
 
             // ── Update profile fields ──
-            user.FirstName  = model.FirstName;
+            user.FirstName = model.FirstName;
             user.MiddleName = model.MiddleName;
-            user.LastName   = model.LastName;
-            user.Course     = model.Course;
-            user.YearLevel  = model.YearLevel;
-            user.Address    = model.Address;
+            user.LastName = model.LastName;
+            user.Course = model.Course;
+            user.YearLevel = model.YearLevel;
+            user.Address = model.Address;
 
             // ── Update email directly (do NOT use SetEmailAsync) ──
             // SetEmailAsync calls UpdateSecurityStampAsync which invalidates the
@@ -163,7 +166,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             // so Identity stays consistent without touching the security stamp.
             if (user.Email != model.Email)
             {
-                user.Email           = model.Email;
+                user.Email = model.Email;
                 user.NormalizedEmail = model.Email.ToUpperInvariant();
             }
 
