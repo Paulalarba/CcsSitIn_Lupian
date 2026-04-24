@@ -12,6 +12,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
     [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
+        private const int SessionsPerRewardPoint = 30;
+
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ReportExportService _reportExportService;
@@ -117,6 +119,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return NotFound();
             }
 
+            NormalizeStudentSessionState(student);
+
             var sessionList = await _db.SitInSessions
                 .Where(item => item.StudentId == id)
                 .ToListAsync();
@@ -205,6 +209,62 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             return View(new SitInViewModel()); 
         }
 
+        [HttpGet]
+        public async Task<IActionResult> LookupStudent(string idNumber)
+        {
+            if (string.IsNullOrWhiteSpace(idNumber))
+            {
+                return Json(new { found = false });
+            }
+
+            var student = await _userManager.Users
+                .FirstOrDefaultAsync(item => item.IdNumber == idNumber.Trim());
+
+            if (student == null)
+            {
+                return Json(new { found = false });
+            }
+
+            NormalizeStudentSessionState(student);
+
+            return Json(new
+            {
+                found = true,
+                studentId = student.Id,
+                fullName = student.FullName,
+                course = student.Course,
+                yearLevel = student.YearLevel,
+                remainingSessions = student.RemainingSessions
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SitIn(SitInViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Complete the sit-in form before starting a session.";
+                return RedirectToAction(nameof(SitIn));
+            }
+
+            var student = await _userManager.Users
+                .FirstOrDefaultAsync(item => item.IdNumber == model.IdNumber.Trim());
+            if (student == null)
+            {
+                TempData["ErrorMessage"] = "No student was found for the supplied ID number.";
+                return RedirectToAction(nameof(SitIn));
+            }
+
+            return await StartSession(new SessionActionViewModel
+            {
+                StudentId = student.Id,
+                LabName = model.Lab,
+                Purpose = "Sit-in session",
+                LanguageUsed = model.LanguageUsed
+            });
+        }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -222,6 +282,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             {
                 return NotFound();
             }
+
+            NormalizeStudentSessionState(student);
 
             if (student.RemainingSessions <= 0)
             {
@@ -242,6 +304,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 ReservationId = model.ReservationId,
                 LabName = model.LabName,
                 Purpose = model.Purpose,
+                LanguageUsed = model.LanguageUsed,
                 Notes = model.Notes,
                 Status = "Active",
                 TimeIn = DateTime.UtcNow,
@@ -289,18 +352,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             session.TimeOut = DateTime.UtcNow;
             session.Status = "Completed";
-            session.PointsAwarded = 5;
-            session.Student.Points += 5;
-
-            _db.RewardPoints.Add(new RewardPoint
-            {
-                StudentId = session.StudentId,
-                SitInSessionId = session.Id,
-                Points = 5,
-                Source = "Completed sit-in session",
-                Notes = "Automatic points after successful time-out.",
-                AwardedAt = DateTime.UtcNow
-            });
+            session.PointsAwarded = 0;
 
             if (session.ReservationId.HasValue)
             {
@@ -313,10 +365,14 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 }
             }
 
-            await AddNotificationAsync(session.StudentId, "Sit-in completed", $"Your sit-in in {session.LabName} has been closed and 5 points were added.", "Success");
+            await AddNotificationAsync(
+                session.StudentId,
+                "Sit-in completed",
+                $"Your sit-in in {session.LabName} has been closed. Reward evaluation is pending.",
+                "Info");
             await _db.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Session ended and reward points granted.";
+            TempData["SuccessMessage"] = "Session ended. You can now evaluate the session for rewards.";
             return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
         }
 
@@ -347,23 +403,6 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 CreatedAt = DateTime.UtcNow
             });
 
-            if (model.AdditionalPoints > 0)
-            {
-                session.Student.Points += model.AdditionalPoints;
-                session.PointsAwarded += model.AdditionalPoints;
-                _db.RewardPoints.Add(new RewardPoint
-                {
-                    StudentId = session.StudentId,
-                    SitInSessionId = session.Id,
-                    Points = model.AdditionalPoints,
-                    Source = "Manual admin reward",
-                    Notes = "Awarded together with session feedback.",
-                    IsManual = true,
-                    AwardedByAdminId = admin.Id,
-                    AwardedAt = DateTime.UtcNow
-                });
-            }
-
             await AddNotificationAsync(session.StudentId, "New feedback received", model.Comments, "Info");
             await _db.SaveChangesAsync();
 
@@ -373,33 +412,99 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AwardPoints(string id, int points, string source)
+        public async Task<IActionResult> GiveReward(RewardAssignmentViewModel model)
         {
-            var student = await _userManager.FindByIdAsync(id);
-            var admin = await _userManager.GetUserAsync(User);
-            if (student == null || admin == null || points <= 0)
+            if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "Point award failed.";
-                return RedirectToAction(nameof(Leaderboard));
+                TempData["ErrorMessage"] = "Reward submission is invalid.";
+                return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
             }
 
-            student.Points += points;
-            _db.RewardPoints.Add(new RewardPoint
+            var student = await _userManager.FindByIdAsync(model.StudentId);
+            var admin = await _userManager.GetUserAsync(User);
+            if (student == null || admin == null)
             {
-                StudentId = student.Id,
-                Points = points,
-                Source = string.IsNullOrWhiteSpace(source) ? "Manual admin reward" : source,
-                Notes = "Awarded from the leaderboard page.",
-                IsManual = true,
-                AwardedByAdminId = admin.Id,
-                AwardedAt = DateTime.UtcNow
-            });
+                return NotFound();
+            }
 
-            await AddNotificationAsync(student.Id, "Reward points added", $"{points} points were added to your account.", "Success");
+            var session = await _db.SitInSessions
+                .Include(item => item.Student)
+                .FirstOrDefaultAsync(item => item.Id == model.SitInSessionId && item.StudentId == model.StudentId);
+
+            if (session == null || session.Student == null)
+            {
+                TempData["ErrorMessage"] = "The selected sit-in session was not found.";
+                return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+            }
+
+            NormalizeStudentSessionState(session.Student);
+
+            if (session.Status != "Completed")
+            {
+                TempData["ErrorMessage"] = "Rewards can only be given after a completed sit-in session.";
+                return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+            }
+
+            if (session.IsRewardEvaluated || await _db.RewardPoints.AnyAsync(item => item.SitInSessionId == session.Id))
+            {
+                TempData["ErrorMessage"] = "This session has already been evaluated for rewards.";
+                return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+            }
+
+            session.HasViolation = model.HasViolation;
+            session.ViolationRemarks = string.IsNullOrWhiteSpace(model.ViolationRemarks) ? null : model.ViolationRemarks.Trim();
+            session.IsRewardEvaluated = true;
+            session.RewardEvaluatedAt = DateTime.UtcNow;
+
+            if (model.HasViolation)
+            {
+                session.PointsAwarded = 0;
+                await AddNotificationAsync(
+                    student.Id,
+                    "Reward evaluation completed",
+                    $"Your sit-in in {session.LabName} was marked with a rule violation, so no reward point was granted.",
+                    "Warning");
+            }
+            else
+            {
+                if (model.PointsAwarded <= 0)
+                {
+                    TempData["ErrorMessage"] = "Points must be greater than zero when there are no violations.";
+                    return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+                }
+
+                var additionalSessions = model.PointsAwarded * SessionsPerRewardPoint;
+                session.PointsAwarded = model.PointsAwarded;
+                student.RewardPoints += model.PointsAwarded;
+                student.Points = student.RewardPoints;
+                student.TotalSessions += additionalSessions;
+                student.RemainingSessions += additionalSessions;
+
+                _db.RewardPoints.Add(new RewardPoint
+                {
+                    StudentId = student.Id,
+                    SitInSessionId = session.Id,
+                    Points = model.PointsAwarded,
+                    Source = "No violation",
+                    Notes = $"Converted to {additionalSessions} additional sessions.",
+                    IsManual = true,
+                    AwardedByAdminId = admin.Id,
+                    AwardedAt = DateTime.UtcNow
+                });
+
+                await AddNotificationAsync(
+                    student.Id,
+                    "Reward points awarded",
+                    $"{model.PointsAwarded} reward point(s) were added for your clean sit-in session. {additionalSessions} additional session(s) are now available.",
+                    "Success");
+            }
+
             await _db.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Points added successfully.";
-            return RedirectToAction(nameof(Leaderboard));
+            TempData["SuccessMessage"] = model.HasViolation
+                ? "Session evaluated with violations. No points were awarded."
+                : "Reward granted and converted into additional sessions.";
+            return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
         }
 
         [HttpGet]
@@ -463,6 +568,19 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     AdminId = admin.Id,
                     CreatedAt = DateTime.UtcNow
                 });
+
+                var studentIds = await _userManager.GetUsersInRoleAsync("Student");
+                foreach (var student in studentIds)
+                {
+                    _db.Notifications.Add(new NotificationItem
+                    {
+                        UserId = student.Id,
+                        Title = "New announcement",
+                        Message = model.Title,
+                        Type = "Info",
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
             }
 
             await _db.SaveChangesAsync();
@@ -531,7 +649,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     YearLevel = user.YearLevel,
                     RemainingSessions = user.RemainingSessions,
                     SessionsUsed = user.TotalSessionsUsed,
-                    Points = user.Points,
+                    Points = user.RewardPoints > 0 ? user.RewardPoints : user.Points,
                     HasActiveSession = _db.SitInSessions.Any(session => session.StudentId == user.Id && session.Status == "Active")
                 });
         }
@@ -548,6 +666,31 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             });
 
             await Task.CompletedTask;
+        }
+
+        private static void NormalizeStudentSessionState(ApplicationUser student)
+        {
+            if (student.TotalSessions <= 0)
+            {
+                student.TotalSessions = Math.Max(
+                    ApplicationUser.DefaultSessionAllocation,
+                    student.RemainingSessions + student.TotalSessionsUsed);
+            }
+
+            if (student.RewardPoints < student.Points)
+            {
+                student.RewardPoints = student.Points;
+            }
+
+            if (student.Points < student.RewardPoints)
+            {
+                student.Points = student.RewardPoints;
+            }
+
+            if (student.RemainingSessions < 0)
+            {
+                student.RemainingSessions = 0;
+            }
         }
 
         private async Task<ReportsViewModel> BuildReportsViewModelAsync(string reportType, DateTime startDate, DateTime endDate, string? searchTerm)

@@ -19,7 +19,9 @@ namespace ALARBA_SITIN_SYSTEM.Services
             {
                 ["RegisteredAt"] = "TEXT NOT NULL DEFAULT '0001-01-01 00:00:00'",
                 ["LastLoginAt"] = "TEXT NULL",
-                ["TotalSessionsUsed"] = "INTEGER NOT NULL DEFAULT 0"
+                ["TotalSessionsUsed"] = "INTEGER NOT NULL DEFAULT 0",
+                ["TotalSessions"] = "INTEGER NOT NULL DEFAULT 30",
+                ["RewardPoints"] = "INTEGER NOT NULL DEFAULT 0"
             });
 
             await EnsureColumnsAsync(dbContext, connection, "Notifications", new Dictionary<string, string>
@@ -44,7 +46,8 @@ namespace ALARBA_SITIN_SYSTEM.Services
                 ["ReviewedAt"] = "TEXT NULL",
                 ["ReviewRemarks"] = "TEXT NULL",
                 ["CreatedAt"] = "TEXT NOT NULL DEFAULT '0001-01-01 00:00:00'",
-                ["SitInSessionId"] = "INTEGER NULL"
+                ["SitInSessionId"] = "INTEGER NULL",
+                ["SeatNumber"] = "TEXT NOT NULL DEFAULT ''"
             });
 
             await EnsureColumnsAsync(dbContext, connection, "SitInSessions", new Dictionary<string, string>
@@ -53,7 +56,11 @@ namespace ALARBA_SITIN_SYSTEM.Services
                 ["ApprovedAt"] = "TEXT NOT NULL DEFAULT '0001-01-01 00:00:00'",
                 ["PointsAwarded"] = "INTEGER NOT NULL DEFAULT 0",
                 ["Notes"] = "TEXT NULL",
-                ["LanguageUsed"] = "TEXT NOT NULL DEFAULT 'Not Specified'" // Add this line
+                ["LanguageUsed"] = "TEXT NOT NULL DEFAULT 'Not Specified'",
+                ["IsRewardEvaluated"] = "INTEGER NOT NULL DEFAULT 0",
+                ["HasViolation"] = "INTEGER NOT NULL DEFAULT 0",
+                ["ViolationRemarks"] = "TEXT NULL",
+                ["RewardEvaluatedAt"] = "TEXT NULL"
             });
 
             await EnsureColumnsAsync(dbContext, connection, "RewardPoints", new Dictionary<string, string>
@@ -76,6 +83,10 @@ namespace ALARBA_SITIN_SYSTEM.Services
                 ["AdminId"] = "TEXT NULL",
                 ["CreatedAt"] = "TEXT NOT NULL DEFAULT '0001-01-01 00:00:00'"
             });
+
+            await EnsureRewardPointSessionIndexAsync(dbContext, connection);
+            await EnsureMigrationHistoryAsync(connection, "20260424170633_AddRewardSessionSystem", "10.0.5");
+            await EnsureMigrationHistoryAsync(connection, "20260424173256_AddReservationSeatSelection", "10.0.5");
         }
 
         private static async Task EnsureColumnsAsync(
@@ -130,6 +141,99 @@ namespace ALARBA_SITIN_SYSTEM.Services
             }
 
             return existingColumns;
+        }
+
+        private static async Task EnsureRewardPointSessionIndexAsync(
+            ApplicationDbContext dbContext,
+            System.Data.Common.DbConnection connection)
+        {
+            if (!await TableExistsAsync(connection, "RewardPoints"))
+            {
+                return;
+            }
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT name FROM sqlite_master WHERE type = 'index' AND name = $name LIMIT 1";
+
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "$name";
+            parameter.Value = "IX_RewardPoints_SitInSessionId_Unique";
+            command.Parameters.Add(parameter);
+
+            var result = await command.ExecuteScalarAsync();
+            if (result == null || result == DBNull.Value)
+            {
+                await dbContext.Database.ExecuteSqlRawAsync(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS IX_RewardPoints_SitInSessionId_Unique ON RewardPoints (SitInSessionId) WHERE SitInSessionId IS NOT NULL");
+            }
+        }
+
+        private static async Task EnsureMigrationHistoryAsync(
+            System.Data.Common.DbConnection connection,
+            string migrationId,
+            string productVersion)
+        {
+            if (!await TableExistsAsync(connection, "__EFMigrationsHistory"))
+            {
+                return;
+            }
+
+            var isReady = migrationId switch
+            {
+                "20260424170633_AddRewardSessionSystem" =>
+                    await HasColumnAsync(connection, "AspNetUsers", "TotalSessions") &&
+                    await HasColumnAsync(connection, "AspNetUsers", "RewardPoints") &&
+                    await HasColumnAsync(connection, "SitInSessions", "HasViolation") &&
+                    await HasColumnAsync(connection, "SitInSessions", "IsRewardEvaluated") &&
+                    await HasColumnAsync(connection, "SitInSessions", "RewardEvaluatedAt") &&
+                    await HasColumnAsync(connection, "SitInSessions", "ViolationRemarks"),
+                "20260424173256_AddReservationSeatSelection" =>
+                    await HasColumnAsync(connection, "Reservations", "SeatNumber"),
+                _ => false
+            };
+
+            if (!isReady)
+            {
+                return;
+            }
+
+            await using var checkCommand = connection.CreateCommand();
+            checkCommand.CommandText = "SELECT COUNT(1) FROM __EFMigrationsHistory WHERE MigrationId = $migrationId";
+
+            var checkParameter = checkCommand.CreateParameter();
+            checkParameter.ParameterName = "$migrationId";
+            checkParameter.Value = migrationId;
+            checkCommand.Parameters.Add(checkParameter);
+
+            var exists = Convert.ToInt32(await checkCommand.ExecuteScalarAsync()) > 0;
+            if (exists)
+            {
+                return;
+            }
+
+            await using var insertCommand = connection.CreateCommand();
+            insertCommand.CommandText = "INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ($migrationId, $productVersion)";
+
+            var migrationParameter = insertCommand.CreateParameter();
+            migrationParameter.ParameterName = "$migrationId";
+            migrationParameter.Value = migrationId;
+            insertCommand.Parameters.Add(migrationParameter);
+
+            var versionParameter = insertCommand.CreateParameter();
+            versionParameter.ParameterName = "$productVersion";
+            versionParameter.Value = productVersion;
+            insertCommand.Parameters.Add(versionParameter);
+
+            await insertCommand.ExecuteNonQueryAsync();
+        }
+
+        private static async Task<bool> HasColumnAsync(
+            System.Data.Common.DbConnection connection,
+            string tableName,
+            string columnName)
+        {
+            var columns = await GetColumnsAsync(connection, tableName);
+            return columns.Contains(columnName);
         }
     }
 }

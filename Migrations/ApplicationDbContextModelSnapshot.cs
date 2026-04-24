@@ -161,8 +161,14 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                     b.Property<int>("RemainingSessions")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("RewardPoints")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("TotalSessions")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("TotalSessionsUsed")
                         .HasColumnType("INTEGER");
@@ -330,6 +336,11 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                     b.Property<string>("ReviewedByAdminId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("SeatNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("SitInSessionId")
                         .HasColumnType("INTEGER");
 
@@ -388,7 +399,9 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SitInSessionId");
+                    b.HasIndex("SitInSessionId")
+                        .IsUnique()
+                        .HasFilter("\"SitInSessionId\" IS NOT NULL");
 
                     b.HasIndex("StudentId");
 
@@ -407,9 +420,20 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                     b.Property<string>("ApprovedByAdminId")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("HasViolation")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsRewardEvaluated")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("LabName")
                         .IsRequired()
                         .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LanguageUsed")
+                        .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Notes")
@@ -426,6 +450,9 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                     b.Property<int?>("ReservationId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("RewardEvaluatedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -439,6 +466,10 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("TimeOut")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ViolationRemarks")
+                        .HasMaxLength(300)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

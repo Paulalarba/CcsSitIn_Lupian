@@ -33,6 +33,10 @@ namespace ALARBA_SITIN_SYSTEM.Models
         [StringLength(400)]
         public string? Notes { get; set; }
 
+        [Required]
+        [StringLength(20)]
+        public string SeatNumber { get; set; } = string.Empty;
+
         [StringLength(30)]
         public string Status { get; set; } = "Pending";
 

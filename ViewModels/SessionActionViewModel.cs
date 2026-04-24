@@ -15,6 +15,9 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
         [Required]
         public string Purpose { get; set; } = string.Empty;
 
+        [Required]
+        public string LanguageUsed { get; set; } = string.Empty;
+
         public string? Notes { get; set; }
     }
 }

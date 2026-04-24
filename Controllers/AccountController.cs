@@ -99,6 +99,10 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 Course = model.Course,
                 YearLevel = model.YearLevel,
                 Address = model.Address,
+                TotalSessions = ApplicationUser.DefaultSessionAllocation,
+                RemainingSessions = ApplicationUser.DefaultSessionAllocation,
+                RewardPoints = 0,
+                Points = 0,
                 RegisteredAt = DateTime.UtcNow,
                 EmailConfirmed = true
             };

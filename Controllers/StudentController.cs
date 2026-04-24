@@ -72,6 +72,11 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 ReservationForm = new ReservationFormViewModel()
             };
 
+            var rewardPoints = Math.Max(student.RewardPoints, student.Points);
+            var totalSessions = student.TotalSessions > 0
+                ? student.TotalSessions
+                : Math.Max(ApplicationUser.DefaultSessionAllocation, student.RemainingSessions + student.TotalSessionsUsed);
+
             var completedSessions = viewModel.SessionHistory.Count(item => item.Status == "Completed");
             viewModel.Stats.AddRange(new[]
             {
@@ -84,15 +89,15 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 },
                 new DashboardCardViewModel
                 {
-                    Title = "Sessions Used",
-                    Value = student.TotalSessionsUsed.ToString(),
-                    Subtitle = "Total completed or started sessions",
+                    Title = "Total Sessions",
+                    Value = totalSessions.ToString(),
+                    Subtitle = "Initial and reward-converted sessions",
                     AccentClass = "accent-amber"
                 },
                 new DashboardCardViewModel
                 {
                     Title = "Reward Points",
-                    Value = student.Points.ToString(),
+                    Value = rewardPoints.ToString(),
                     Subtitle = $"{viewModel.RewardTimeline.Count} reward transactions",
                     AccentClass = "accent-rose"
                 },
@@ -156,6 +161,17 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return View(model);
             }
 
+            var normalizedEmail = model.Email.Trim().ToUpperInvariant();
+            var emailInUse = await _userManager.Users.AnyAsync(item =>
+                item.Id != student.Id &&
+                item.NormalizedEmail == normalizedEmail);
+            if (emailInUse)
+            {
+                ModelState.AddModelError(nameof(model.Email), "That email address is already in use.");
+                model.CurrentProfilePicture = student.ProfilePicture;
+                return View(model);
+            }
+
             if (model.ProfilePicture != null && model.ProfilePicture.Length > 0)
             {
                 var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "profiles");
@@ -213,7 +229,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateReservation(ReservationFormViewModel model)
+        public async Task<IActionResult> CreateReservation([Bind(Prefix = "ReservationForm")] ReservationFormViewModel model)
         {
             var student = await _userManager.GetUserAsync(User);
             if (student == null)
@@ -221,7 +237,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
-            if (!ModelState.IsValid || model.EndTime <= model.StartTime || model.ReservationDate.Date < DateTime.Today)
+            var reservationDate = model.ReservationDate.Date;
+
+            if (!ModelState.IsValid || model.EndTime <= model.StartTime || reservationDate < DateTime.Today)
             {
                 TempData["ErrorMessage"] = "Please submit a valid future reservation time slot.";
                 return RedirectToAction(nameof(Index));
@@ -229,7 +247,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             var hasConflict = await _db.Reservations.AnyAsync(item =>
                 item.LabName == model.LabName &&
-                item.ReservationDate.Date == model.ReservationDate.Date &&
+                item.SeatNumber == model.SeatNumber &&
+                item.ReservationDate >= reservationDate &&
+                item.ReservationDate < reservationDate.AddDays(1) &&
                 item.Status != "Denied" &&
                 item.Status != "Cancelled" &&
                 model.StartTime < item.EndTime &&
@@ -245,11 +265,12 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             {
                 StudentId = student.Id,
                 LabName = model.LabName,
-                ReservationDate = model.ReservationDate.Date,
+                ReservationDate = reservationDate,
                 StartTime = model.StartTime,
                 EndTime = model.EndTime,
                 Purpose = model.Purpose,
                 Notes = model.Notes,
+                SeatNumber = model.SeatNumber,
                 Status = "Pending",
                 CreatedAt = DateTime.UtcNow
             };
@@ -259,7 +280,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             {
                 UserId = student.Id,
                 Title = "Reservation submitted",
-                Message = $"Your reservation for {reservation.LabName} on {reservation.ReservationDate:MMM dd, yyyy} is pending admin approval.",
+                Message = $"Your reservation for {reservation.LabName} seat {reservation.SeatNumber} on {reservation.ReservationDate:MMM dd, yyyy} is pending admin approval.",
                 Type = "Info",
                 CreatedAt = DateTime.UtcNow
             });
@@ -297,6 +318,68 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             await _db.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Reservation cancelled.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SubmitFeedback(FeedbackInputViewModel model)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Please complete the feedback form.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var session = await _db.SitInSessions
+                .FirstOrDefaultAsync(item => item.Id == model.SitInSessionId && item.StudentId == student.Id);
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            if (session.Status != "Completed")
+            {
+                TempData["ErrorMessage"] = "Feedback can only be submitted for completed sessions.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var hasExistingStudentFeedback = await _db.Feedback.AnyAsync(item =>
+                item.SitInSessionId == session.Id &&
+                item.StudentId == student.Id &&
+                item.AdminId == null);
+            if (hasExistingStudentFeedback)
+            {
+                TempData["ErrorMessage"] = "You have already submitted feedback for this session.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            _db.Feedback.Add(new Feedback
+            {
+                SitInSessionId = session.Id,
+                StudentId = student.Id,
+                Rating = model.Rating,
+                Comments = model.Comments.Trim(),
+                CreatedAt = DateTime.UtcNow
+            });
+
+            _db.Notifications.Add(new NotificationItem
+            {
+                UserId = student.Id,
+                Title = "Feedback submitted",
+                Message = $"Your feedback for the {session.LabName} sit-in session has been recorded.",
+                Type = "Success",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            await _db.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Feedback submitted successfully.";
             return RedirectToAction(nameof(Index));
         }
 

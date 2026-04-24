@@ -24,5 +24,9 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
         public string Purpose { get; set; } = string.Empty;
 
         public string? Notes { get; set; }
+
+        [Required]
+        [Display(Name = "Seat")]
+        public string SeatNumber { get; set; } = string.Empty;
     }
 }

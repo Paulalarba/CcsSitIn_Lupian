@@ -12,8 +12,5 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
 
         [Required]
         public string Comments { get; set; } = string.Empty;
-
-        [Range(0, 50)]
-        public int AdditionalPoints { get; set; }
     }
 }

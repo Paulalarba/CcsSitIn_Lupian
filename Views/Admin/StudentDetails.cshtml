@@ -13,6 +13,27 @@
         <a asp-action="Students" asp-controller="Admin" class="btn-table-action">Back to Students</a>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="dash-card h-100">
+                <div class="small text-muted">Remaining Sessions</div>
+                <div class="h3 mb-0">@Model.Student.RemainingSessions</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="dash-card h-100">
+                <div class="small text-muted">Total Sessions</div>
+                <div class="h3 mb-0">@((Model.Student.TotalSessions > 0 ? Model.Student.TotalSessions : Model.Student.RemainingSessions + Model.Student.TotalSessionsUsed))</div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="dash-card h-100">
+                <div class="small text-muted">Reward Points</div>
+                <div class="h3 mb-0">@Math.Max(Model.Student.RewardPoints, Model.Student.Points)</div>
+            </div>
+        </div>
+    </div>
+
     <div class="row g-4">
         <div class="col-12 col-lg-6">
             <div class="dash-card h-100">
@@ -31,44 +52,122 @@
 
         <div class="col-12 col-lg-6">
             <div class="dash-card h-100">
+                <h2 class="section-title">Reward History</h2>
+                <div class="d-flex flex-column gap-3">
+                    @if (Model.RewardHistory.Any())
+                    {
+                        @foreach (var reward in Model.RewardHistory)
+                        {
+                            <div class="border rounded p-3">
+                                <div class="fw-semibold">@reward.PointsAwarded point(s)</div>
+                                <div class="small text-muted">@reward.Reason • @reward.DateAwarded.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                                <div class="small text-muted">Converted Sessions: @(reward.PointsAwarded * 30)</div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="border rounded p-3 text-muted">No reward history yet.</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="dash-card h-100">
                 <h2 class="section-title">Sessions</h2>
                 <div class="d-flex flex-column gap-3">
                     @foreach (var session in Model.Sessions)
                     {
                         <div class="border rounded p-3">
-                            <div class="fw-semibold">@session.LabName</div>
-                            <div class="small text-muted">@session.TimeIn.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt") • @session.Status</div>
+                            <div class="d-flex flex-column flex-xl-row justify-content-between gap-3">
+                                <div>
+                                    <div class="fw-semibold">@session.LabName</div>
+                                    <div class="small text-muted">@session.TimeIn.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt") • @session.Status</div>
+                                    <div class="small text-muted">Language: @session.LanguageUsed</div>
+                                    @if (session.TimeOut.HasValue)
+                                    {
+                                        <div class="small text-muted">Time Out: @session.TimeOut.Value.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                                    }
+
+                                    @if (session.IsRewardEvaluated)
+                                    {
+                                        <div class="small mt-2 @(session.HasViolation ? "text-danger" : "text-success")">
+                                            @(session.HasViolation
+                                                ? $"With violations{(string.IsNullOrWhiteSpace(session.ViolationRemarks) ? string.Empty : $": {session.ViolationRemarks}")}"
+                                                : $"No violations • {session.PointsAwarded} point(s) awarded")
+                                        </div>
+                                    }
+                                </div>
+
+                                <div style="min-width:300px;">
+                                    @if (session.Status == "Completed" && !session.IsRewardEvaluated)
+                                    {
+                                        <form asp-action="GiveReward" asp-controller="Admin" method="post" class="d-flex flex-column gap-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="SitInSessionId" value="@session.Id" />
+                                            <input type="hidden" name="StudentId" value="@Model.Student.Id" />
+
+                                            <label class="small fw-semibold">Give Reward</label>
+                                            <input type="number"
+                                                   name="PointsAwarded"
+                                                   min="0"
+                                                   value="1"
+                                                   class="form-control form-control-sm"
+                                                   placeholder="Number of points" />
+
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       name="HasViolation"
+                                                       value="true"
+                                                       id="violation-@session.Id" />
+                                                <input type="hidden" name="HasViolation" value="false" />
+                                                <label class="form-check-label small" for="violation-@session.Id">
+                                                    With Violations
+                                                </label>
+                                            </div>
+
+                                            <input type="text"
+                                                   name="ViolationRemarks"
+                                                   class="form-control form-control-sm"
+                                                   maxlength="300"
+                                                   placeholder="Reason or notes (optional)" />
+
+                                            <div class="small text-muted">
+                                                Leave “With Violations” unchecked for No Violations. Each point converts to 30 additional sessions.
+                                            </div>
+
+                                            <button type="submit" class="btn-table-action">
+                                                Give Reward
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
                         </div>
                     }
                 </div>
             </div>
         </div>
 
-        <div class="col-12 col-lg-6">
+        <div class="col-12 col-lg-5">
             <div class="dash-card h-100">
                 <h2 class="section-title">Feedback</h2>
                 <div class="d-flex flex-column gap-3">
-                    @foreach (var feedback in Model.Feedback)
+                    @if (Model.Feedback.Any())
                     {
-                        <div class="border rounded p-3">
-                            <div class="fw-semibold">Rating: @feedback.Rating / 5</div>
-                            <div>@feedback.Comments</div>
-                        </div>
+                        @foreach (var feedback in Model.Feedback)
+                        {
+                            <div class="border rounded p-3">
+                                <div class="fw-semibold">Rating: @feedback.Rating / 5</div>
+                                <div>@feedback.Comments</div>
+                            </div>
+                        }
                     }
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12 col-lg-6">
-            <div class="dash-card h-100">
-                <h2 class="section-title">Reward History</h2>
-                <div class="d-flex flex-column gap-3">
-                    @foreach (var reward in Model.RewardHistory)
+                    else
                     {
-                        <div class="border rounded p-3">
-                            <div class="fw-semibold">@reward.Points points</div>
-                            <div class="small text-muted">@reward.Source • @reward.AwardedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
-                        </div>
+                        <div class="border rounded p-3 text-muted">No feedback has been recorded yet.</div>
                     }
                 </div>
             </div>

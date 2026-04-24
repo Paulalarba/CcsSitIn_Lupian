@@ -38,8 +38,13 @@ namespace ALARBA_SITIN_SYSTEM.Models
         public string? ApprovedByAdminId { get; set; }
         public DateTime ApprovedAt { get; set; } = DateTime.UtcNow;
         public int PointsAwarded { get; set; }
+        public bool IsRewardEvaluated { get; set; }
+        public bool HasViolation { get; set; }
         
-        // ONLY ONE "Notes" PROPERTY ALLOWED HERE
+        [StringLength(300)]
+        public string? ViolationRemarks { get; set; }
+        public DateTime? RewardEvaluatedAt { get; set; }
+        
         public string? Notes { get; set; }
 
         [NotMapped]

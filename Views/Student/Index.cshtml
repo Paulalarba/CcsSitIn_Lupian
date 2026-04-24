@@ -2,6 +2,9 @@
 @{
     ViewData["Title"] = "Student Dashboard";
     Layout = null;
+    var totalSessions = Model.Student.TotalSessions > 0
+        ? Model.Student.TotalSessions
+        : Model.Student.RemainingSessions + Model.Student.TotalSessionsUsed;
 }
 
 <!DOCTYPE html>
@@ -20,7 +23,6 @@
     @await Html.PartialAsync("_StudentHeader")
 
     <div class="container-xl py-5">
-        <!-- TOP SECTION: STATS CARDS -->
         <div class="row g-4 mb-5">
             @foreach (var stat in Model.Stats)
             {
@@ -35,22 +37,23 @@
         </div>
 
         <div class="row g-4">
-            <!-- LEFT COLUMN: Action Center -->
             <div class="col-lg-7">
-                <!-- RESERVATION FORM -->
                 <div class="dashboard-panel mb-4">
                     <div class="panel-header">
                         <span class="material-symbols-outlined">event_available</span>
-                        <h4>Reserve Lab Slot</h4>
+                        <h4>Reservation Request</h4>
                     </div>
                     <div class="panel-body">
                         <form asp-action="CreateReservation" method="post" class="row g-3">
+                            @Html.AntiForgeryToken()
                             <div class="col-md-6">
                                 <label class="form-label">Laboratory</label>
-                                <select asp-for="ReservationForm.LabName" class="form-select">
+                                <select asp-for="ReservationForm.LabName" class="form-select" id="labNameSelect">
+                                    <option value="Lab 524">Lab 524</option>
                                     <option value="Lab 502">Lab 502</option>
                                     <option value="Lab 504">Lab 504</option>
                                     <option value="Lab 506">Lab 506</option>
+                                    <option value="MAC Lab">MAC Lab</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
@@ -67,8 +70,46 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Purpose</label>
-                                <textarea asp-for="ReservationForm.Purpose" class="form-control" rows="2" placeholder="e.g. Study for Finals"></textarea>
+                                <textarea asp-for="ReservationForm.Purpose" class="form-control" rows="2" placeholder="e.g. Programming activity, study, project work"></textarea>
                             </div>
+                            <div class="col-12">
+                                <label class="form-label">Notes</label>
+                                <textarea asp-for="ReservationForm.Notes" class="form-control" rows="2" placeholder="Optional remarks"></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="border rounded-4 p-3" style="background:#f8fbff;">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                        <div>
+                                            <div class="fw-semibold">Lab Map</div>
+                                            <div class="small text-muted">Choose one seat from the grid for your reservation.</div>
+                                        </div>
+                                        <span class="badge text-bg-success">View: <span id="labMapLabel">Lab 524</span></span>
+                                    </div>
+
+                                    <input asp-for="ReservationForm.SeatNumber" type="hidden" id="seatNumberInput" />
+                                    <div class="small fw-semibold mb-2">Selected Seat: <span id="selectedSeatLabel">None</span></div>
+
+                                    <div class="d-grid gap-2" style="grid-template-columns:repeat(6,minmax(0,1fr));" id="labSeatGrid">
+                                        @foreach (var seat in new[]
+                                        {
+                                            "A1","A2","A3","A4","A5","A6",
+                                            "B1","B2","B3","B4","B5","B6",
+                                            "C1","C2","C3","C4","C5","C6",
+                                            "D1","D2","D3","D4","D5","D6"
+                                        })
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-outline-secondary seat-select-btn"
+                                                    data-seat="@seat"
+                                                    style="min-height:52px;font-weight:700;">
+                                                @seat
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="col-12 text-end">
                                 <button type="submit" class="btn btn-primary px-4">Submit Reservation</button>
                             </div>
@@ -76,34 +117,57 @@
                     </div>
                 </div>
 
-                <!-- SIT-IN HISTORY & FEEDBACK -->
-                <div class="dashboard-panel">
+                <div class="dashboard-panel mb-4">
                     <div class="panel-header">
                         <span class="material-symbols-outlined">history</span>
-                        <h4>Sit-In History & Feedback</h4>
+                        <h4>Sit-In History</h4>
                     </div>
                     <div class="panel-body">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table class="table table-hover align-middle">
                                 <thead>
                                     <tr>
                                         <th>Lab</th>
+                                        <th>Purpose</th>
                                         <th>Date</th>
                                         <th>Status</th>
-                                        <th>Feedback</th>
+                                        <th>Reward</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach(var session in Model.SessionHistory) {
+                                    @if (Model.SessionHistory.Any())
+                                    {
+                                        @foreach (var session in Model.SessionHistory)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-semibold">@session.LabName</div>
+                                                    <small class="text-muted">@session.LanguageUsed</small>
+                                                </td>
+                                                <td>@session.Purpose</td>
+                                                <td>@session.TimeIn.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</td>
+                                                <td>
+                                                    <span class="badge @(session.Status == "Completed" ? "bg-success" : "bg-info")">@session.Status</span>
+                                                </td>
+                                                <td>
+                                                    @if (session.IsRewardEvaluated)
+                                                    {
+                                                        <small class="@(session.HasViolation ? "text-danger" : "text-success")">
+                                                            @(session.HasViolation ? "With violations" : $"{session.PointsAwarded} point(s)")
+                                                        </small>
+                                                    }
+                                                    else
+                                                    {
+                                                        <small class="text-muted">Pending</small>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
                                         <tr>
-                                            <td>@session.LabName</td>
-                                            <td>@session.TimeIn.ToString("MMM dd, HH:mm")</td>
-                                            <td><span class="badge @(session.Status == "Completed" ? "bg-success" : "bg-info")">@session.Status</span></td>
-                                            <td>
-                                                @* Find feedback for this session *@
-                                                @{ var feed = Model.Feedback.FirstOrDefault(f => f.SitInSessionId == session.Id); }
-                                                <small class="text-muted">@(feed?.Comments ?? "No feedback yet")</small>
-                                            </td>
+                                            <td colspan="5" class="text-center text-muted py-4">No sit-in history yet.</td>
                                         </tr>
                                     }
                                 </tbody>
@@ -111,38 +175,176 @@
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- RIGHT COLUMN: Info Center -->
-            <div class="col-lg-5">
-                <!-- ANNOUNCEMENTS -->
                 <div class="dashboard-panel mb-4">
                     <div class="panel-header">
-                        <span class="material-symbols-outlined">campaign</span>
-                        <h4>Announcements</h4>
+                        <span class="material-symbols-outlined">rate_review</span>
+                        <h4>Submit Feedback</h4>
                     </div>
                     <div class="panel-body">
-                        <div class="announcement-stack">
-                            @foreach(var ann in Model.Announcements) {
-                                <div class="ann-item">
-                                    <div class="ann-title">@ann.Title</div>
-                                    <div class="ann-content">@ann.Content</div>
-                                    <div class="ann-date">@ann.CreatedAt.ToString("MMM dd")</div>
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var session in Model.SessionHistory.Where(item => item.Status == "Completed"))
+                            {
+                                var studentFeedback = Model.Feedback.FirstOrDefault(item => item.SitInSessionId == session.Id && item.AdminId == null);
+                                <div class="border rounded p-3">
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                        <div>
+                                            <div class="fw-semibold">@session.LabName</div>
+                                            <div class="small text-muted">@session.TimeIn.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                                        </div>
+                                        @if (studentFeedback != null)
+                                        {
+                                            <span class="badge text-bg-success">Submitted</span>
+                                        }
+                                    </div>
+
+                                    @if (studentFeedback == null)
+                                    {
+                                        <form asp-action="SubmitFeedback" method="post" class="row g-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="SitInSessionId" value="@session.Id" />
+                                            <div class="col-md-3">
+                                                <label class="form-label">Rating</label>
+                                                <select name="Rating" class="form-select">
+                                                    <option value="5">5 - Excellent</option>
+                                                    <option value="4">4 - Good</option>
+                                                    <option value="3">3 - Fair</option>
+                                                    <option value="2">2 - Needs Improvement</option>
+                                                    <option value="1">1 - Poor</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-9">
+                                                <label class="form-label">Comments</label>
+                                                <textarea name="Comments" class="form-control" rows="2" placeholder="Share your experience for this completed session"></textarea>
+                                            </div>
+                                            <div class="col-12 text-end">
+                                                <button type="submit" class="btn btn-primary btn-sm">Submit Feedback</button>
+                                            </div>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <div class="small text-muted">Your feedback: @studentFeedback.Comments</div>
+                                    }
                                 </div>
+                            }
+
+                            @if (!Model.SessionHistory.Any(item => item.Status == "Completed"))
+                            {
+                                <div class="text-muted">Feedback becomes available after you complete a sit-in session.</div>
                             }
                         </div>
                     </div>
                 </div>
 
-                <!-- LAB RULES -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">workspace_premium</span>
+                        <h4>Rewards / Points Received</h4>
+                    </div>
+                    <div class="panel-body">
+                        @if (Model.RewardTimeline.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Points</th>
+                                            <th>Reason</th>
+                                            <th>Added Sessions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var reward in Model.RewardTimeline)
+                                        {
+                                            <tr>
+                                                <td>@reward.DateAwarded.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</td>
+                                                <td>@reward.PointsAwarded</td>
+                                                <td>@reward.Reason</td>
+                                                <td>@(reward.PointsAwarded * 30)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">No reward history yet.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="dashboard-panel mb-4">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">task_alt</span>
+                        <h4>Remaining Sessions / Hours</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="d-flex flex-column gap-3">
+                            <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-muted">Remaining Sessions</div>
+                                    <div class="fw-semibold fs-5">@Model.Student.RemainingSessions</div>
+                                </div>
+                                <span class="material-symbols-outlined text-success">check_circle</span>
+                            </div>
+                            <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-muted">Total Sessions</div>
+                                    <div class="fw-semibold fs-5">@totalSessions</div>
+                                </div>
+                                <span class="material-symbols-outlined text-success">check_circle</span>
+                            </div>
+                            <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-muted">Rewards / Points</div>
+                                    <div class="fw-semibold fs-5">@Math.Max(Model.Student.RewardPoints, Model.Student.Points)</div>
+                                </div>
+                                <span class="material-symbols-outlined text-success">check_circle</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-panel mb-4">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">campaign</span>
+                        <h4>View Announcements</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="announcement-stack">
+                            @if (Model.Announcements.Any())
+                            {
+                                @foreach (var ann in Model.Announcements)
+                                {
+                                    <div class="ann-item">
+                                        <div class="ann-title">@ann.Title</div>
+                                        <div class="ann-content">@ann.Content</div>
+                                        <div class="ann-date">@ann.CreatedAt.ToString("MMM dd")</div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="text-muted">No announcements available.</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
                 <div class="dashboard-panel mb-4">
                     <div class="panel-header">
                         <span class="material-symbols-outlined">gavel</span>
-                        <h4>Lab Rules & Regulations</h4>
+                        <h4>Lab Sit-In Rules & Regulations</h4>
                     </div>
                     <div class="panel-body">
                         <ul class="rules-list">
-                            @foreach(var rule in Model.LabRules) {
+                            @foreach (var rule in Model.LabRules)
+                            {
                                 <li>
                                     <strong>@rule.Title</strong>: @rule.Description
                                 </li>
@@ -151,22 +353,69 @@
                     </div>
                 </div>
 
-                <!-- NOTIFICATIONS -->
+                <div class="dashboard-panel mb-4">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">event_note</span>
+                        <h4>Reservation History</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="d-flex flex-column gap-3">
+                            @if (Model.Reservations.Any())
+                            {
+                                @foreach (var reservation in Model.Reservations)
+                                {
+                                    <div class="border rounded p-3">
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                            <div>
+                                                <div class="fw-semibold">@reservation.LabName • Seat @reservation.SeatNumber</div>
+                                                <div class="small text-muted">@reservation.ReservationDate.ToString("MMM dd, yyyy") • @reservation.StartTime.ToString(@"hh\:mm") - @reservation.EndTime.ToString(@"hh\:mm")</div>
+                                                <div class="small text-muted">@reservation.Purpose</div>
+                                            </div>
+                                            <span class="badge @(reservation.Status == "Approved" ? "bg-success" : reservation.Status == "Denied" ? "bg-danger" : "bg-secondary")">@reservation.Status</span>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="text-muted">No reservation requests yet.</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
                 <div class="dashboard-panel">
                     <div class="panel-header">
                         <span class="material-symbols-outlined">notifications</span>
-                        <h4>Notifications</h4>
+                        <h4>Notifications / Alerts</h4>
                     </div>
                     <div class="panel-body">
                         <div class="notif-stack">
-                            @foreach(var notif in Model.Notifications) {
-                                <div class="notif-item @(notif.IsRead ? "read" : "unread")">
-                                    <div class="notif-icon"></div>
-                                    <div class="notif-text">
-                                        <div class="notif-title">@notif.Title</div>
-                                        <div class="notif-msg">@notif.Message</div>
+                            @if (Model.Notifications.Any())
+                            {
+                                @foreach (var notif in Model.Notifications)
+                                {
+                                    <div class="notif-item @(notif.IsRead ? "read" : "unread")">
+                                        <div class="notif-icon"></div>
+                                        <div class="notif-text">
+                                            <div class="notif-title">@notif.Title</div>
+                                            <div class="notif-msg">@notif.Message</div>
+                                            <div class="small text-muted mt-1">@notif.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                                        </div>
+                                        @if (!notif.IsRead)
+                                        {
+                                            <form asp-action="MarkNotificationRead" method="post" class="ms-2">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@notif.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+                                            </form>
+                                        }
                                     </div>
-                                </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="text-muted">No notifications yet.</div>
                             }
                         </div>
                     </div>
@@ -176,5 +425,36 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (() => {
+            const seatButtons = Array.from(document.querySelectorAll('.seat-select-btn'));
+            const seatInput = document.getElementById('seatNumberInput');
+            const seatLabel = document.getElementById('selectedSeatLabel');
+            const labSelect = document.getElementById('labNameSelect');
+            const labMapLabel = document.getElementById('labMapLabel');
+
+            function setSeat(seat) {
+                seatInput.value = seat;
+                seatLabel.textContent = seat || 'None';
+                seatButtons.forEach(button => {
+                    const active = button.dataset.seat === seat;
+                    button.classList.toggle('btn-primary', active);
+                    button.classList.toggle('btn-outline-secondary', !active);
+                });
+            }
+
+            seatButtons.forEach(button => {
+                button.addEventListener('click', () => setSeat(button.dataset.seat));
+            });
+
+            if (labSelect) {
+                labSelect.addEventListener('change', () => {
+                    labMapLabel.textContent = labSelect.value || 'Selected Lab';
+                    setSeat('');
+                });
+                labMapLabel.textContent = labSelect.value || 'Selected Lab';
+            }
+        })();
+    </script>
 </body>
 </html>

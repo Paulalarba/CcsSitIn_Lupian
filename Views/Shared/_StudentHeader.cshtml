@@ -1,9 +1,13 @@
 @using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
 @using ALARBA_SITIN_SYSTEM.Models.Data
 @inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
 @{
     var user = await UserManager.GetUserAsync(User);
-    var notificationCount = 0; 
+    var notificationCount = user == null
+        ? 0
+        : await DbContext.Notifications.CountAsync(item => item.UserId == user.Id && !item.IsRead);
 }
 
 <nav class="student-navbar navbar px-3 px-lg-4 py-3">
@@ -22,13 +26,13 @@
             <!-- Points Badge -->
             <div class="points-pill">
                 <span class="material-symbols-outlined">workspace_premium</span>
-                <span class="points-value">@user?.Points Pts</span>
+                <span class="points-value">@Math.Max(user?.RewardPoints ?? 0, user?.Points ?? 0) Pts</span>
             </div>
 
             <!-- Notifications Trigger -->
             <div class="notification-trigger" data-bs-toggle="dropdown">
                 <span class="material-symbols-outlined">notifications</span>
-                <span class="notif-badge">!</span>
+                <span class="notif-badge">@(notificationCount > 0 ? notificationCount.ToString() : "0")</span>
             </div>
 
             <!-- User Profile Link -->

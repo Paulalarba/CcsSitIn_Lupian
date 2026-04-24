@@ -53,6 +53,10 @@
 
                             <div class="form-section">Personal Details</div>
                             <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="field-label">Student ID Number</label>
+                                    <input class="field-input" asp-for="IdNumber" readonly />
+                                </div>
                                 <div class="col-md-4">
                                     <label class="field-label">First Name</label>
                                     <input class="field-input" asp-for="FirstName" />
@@ -68,6 +72,7 @@
                                 <div class="col-12">
                                     <label class="field-label">Email Address</label>
                                     <input class="field-input" asp-for="Email" />
+                                    <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
                                 </div>
                                 <div class="col-12">
                                     <label class="field-label">Address</label>
@@ -92,10 +97,17 @@
                                 <div class="col-md-6">
                                     <label class="field-label">Current Password</label>
                                     <input class="field-input" asp-for="CurrentPassword" type="password" />
+                                    <span asp-validation-for="CurrentPassword" class="text-danger small mt-1 d-block"></span>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="field-label">New Password</label>
                                     <input class="field-input" asp-for="NewPassword" type="password" />
+                                    <span asp-validation-for="NewPassword" class="text-danger small mt-1 d-block"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="field-label">Confirm New Password</label>
+                                    <input class="field-input" asp-for="ConfirmNewPassword" type="password" />
+                                    <span asp-validation-for="ConfirmNewPassword" class="text-danger small mt-1 d-block"></span>
                                 </div>
                             </div>
 

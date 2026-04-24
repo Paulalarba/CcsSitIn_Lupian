@@ -27,5 +27,26 @@ namespace ALARBA_SITIN_SYSTEM.Models
         public bool IsManual { get; set; }
         public string? AwardedByAdminId { get; set; }
         public DateTime AwardedAt { get; set; } = DateTime.UtcNow;
+
+        [NotMapped]
+        public int PointsAwarded
+        {
+            get => Points;
+            set => Points = value;
+        }
+
+        [NotMapped]
+        public string Reason
+        {
+            get => Source;
+            set => Source = value;
+        }
+
+        [NotMapped]
+        public DateTime DateAwarded
+        {
+            get => AwardedAt;
+            set => AwardedAt = value;
+        }
     }
 }

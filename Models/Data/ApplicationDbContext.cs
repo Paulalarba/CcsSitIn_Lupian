@@ -66,6 +66,11 @@ namespace ALARBA_SITIN_SYSTEM.Models.Data
                 .WithMany()
                 .HasForeignKey(item => item.SitInSessionId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<RewardPoint>()
+                .HasIndex(item => item.SitInSessionId)
+                .IsUnique()
+                .HasFilter("\"SitInSessionId\" IS NOT NULL");
         }
     }
 }

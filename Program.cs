@@ -46,11 +46,12 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await SqliteSchemaPatcher.PatchAsync(dbContext);
     try
     {
         await dbContext.Database.MigrateAsync();
     }
-    catch (InvalidOperationException)
+    catch (Exception)
     {
     }
     await SqliteSchemaPatcher.PatchAsync(dbContext);
