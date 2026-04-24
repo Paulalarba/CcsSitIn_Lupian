@@ -1,0 +1,86 @@
+@model List<ALARBA_SITIN_SYSTEM.Models.Announcement>
+@{
+    ViewData["Title"] = "Announcements";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-xl py-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Announcements</h1>
+            <p class="text-muted mb-0">Post updates for students and manage existing announcements.</p>
+        </div>
+        <a asp-action="Index" asp-controller="Admin" class="btn-table-action">Back to Dashboard</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success-toast mb-4">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mb-4">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-4">
+            <div class="dash-card h-100">
+                <h2 class="section-title">New Announcement</h2>
+                <form asp-action="SaveAnnouncement" asp-controller="Admin" method="post" class="d-flex flex-column gap-3">
+                    @Html.AntiForgeryToken()
+                    <div>
+                        <label class="field-label">Title</label>
+                        <input name="Title" class="field-input" required />
+                    </div>
+                    <div>
+                        <label class="field-label">Audience</label>
+                        <select name="Audience" class="field-input">
+                            <option value="All">All</option>
+                            <option value="Students">Students</option>
+                            <option value="Admins">Admins</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Content</label>
+                        <textarea name="Content" rows="7" class="dash-textarea" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-dash-primary w-100">Save Announcement</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-8">
+            <div class="dash-card">
+                <h2 class="section-title">Published Announcements</h2>
+                <div class="announcement-list">
+                    @if (Model.Any())
+                    {
+                        @foreach (var announcement in Model)
+                        {
+                            <div class="announcement-item">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <p class="announcement-author mb-1">@announcement.Title</p>
+                                        <p class="small text-muted mb-2">@announcement.Audience • @announcement.PostedBy • @announcement.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</p>
+                                        <p class="announcement-text">@announcement.Content</p>
+                                    </div>
+                                    <form asp-action="DeleteAnnouncement" asp-controller="Admin" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@announcement.Id" />
+                                        <button type="submit" class="btn-delete-ann" title="Delete announcement">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-muted">No announcements yet.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

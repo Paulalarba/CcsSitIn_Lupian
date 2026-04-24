@@ -200,7 +200,7 @@ select.filter-input {
     animation: pulseDot 1.5s ease-in-out infinite;
 }
 
-@@keyframes pulseDot {
+@keyframes pulseDot {
     0%, 100% {
         opacity: 1;
     }
@@ -338,4 +338,3 @@ select.filter-input {
     border-radius: 9999px;
 }
 
-</style >

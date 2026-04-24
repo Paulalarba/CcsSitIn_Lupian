@@ -1,171 +1,88 @@
-@model List<ALARBA_SITIN_SYSTEM.Models.ApplicationUser>
+@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDirectoryViewModel
 @{
-    ViewData["Title"] = "Students Information";
-    Layout = null;
+    ViewData["Title"] = "Students";
+    Layout = "_LayoutAdmin";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CCS SIT-IN | Students</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/AdminDashboard.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
-    <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
-    <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
-</head>
-<script src="~/js/darkmode.js" asp-append-version="true"></script>
-<body>
-
-    <!-- HEADER -->
-    @await Html.PartialAsync("_AdminHeader")
-
-    <main class="container-xl py-5">
-
-        <!-- Page Title -->
-        <div class="mb-4">
-            <h1 class="section-title" style="font-size:1.75rem;">Students Information</h1>
+<div class="container-xl py-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Students</h1>
+            <p class="text-muted mb-0">Browse registered student accounts and current session balances.</p>
         </div>
+        <a asp-controller="Account" asp-action="Register" class="btn-dash-primary text-decoration-none">Add Student</a>
+    </div>
 
-        <!-- Success Toast -->
-        @if (TempData["StudentSuccess"] != null)
-        {
-            <div class="alert-success-toast d-flex align-items-center gap-2 mb-4" role="alert">
-                <span class="material-symbols-outlined" style="color:#16a34a;font-size:1.25rem;">check_circle</span>
-                <span>@TempData["StudentSuccess"]</span>
+    <form asp-action="Students" asp-controller="Admin" method="get" class="dash-card p-3 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-8">
+                <label class="field-label">Search</label>
+                <input name="search" value="@Model.SearchTerm" class="field-input" placeholder="ID number, student name, or course" />
             </div>
-        }
-
-        <!-- Controls Row -->
-        <div class="d-flex gap-3 mb-3">
-            <!-- Add Student -->
-            <a asp-controller="Account" asp-action="Register"
-               class="btn-dash-primary d-flex align-items-center gap-2 text-decoration-none px-4"
-               style="border-radius:0.5rem; height:48px;">
-                <span class="material-symbols-outlined" style="font-size:1.1rem;">person_add</span>
-                Add Student
-            </a>
-
-            <!-- Search Box -->
-            <div class="position-relative flex-grow-1">
-                <span class="material-symbols-outlined position-absolute"
-                      style="left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:1.2rem;pointer-events:none;">
-                    search
-                </span>
-                <input type="text"
-                       id="searchInput"
-                       class="input-field"
-                       style="padding-left:2.75rem; height:48px;"
-                       placeholder="Search by name, ID, or course..."
-                       value="@ViewBag.Search" />
+            <div class="col-12 col-lg-4">
+                <button type="submit" class="btn-dash-primary w-100">Apply Filter</button>
             </div>
         </div>
+    </form>
 
-        <!-- Reset All Sessions -->
-        <div class="d-flex justify-content-end mb-3">
-            <form asp-action="ResetAllSessions" asp-controller="Admin" method="post">
-                @Html.AntiForgeryToken()
-                <button type="submit"
-                        class="btn-reset-sessions"
-                        onclick="return confirm('Reset all student sessions to 30?')">
-                    Reset All Sessions
-                </button>
-            </form>
-        </div>
-
-        <!-- Students Table -->
-        <div class="dash-card p-0 overflow-hidden">
-            <div class="table-responsive">
-                <table class="table dash-table mb-0" id="studentsTable">
-                    <thead>
-                        <tr>
-                            <th>Photo</th>
-                            <th>ID Number</th>
-                            <th>Name</th>
-                            <th>Year Level</th>
-                            <th>Course</th>
-                            <th>Remaining Sessions</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="studentsBody">
-                        @foreach (var (student, i) in Model.Select((s, i) => (s, i)))
-                        {
-                            <tr class="@(i % 2 == 0 ? "" : "row-alt")">
-                                <td>
-                                    @if (!string.IsNullOrEmpty(student.ProfilePicture))
-                                    {
-                                        <img src="@student.ProfilePicture"
-                                             alt="@student.FirstName"
-                                             class="student-table-avatar" />
-                                    }
-                                    else
-                                    {
-                                        <div class="student-table-avatar-placeholder">
-                                            <span class="material-symbols-outlined"
-                                                  style="font-size:1.1rem;color:#94a3b8;">person</span>
-                                        </div>
-                                    }
-                                </td>
-                                <td>@student.IdNumber</td>
-                                <td>
-                                    @student.LastName, @student.FirstName
-                                    @if (!string.IsNullOrEmpty(student.MiddleName))
-                                    {
-                                        @student.MiddleName
-                                    }
-                                </td>
-                                <td>@student.YearLevel</td>
-                                <td>@student.Course</td>
-                                <td>
-                                    <span class="sessions-badge @(student.RemainingSessions <= 5 ? "sessions-low" : "")">
-                                        @student.RemainingSessions
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-2">
-                                        <a asp-action="EditStudent" asp-controller="Admin"
-                                           asp-route-id="@student.Id"
-                                           class="btn-table-edit">
-                                            <span class="material-symbols-outlined"
-                                                  style="font-size:0.9rem;">edit</span>
-                                            Edit
-                                        </a>
-                                        <form asp-action="DeleteStudent" asp-controller="Admin" method="post">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@student.Id" />
-                                            <button type="submit" class="btn-table-delete"
-                                                    onclick="return confirm('Delete @student.FirstName @student.LastName?')">
-                                                <span class="material-symbols-outlined"
-                                                      style="font-size:0.9rem;">delete</span>
-                                                Delete
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="dash-card p-0 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table dash-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID Number</th>
+                                <th>Name</th>
+                                <th>Course</th>
+                                <th>Year</th>
+                                <th>Remaining</th>
+                                <th></th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
-
+                        </thead>
+                        <tbody>
+                            @if (Model.Students.Any())
+                            {
+                                @foreach (var student in Model.Students)
+                                {
+                                    <tr>
+                                        <td>@student.IdNumber</td>
+                                        <td>@student.FullName</td>
+                                        <td>@student.Course</td>
+                                        <td>@student.YearLevel</td>
+                                        <td>@student.RemainingSessions</td>
+                                        <td class="text-end">
+                                            <a asp-action="StudentDetails" asp-controller="Admin" asp-route-id="@student.UserId" class="btn-table-action">View</a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">No students match the current filter.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <!-- Student count -->
-        <p class="text-muted small mt-2">
-            Showing <span id="studentCount">@Model.Count</span> student(s)
-        </p>
-
-    </main>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Live search via AJAX -->
-    <script src="~/js/Admin.js"></script>
-</body>
-</html>
+        <div class="col-12 col-xl-4">
+            <div class="dash-card h-100">
+                <h2 class="section-title">Top Students</h2>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var student in Model.TopStudents)
+                    {
+                        <div class="border rounded p-3">
+                            <div class="fw-semibold">@student.FullName</div>
+                            <div class="small text-muted">@student.IdNumber</div>
+                            <div class="mt-2"><span class="sessions-badge">@student.Points pts</span></div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

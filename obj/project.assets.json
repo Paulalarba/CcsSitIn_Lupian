@@ -5661,23 +5661,24 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\user\\.nuget\\packages\\": {},
+    "C:\\Users\\alarb\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\user\\CODE 3RD YEAR ALL IN\\MVC PROJECTS\\SystemsAdministration\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+      "projectUniqueName": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
       "projectName": "ALARBA_SITIN_SYSTEM",
-      "projectPath": "C:\\Users\\user\\CODE 3RD YEAR ALL IN\\MVC PROJECTS\\SystemsAdministration\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
-      "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\user\\CODE 3RD YEAR ALL IN\\MVC PROJECTS\\SystemsAdministration\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM\\obj\\",
+      "projectPath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+      "packagesPath": "C:\\Users\\alarb\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\NuGet.Config",
+        "C:\\Users\\alarb\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -5685,7 +5686,6 @@
         "net10.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -5748,7 +5748,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.202/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
@@ -6165,5 +6165,27 @@
         }
       }
     }
-  }
+  },
+  "logs": [
+    {
+      "code": "NU1901",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Package 'NuGet.Packaging' 6.12.1 has a known low severity vulnerability, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
+      "libraryId": "NuGet.Packaging",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    },
+    {
+      "code": "NU1901",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "Package 'NuGet.Protocol' 6.12.1 has a known low severity vulnerability, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
+      "libraryId": "NuGet.Protocol",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
 }

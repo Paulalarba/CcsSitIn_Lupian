@@ -1,183 +1,49 @@
 @using Microsoft.AspNetCore.Identity
-@using ALARBA_SITIN_SYSTEM.Models
+@using ALARBA_SITIN_SYSTEM.Models.Data
 @inject UserManager<ApplicationUser> UserManager
-
 @{
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
-    var currentUser = await UserManager.GetUserAsync(User);
-
-    bool IsActive(string controller, string? action = null)
-    {
-        if (action != null)
-            return currentController == controller && currentAction == action;
-        return currentController == controller;
-    }
+    var user = await UserManager.GetUserAsync(User);
+    var notificationCount = 0; 
 }
 
-<nav class="student-navbar navbar px-4 px-md-4 py-4">
-    <div class="container-xl d-flex align-items-center justify-content-between w-100">
-
-        <!-- Brand -->
-        <div class="d-flex align-items-center gap-2">
+<nav class="student-navbar navbar px-3 px-lg-4 py-3">
+    <div class="container-xl d-flex align-items-center justify-content-between flex-wrap gap-3 w-100">
+        <a class="d-flex align-items-center gap-3 text-decoration-none" asp-controller="Student" asp-action="Index">
             <div class="nav-logo-box">
-                <a class="navbar-brand p-0 m-0"
-                   asp-controller="Student" asp-action="Index">
-                    <img src="~/image/logo.png" alt="Logo"
-                         style="width:100%;height:100%;object-fit:contain;" />
-                </a>
+                <img src="~/image/logo.png" alt="CCS Sit-In logo" />
             </div>
-            <span class="nav-brand-name">ccs sit-in</span>
-        </div>
+            <div class="d-flex flex-column">
+                <span class="nav-brand-name">CCS Sit-In</span>
+                <span class="nav-brand-subtitle">Student Portal</span>
+            </div>
+        </a>
 
-        <!-- Desktop Nav -->
-        <div class="d-none d-md-flex align-items-center gap-3">
-            <a class="sh-nav-link @(IsActive("Student", "Index") ? "sh-active" : "")"
-               asp-controller="Student" asp-action="Index">
-                <span class="material-symbols-outlined sh-nav-icon">home</span> Home
+        <div class="d-flex align-items-center gap-3 ms-auto">
+            <!-- Points Badge -->
+            <div class="points-pill">
+                <span class="material-symbols-outlined">workspace_premium</span>
+                <span class="points-value">@user?.Points Pts</span>
+            </div>
+
+            <!-- Notifications Trigger -->
+            <div class="notification-trigger" data-bs-toggle="dropdown">
+                <span class="material-symbols-outlined">notifications</span>
+                <span class="notif-badge">!</span>
+            </div>
+
+            <!-- User Profile Link -->
+            <a asp-action="EditProfile" asp-controller="Student" class="user-profile-link">
+                <img src="@(string.IsNullOrEmpty(user?.ProfilePicture) ? "/image/default-user.png" : user.ProfilePicture)" 
+                     alt="User" class="user-avatar-sm" />
+                <span class="user-name-text d-none d-md-block">@user?.FirstName @user?.LastName</span>
             </a>
 
-            <a class="sh-nav-link" href="#">
-                <span class="material-symbols-outlined sh-nav-icon">notifications</span> Notifications
-            </a>
-
-            <a class="sh-nav-link @(IsActive("Student", "EditProfile") ? "sh-active" : "")"
-               asp-controller="Student" asp-action="EditProfile">
-                <span class="material-symbols-outlined sh-nav-icon">person</span> Profile
-            </a>
-
-            <a class="sh-nav-link" href="#">
-                <span class="material-symbols-outlined sh-nav-icon">history</span> History
-            </a>
-
-            <a class="sh-nav-link" href="#">
-                <span class="material-symbols-outlined sh-nav-icon">event_seat</span> Reservation
-            </a>
-        </div>
-
-        <!-- Right Side -->
-        <div class="d-flex align-items-center gap-3">
-
-            @if (currentUser != null)
-            {
-                <div class="sh-user-pill d-none d-lg-flex">
-                    @if (!string.IsNullOrEmpty(currentUser.ProfilePicture))
-                    {
-                        <img src="@currentUser.ProfilePicture"
-                             style="width:26px;height:26px;border-radius:50%;object-fit:cover;" />
-                    }
-                    else
-                    {
-                        <div class="sh-user-dot">
-                            <span class="material-symbols-outlined"
-                                  style="font-size:0.9rem;color:#d4ff5d;">person</span>
-                        </div>
-                    }
-
-                    @(currentUser?.FirstName ?? "Student") @(currentUser?.LastName ?? "")
-                </div>
-            }
-
-            <!-- Logout -->
-            <form asp-action="Logout" asp-controller="Account"
-                  method="post" class="mb-0">
+            <form asp-action="Logout" asp-controller="Account" method="post" class="mb-0">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="sh-logout-btn">Log Out</button>
-            </form>
-
-            <!-- Dark Mode Toggle -->
-            <button class="dm-toggle" aria-label="Toggle dark mode">
-                <span class="material-symbols-outlined dm-icon" style="font-size:1.15rem;">dark_mode</span>
-            </button>
-
-            <!-- Mobile Toggle -->
-            <button class="sh-mobile-toggle d-md-none"
-                    id="shMobileToggle">
-                <span class="material-symbols-outlined"
-                      id="shMenuIcon">menu</span>
-            </button>
-        </div>
-
-    </div>
-
-    <!-- Mobile Menu -->
-    <div id="shMobileNav" class="sh-mobile-nav">
-        <div class="container-xl px-0">
-
-            @if (currentUser != null)
-            {
-                <div class="d-flex align-items-center gap-3 py-3"
-                     style="border-bottom:1px solid rgba(15,35,35,0.07);">
-
-                    <div class="sh-user-dot">
-                        <span class="material-symbols-outlined"
-                              style="font-size:0.9rem;color:#d4ff5d;">person</span>
-                    </div>
-
-                    <div>
-                        <p style="margin:0;font-size:0.85rem;font-weight:700;">
-                            @(currentUser?.FirstName ?? "Student") @(currentUser?.LastName ?? "")
-                        </p>
-
-                        <p style="margin:0;font-size:0.75rem;color:rgba(15,35,35,0.45);">
-                            @(currentUser?.Course ?? "N/A") · Year @(currentUser?.YearLevel ?? "-")
-                        </p>
-                    </div>
-                </div>
-            }
-
-            <a class="sh-mobile-link @(IsActive("Student", "Index") ? "sh-mob-active" : "")"
-               asp-controller="Student" asp-action="Index">
-                <span class="material-symbols-outlined">home</span> Home
-            </a>
-
-            <a class="sh-mobile-link" href="#">
-                <span class="material-symbols-outlined">notifications</span> Notifications
-            </a>
-
-            <a class="sh-mobile-link"
-               asp-controller="Student" asp-action="EditProfile">
-                <span class="material-symbols-outlined">manage_accounts</span> Edit Profile
-            </a>
-
-            <a class="sh-mobile-link" href="#">
-                <span class="material-symbols-outlined">history</span> History
-            </a>
-
-            <a class="sh-mobile-link" href="#">
-                <span class="material-symbols-outlined">event_seat</span> Reservation
-            </a>
-
-            <div style="height:1px;background:rgba(15,35,35,0.06);margin:0.5rem 0;"></div>
-
-            <form asp-action="Logout" asp-controller="Account" method="post">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="sh-mobile-link"
-                        style="color:#e11d48;">
-                    <span class="material-symbols-outlined">logout</span> Log Out
+                <button type="submit" class="logout-btn-small">
+                    <span class="material-symbols-outlined">logout</span>
                 </button>
             </form>
-
         </div>
     </div>
 </nav>
-<script>
-    (function () {
-        const toggle  = document.getElementById('shMobileToggle');
-        const nav     = document.getElementById('shMobileNav');
-        const menuIco = document.getElementById('shMenuIcon');
-        if (!toggle) return;
-
-        toggle.addEventListener('click', () => {
-            const isOpen = nav.classList.toggle('open');
-            menuIco.textContent = isOpen ? 'close' : 'menu';
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!toggle.contains(e.target) && !nav.contains(e.target)) {
-                nav.classList.remove('open');
-                menuIco.textContent = 'menu';
-            }
-        });
-    })();
-</script>

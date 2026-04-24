@@ -1,0 +1,46 @@
+@model List<ALARBA_SITIN_SYSTEM.ViewModels.StudentListItemViewModel>
+@{
+    ViewData["Title"] = "Leaderboard";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-xl py-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Leaderboard</h1>
+            <p class="text-muted mb-0">Rank students by reward points and participation.</p>
+        </div>
+        <a asp-action="Index" asp-controller="Admin" class="btn-table-action">Back to Dashboard</a>
+    </div>
+
+    <div class="dash-card p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table dash-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Sessions Used</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Select((student, index) => new { student, index }))
+                    {
+                        <tr>
+                            <td>#@(item.index + 1)</td>
+                            <td>
+                                <div class="fw-semibold">@item.student.FullName</div>
+                                <div class="small text-muted">@item.student.IdNumber</div>
+                            </td>
+                            <td>@item.student.Course</td>
+                            <td>@item.student.SessionsUsed</td>
+                            <td><span class="sessions-badge">@item.student.Points pts</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

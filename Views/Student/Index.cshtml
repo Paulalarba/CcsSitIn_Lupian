@@ -1,11 +1,7 @@
-@model ALARBA_SITIN_SYSTEM.Models.ApplicationUser
+@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Student Dashboard";
     Layout = null;
-    var pct = (int)Math.Round((Model.RemainingSessions / 30.0) * 100);
-    var barColor = Model.RemainingSessions <= 5 ? "#e11d48"
-                 : Model.RemainingSessions <= 15 ? "#f97316"
-                 : "#bdf33c";
 }
 
 <!DOCTYPE html>
@@ -13,249 +9,172 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CCS SIT-IN | Dashboard</title>
+    <title>Dashboard | CCS SIT-IN</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link href="~/css/StudentDashboard.css" rel="stylesheet" asp-append-version="true" />
-    <link href="~/css/StudentLayout.css" rel="stylesheet" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/StudentLayout.css" asp-append-version="true" />
     <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
-    <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
 </head>
-<script src="~/js/darkmode.js" asp-append-version="true"></script>
 <body>
-
     @await Html.PartialAsync("_StudentHeader")
 
-    <div class="hero-gradient">
-        <div class="container-xl px-4 px-md-5 py-4">
-
-            @if (TempData["ProfileSuccess"] != null)
+    <div class="container-xl py-5">
+        <!-- TOP SECTION: STATS CARDS -->
+        <div class="row g-4 mb-5">
+            @foreach (var stat in Model.Stats)
             {
-                <div class="d-flex align-items-center gap-2 mb-4"
-                     style="background:#f0fdf4;border:1.5px solid #bbf7d0; border-left:4px solid #16a34a;border-radius:0.75rem; padding:12px 16px;color:#15803d;font-size:0.875rem;font-weight:500;">
-                    <span class="material-symbols-outlined" style="font-size:1.1rem;color:#16a34a;">check_circle</span>
-                    <span>@TempData["ProfileSuccess"]</span>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card @stat.AccentClass">
+                        <span class="stat-label">@stat.Title</span>
+                        <h2 class="stat-value">@stat.Value</h2>
+                        <span class="stat-subtitle">@stat.Subtitle</span>
+                    </div>
                 </div>
             }
+        </div>
 
-            <div class="row g-4">
-
-                <div class="col-12 col-lg-5 col-xl-4">
-
-                    <div class="glass-card mb-4">
-
-                        <div class="d-flex flex-column align-items-center pb-3" style="border-bottom:1px solid #f1f5f9;">
-                            <div class="student-avatar mb-3">
-                                @if (!string.IsNullOrEmpty(Model.ProfilePicture))
-                                {
-                                    <img src="@Model.ProfilePicture"
-                                         alt="@Model.FirstName"
-                                         style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />
-                                }
-                                else
-                                {
-                                    <span class="material-symbols-outlined"
-                                          style="color:#d4ff5d;font-size:3rem;">person</span>
-                                }
-                            </div>
-
-                            <h2 style="font-size:1.15rem;font-weight:800;margin:0;color:#0f2323;">
-                                @Model.LastName, @Model.FirstName
-                                @if (!string.IsNullOrEmpty(Model.MiddleName))
-                                {
-                                    <text>@Model.MiddleName</text>
-                                }
-                            </h2>
-                            <p style="font-size:0.8rem;color:#94a3b8;margin:0.2rem 0 0.75rem;">
-                                @Model.Course &mdash; Year @Model.YearLevel
-                            </p>
-
-                            <span class="active-badge">
-                                <span class="material-symbols-outlined" style="font-size:0.8rem;">circle</span>
-                                Active
-                            </span>
-                        </div>
-
-                        <div class="mt-3">
-                            <div class="info-row">
-                                <span class="info-label">ID Number</span>
-                                <span class="info-value" style="font-size:0.9rem;">@Model.IdNumber</span>
-                            </div>
-                            <div class="info-row">
-                                <span class="info-label">Email</span>
-                                <span class="info-value" style="font-size:0.85rem;word-break:break-all;">@Model.Email</span>
-                            </div>
-                            <div class="info-row">
-                                <span class="info-label">Address</span>
-                                <span class="info-value" style="font-size:0.85rem;">@Model.Address</span>
-                            </div>
-                        </div>
-
-                        <a asp-action="EditProfile" asp-controller="Student"
-                           class="d-flex align-items-center justify-content-center gap-2 mt-4"
-                           style="background:#0f2323;color:#d4ff5d;font-weight:700;font-size:0.85rem; border-radius:9999px;padding:0.6rem 1.5rem;text-decoration:none; transition:opacity 0.15s;">
-                            <span class="material-symbols-outlined" style="font-size:1rem;">edit</span>
-                            Edit Profile
-                        </a>
+        <div class="row g-4">
+            <!-- LEFT COLUMN: Action Center -->
+            <div class="col-lg-7">
+                <!-- RESERVATION FORM -->
+                <div class="dashboard-panel mb-4">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">event_available</span>
+                        <h4>Reserve Lab Slot</h4>
                     </div>
-
-                    <div class="glass-card">
-                        <h3 style="font-size:0.75rem;font-weight:800;text-transform:uppercase; letter-spacing:0.07em;color:#94a3b8;margin-bottom:1rem;">
-                            Remaining Sessions
-                        </h3>
-
-                        <div class="sessions-display mb-3">
-                            <div>
-                                <div class="sessions-number @(Model.RemainingSessions <= 5 ? "low" : "")">
-                                    @Model.RemainingSessions
-                                </div>
-                                <div style="font-size:0.75rem;color:#94a3b8;font-weight:600;">
-                                    of 30 sessions left
-                                </div>
+                    <div class="panel-body">
+                        <form asp-action="CreateReservation" method="post" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Laboratory</label>
+                                <select asp-for="ReservationForm.LabName" class="form-select">
+                                    <option value="Lab 502">Lab 502</option>
+                                    <option value="Lab 504">Lab 504</option>
+                                    <option value="Lab 506">Lab 506</option>
+                                </select>
                             </div>
-                            <span class="material-symbols-outlined"
-                                  style="font-size:2rem;color:@barColor;opacity:0.7;">
-                                event_seat
-                            </span>
-                        </div>
-
-                        <div class="sessions-bar">
-                            <div class="sessions-bar-fill"
-                                 style="width:@(pct)%;background:@barColor;"></div>
-                        </div>
-
-                        @if (Model.RemainingSessions <= 5)
-                        {
-                            <p style="font-size:0.775rem;color:#e11d48;font-weight:600;margin-top:0.5rem;">
-                                <span class="material-symbols-outlined" style="font-size:0.9rem;vertical-align:middle;">warning</span>
-                                Low sessions — contact your admin.
-                            </p>
-                        }
+                            <div class="col-md-6">
+                                <label class="form-label">Date</label>
+                                <input asp-for="ReservationForm.ReservationDate" type="date" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Start Time</label>
+                                <input asp-for="ReservationForm.StartTime" type="time" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">End Time</label>
+                                <input asp-for="ReservationForm.EndTime" type="time" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Purpose</label>
+                                <textarea asp-for="ReservationForm.Purpose" class="form-control" rows="2" placeholder="e.g. Study for Finals"></textarea>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary px-4">Submit Reservation</button>
+                            </div>
+                        </form>
                     </div>
+                </div>
 
-                </div><div class="col-12 col-lg-7 col-xl-8">
-
-                    <div class="glass-card announcement-card mb-4">
-                        <h3 style="font-size:0.75rem;font-weight:800;text-transform:uppercase; letter-spacing:0.07em;color:#94a3b8;margin-bottom:1rem;">
-                            <span class="material-symbols-outlined"
-                                  style="font-size:1rem;vertical-align:middle;margin-right:0.25rem;">
-                                campaign
-                            </span>
-                            Announcements
-                        </h3>
-                        <div id="announcementsList">
-                            <div class="announcement-item">
-                                <p class="announcement-date">Loading…</p>
-                            </div>
+                <!-- SIT-IN HISTORY & FEEDBACK -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">history</span>
+                        <h4>Sit-In History & Feedback</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Lab</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Feedback</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach(var session in Model.SessionHistory) {
+                                        <tr>
+                                            <td>@session.LabName</td>
+                                            <td>@session.TimeIn.ToString("MMM dd, HH:mm")</td>
+                                            <td><span class="badge @(session.Status == "Completed" ? "bg-success" : "bg-info")">@session.Status</span></td>
+                                            <td>
+                                                @* Find feedback for this session *@
+                                                @{ var feed = Model.Feedback.FirstOrDefault(f => f.SitInSessionId == session.Id); }
+                                                <small class="text-muted">@(feed?.Comments ?? "No feedback yet")</small>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="rules-regulations-container">
-                        <div class="rules-regulations-header">
-                            <h1 class="rules-regulations-title"> Rules & Regulations</h1>
-                            <p class="rules-regulations-subtitle">University of Cebu - College of Information & Computer Studies</p>
-                        </div>
-
-                        <div class="rules-grid">
-                            <div class="rules-card">
-                                <div class="rules-card-header">
-                                    Sit-In Rules & Regulations
+            <!-- RIGHT COLUMN: Info Center -->
+            <div class="col-lg-5">
+                <!-- ANNOUNCEMENTS -->
+                <div class="dashboard-panel mb-4">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">campaign</span>
+                        <h4>Announcements</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="announcement-stack">
+                            @foreach(var ann in Model.Announcements) {
+                                <div class="ann-item">
+                                    <div class="ann-title">@ann.Title</div>
+                                    <div class="ann-content">@ann.Content</div>
+                                    <div class="ann-date">@ann.CreatedAt.ToString("MMM dd")</div>
                                 </div>
-                                <div class="rules-card-content">
-
-                                    <div class="rules-section">
-                                        <div class="rules-section-title">
-                                            <span></span> General Rules
-                                        </div>
-                                        <p class="rules-section-desc">To ensure a conducive and respectful learning environment for all, please adhere to the following Sit-In rules:</p>
-                                        <ul class="rules-list">
-                                            <li>Only authorized sit-in students with prior approval from the instructor are allowed.</li>
-                                            <li>Sit-in students must not disrupt the class or engage in side conversations.</li>
-                                            <li>Mobile phones and other electronic devices must be set to silent mode during the session.</li>
-                                            <li>Sit-in students must not use laboratory computers unless explicitly permitted by the instructor.</li>
-                                            <li>Seats are prioritized for officially enrolled students. Sit-in students should occupy vacant seats only.</li>
-                                            <li>Participation in discussions or activities is allowed only if the instructor permits.</li>
-                                            <li>Eating, drinking, or any form of littering is strictly prohibited inside the classroom.</li>
-                                            <li>Sit-in students must follow the instructor's guidelines and classroom rules at all times.</li>
-                                            <li>Disruptive behavior, including excessive talking, arguing, or any form of distraction, will not be tolerated.</li>
-                                            <li>Failure to follow these rules may result in the immediate removal from the class and possible restrictions on future sit-in requests.</li>
-                                        </ul>
-                                    </div>
-
-                                    <div class="rules-section">
-                                        <div class="disciplinary-section">
-                                            <div class="disciplinary-title">
-                                                 Disciplinary Action
-                                            </div>
-                                            <ul class="disciplinary-list">
-                                                <li><strong>First Offense</strong> - A verbal warning will be issued by the instructor.</li>
-                                                <li><strong>Second Offense</strong> - The student will be asked to leave and reported to the administration.</li>
-                                                <li><strong>Third Offense</strong> - A formal complaint may be filed, leading to further disciplinary actions.</li>
-                                            </ul>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            <div class="rules-card">
-                                <div class="rules-card-header">
-                                    Laboratory Rules & Regulations
-                                </div>
-                                <div class="rules-card-content">
-
-                                    <div class="rules-section">
-                                        <div class="rules-section-title">
-                                            <span></span> Laboratory Conduct
-                                        </div>
-                                        <p class="rules-section-desc">To avoid embarrassment and maintain camaraderie with your friends and superiors at our laboratories, please observe the following:</p>
-                                        <ul class="rules-list">
-                                            <li>Maintain silence, proper decorum, and discipline inside the laboratory. Mobile phones, walkmans and other personal pieces of equipment must be switched off.</li>
-                                            <li>Games are not allowed inside the lab. This includes computer-related games, card games and other games that may disturb the operation of the lab.</li>
-                                            <li>Surfing the Internet is allowed only with the permission of the instructor. Downloading and installing of software are strictly prohibited.</li>
-                                            <li>Getting access to other websites not related to the course (especially pornographic and illicit sites) is strictly prohibited.</li>
-                                            <li>Deleting computer files and changing the set-up of the computer is a major offense.</li>
-                                            <li>Observe computer time usage carefully. A fifteen-minute allowance is given for each use. Otherwise, the unit will be given to those who wish to "sit-in".</li>
-                                            <li>Observe proper decorum while inside the laboratory.</li>
-                                            <li>Do not get inside the lab unless the instructor is present.</li>
-                                            <li>All bags, knapsacks, and the likes must be deposited at the counter.</li>
-                                            <li>Follow the seating arrangement of your instructor.</li>
-                                            <li>At the end of class, all software programs must be closed.</li>
-                                            <li>Return all chairs to their proper places after using.</li>
-                                            <li>Chewing gum, eating, drinking, smoking, and other forms of vandalism are prohibited inside the lab.</li>
-                                            <li>Anyone causing a continual disturbance will be asked to leave the lab.</li>
-                                            <li>Acts or gestures offensive to the members of the community, including public display of physical intimacy, are not tolerated.</li>
-                                            <li>Persons exhibiting hostile or threatening behavior such as yelling, swearing, or disregarding requests made by lab personnel will be asked to leave the lab.</li>
-                                            <li>For serious offense, the lab personnel may call the Civil Security Office (CSO) for assistance.</li>
-                                            <li>Any technical problem or difficulty must be addressed to the laboratory supervisor, student assistant or instructor immediately.</li>
-                                        </ul>
-                                    </div>
-
-                                    <div class="rules-section">
-                                        <div class="disciplinary-section">
-                                            <div class="disciplinary-title">
-                                                 Disciplinary Action
-                                            </div>
-                                            <ul class="disciplinary-list">
-                                                <li><strong>First Offense</strong> - The Head or the Dean or OIC recommends to the Guidance Center for a suspension from classes for each offender.</li>
-                                                <li><strong>Second and Subsequent Offenses</strong> - A recommendation for a heavier sanction will be endorsed to the Guidance Center.</li>
-                                            </ul>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
+                            }
                         </div>
                     </div>
+                </div>
 
+                <!-- LAB RULES -->
+                <div class="dashboard-panel mb-4">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">gavel</span>
+                        <h4>Lab Rules & Regulations</h4>
+                    </div>
+                    <div class="panel-body">
+                        <ul class="rules-list">
+                            @foreach(var rule in Model.LabRules) {
+                                <li>
+                                    <strong>@rule.Title</strong>: @rule.Description
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- NOTIFICATIONS -->
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <h4>Notifications</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="notif-stack">
+                            @foreach(var notif in Model.Notifications) {
+                                <div class="notif-item @(notif.IsRead ? "read" : "unread")">
+                                    <div class="notif-icon"></div>
+                                    <div class="notif-text">
+                                        <div class="notif-title">@notif.Title</div>
+                                        <div class="notif-msg">@notif.Message</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/Student.js" asp-append-version="true"></script>
-
 </body>
 </html>

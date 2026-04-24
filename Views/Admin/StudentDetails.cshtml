@@ -1,0 +1,77 @@
+@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDetailViewModel
+@{
+    ViewData["Title"] = "Student Details";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-xl py-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">@Model.Student.FullName</h1>
+            <p class="text-muted mb-0">@Model.Student.IdNumber • @Model.Student.Course • Year @Model.Student.YearLevel</p>
+        </div>
+        <a asp-action="Students" asp-controller="Admin" class="btn-table-action">Back to Students</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="dash-card h-100">
+                <h2 class="section-title">Reservations</h2>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var reservation in Model.Reservations)
+                    {
+                        <div class="border rounded p-3">
+                            <div class="fw-semibold">@reservation.LabName</div>
+                            <div class="small text-muted">@reservation.ReservationDate.ToString("MMM dd, yyyy") • @reservation.Status</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="dash-card h-100">
+                <h2 class="section-title">Sessions</h2>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var session in Model.Sessions)
+                    {
+                        <div class="border rounded p-3">
+                            <div class="fw-semibold">@session.LabName</div>
+                            <div class="small text-muted">@session.TimeIn.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt") • @session.Status</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="dash-card h-100">
+                <h2 class="section-title">Feedback</h2>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var feedback in Model.Feedback)
+                    {
+                        <div class="border rounded p-3">
+                            <div class="fw-semibold">Rating: @feedback.Rating / 5</div>
+                            <div>@feedback.Comments</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="dash-card h-100">
+                <h2 class="section-title">Reward History</h2>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var reward in Model.RewardHistory)
+                    {
+                        <div class="border rounded p-3">
+                            <div class="fw-semibold">@reward.Points points</div>
+                            <div class="small text-muted">@reward.Source • @reward.AwardedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

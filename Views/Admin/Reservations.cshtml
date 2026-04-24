@@ -1,0 +1,79 @@
+@model List<ALARBA_SITIN_SYSTEM.Models.Reservation>
+@{
+    ViewData["Title"] = "Reservations";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-xl py-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Reservations</h1>
+            <p class="text-muted mb-0">Review and manage laboratory reservation requests.</p>
+        </div>
+        <a asp-action="Index" asp-controller="Admin" class="btn-table-action">Back to Dashboard</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success-toast mb-4">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mb-4">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="dash-card p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table dash-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Lab</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reservation in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@reservation.Student?.FullName</div>
+                                <div class="small text-muted">@reservation.Student?.IdNumber</div>
+                            </td>
+                            <td>@reservation.LabName</td>
+                            <td>@reservation.ReservationDate.ToString("MMM dd, yyyy")</td>
+                            <td>@reservation.StartTime.ToString(@"hh\:mm") - @reservation.EndTime.ToString(@"hh\:mm")</td>
+                            <td><span class="sessions-badge">@reservation.Status</span></td>
+                            <td>
+                                @if (reservation.Status == "Pending")
+                                {
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="ReviewReservation" asp-controller="Admin" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@reservation.Id" />
+                                            <input type="hidden" name="decision" value="Approve" />
+                                            <button type="submit" class="btn-table-edit">Approve</button>
+                                        </form>
+                                        <form asp-action="ReviewReservation" asp-controller="Admin" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@reservation.Id" />
+                                            <input type="hidden" name="decision" value="Deny" />
+                                            <button type="submit" class="btn-table-delete">Deny</button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">@reservation.ReviewRemarks</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

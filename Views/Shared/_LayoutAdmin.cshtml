@@ -12,7 +12,7 @@
     <link href="~/css/AdminDashboard.css" rel="stylesheet" asp-append-version="true" />
     <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
 
-    {{!-- Prevent flash of wrong theme by applying saved preference before paint --}}
+    @* Prevent flash of wrong theme by applying saved preference before paint *@
     <script>
         (function () {
             try {
@@ -25,7 +25,6 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-
     <partial name="_AdminHeader" />
 
     <main>
@@ -34,8 +33,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/darkmode.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
-
 </body>
 </html>

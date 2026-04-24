@@ -1,329 +1,425 @@
-@model ALARBA_SITIN_SYSTEM.Models.AdminDashboardViewModel
+@model ALARBA_SITIN_SYSTEM.ViewModels.AdminDashboardViewModel
+@using System.Text.Json
 @{
-    ViewData["Title"] = "Admin Dashboard";
-    Layout = null;
+    ViewData["Title"] = "Dashboard";
+    Layout = "_LayoutAdmin";
+
+    var analyticsJson = JsonSerializer.Serialize(Model.Analytics);
+    var chartPalette = new[]
+    {
+        "#BDF33C",
+        "#14B8A6",
+        "#F97316",
+        "#8B5CF6",
+        "#0F172A",
+        "#F43F5E"
+    };
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CCS SIT-IN | Admin Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/AdminDashboard.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
-    <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
-    <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
-    <style>
-        /* ── Stat Cards ── */
-        .stat-card { padding: 1.25rem 1.5rem; }
-
-        .stat-icon-box {
-            width: 52px;
-            height: 52px;
-            border-radius: 0.75rem;
-            border: 1px solid;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        /* ── Announcement text — prevent overflow ── */
-        .announcement-text {
-            font-size: 0.85rem;
-            color: #475569;
-            margin: 0;
-            word-break: break-word;
-            overflow-wrap: anywhere;
-            white-space: pre-wrap;
-        }
-
-        /* ── Scrollable announcement list ── */
-        .announcement-scroll {
-            overflow-y: auto;
-            max-height: 240px;
-            padding-right: 0.25rem;
-        }
-
-        .announcement-scroll::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .announcement-scroll::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 9999px;
-        }
-
-        .announcement-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-
-        .announcement-scroll::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-    </style>
-</head>
-<script src="~/js/darkmode.js" asp-append-version="true"></script>
-<body>
-
-    @await Html.PartialAsync("_AdminHeader")
-
-    <main class="container-xl py-5">
-
-        <!-- ── Toasts ── -->
-        @if (TempData["AnnouncementSuccess"] != null)
+<section class="admin-dashboard-shell py-4 py-lg-5">
+    <div class="container-xl">
+        @if (TempData["SuccessMessage"] != null)
         {
-            <div class="alert-success-toast d-flex align-items-center gap-2 mb-4"
-                 role="alert">
-                <span class="material-symbols-outlined"
-                      style="color:#16a34a;font-size:1.25rem;">check_circle</span>
-                <span>@TempData["AnnouncementSuccess"]</span>
-            </div>
+            <div class="alert alert-success mb-4">@TempData["SuccessMessage"]</div>
         }
 
-        @if (TempData["SitInSuccess"] != null)
+        @if (TempData["ErrorMessage"] != null)
         {
-            <div class="alert-success-toast d-flex align-items-center gap-2 mb-4"
-                 role="alert">
-                <span class="material-symbols-outlined"
-                      style="color:#16a34a;font-size:1.25rem;">check_circle</span>
-                <span>@TempData["SitInSuccess"]</span>
-            </div>
+            <div class="alert alert-danger mb-4">@TempData["ErrorMessage"]</div>
         }
 
-        <!-- ── ROW 1: 3 Stat Cards ── -->
-        <div class="row g-3 mb-4">
-            <div class="col-12 col-md-4">
-                <div class="dash-card stat-card">
-                    <div class="d-flex align-items-center
-                                justify-content-between">
-                        <div>
-                            <p class="stat-label mb-1">Students Registered</p>
-                            <p class="stat-number mb-0"
-                               id="stat-total">@Model.TotalStudents</p>
-                        </div>
-                        <div class="stat-icon-box"
-                             style="background:rgba(189,243,60,0.1);
-                                    border-color:rgba(189,243,60,0.25);">
-                            <span class="material-symbols-outlined"
-                                  style="color:#84cc16;font-size:1.5rem;">group</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-4">
-                <div class="dash-card stat-card">
-                    <div class="d-flex align-items-center
-                                justify-content-between">
-                        <div>
-                            <p class="stat-label mb-1">Currently Sit-in</p>
-                            <p class="stat-number mb-0"
-                               id="stat-current">@Model.CurrentlySitIn</p>
-                        </div>
-                        <div class="stat-icon-box"
-                             style="background:rgba(20,184,166,0.1);
-                                    border-color:rgba(20,184,166,0.25);">
-                            <span class="material-symbols-outlined"
-                                  style="color:#14b8a6;font-size:1.5rem;">computer</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12 col-md-4">
-                <div class="dash-card stat-card">
-                    <div class="d-flex align-items-center
-                                justify-content-between">
-                        <div>
-                            <p class="stat-label mb-1">Total Sit-in</p>
-                            <p class="stat-number mb-0"
-                               id="stat-sitin">@Model.TotalSitIn</p>
-                        </div>
-                        <div class="stat-icon-box"
-                             style="background:rgba(139,92,246,0.1);
-                                    border-color:rgba(139,92,246,0.25);">
-                            <span class="material-symbols-outlined"
-                                  style="color:#8b5cf6;font-size:1.5rem;">bar_chart</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="dashboard-stat-grid mb-4">
+            @foreach (var stat in Model.Stats)
+            {
+                <article class="dash-card dashboard-stat-card" data-stat-title="@stat.Title">
+                    <div class="dashboard-stat-label">@stat.Title</div>
+                    <div class="dashboard-stat-value">@stat.Value</div>
+                    <div class="dashboard-stat-subtitle">@stat.Subtitle</div>
+                </article>
+            }
         </div>
 
-        <!-- ── ROW 2: Chart + Announcements ── -->
-        <div class="row g-4 mb-4">
-
-            <!-- Donut Chart -->
-            <div class="col-12 col-lg-5">
-                <h2 class="section-title">Usage by Language</h2>
-                <div class="dash-card h-100 d-flex flex-column
-                             align-items-center justify-content-center py-4">
-                    <div class="donut-wrapper">
-                        <svg viewBox="0 0 32 32" class="donut-svg">
-                            <circle cx="16" cy="16" r="12" fill="transparent"
-                                    stroke="#fcd34d" stroke-width="8"
-                                    stroke-dasharray="10 90"
-                                    stroke-dashoffset="0" />
-                            <circle cx="16" cy="16" r="12" fill="transparent"
-                                    stroke="#bdf33c" stroke-width="8"
-                                    stroke-dasharray="25 75"
-                                    stroke-dashoffset="-10" />
-                            <circle cx="16" cy="16" r="12" fill="transparent"
-                                    stroke="#14b8a6" stroke-width="8"
-                                    stroke-dasharray="30 70"
-                                    stroke-dashoffset="-35" />
-                            <circle cx="16" cy="16" r="12" fill="transparent"
-                                    stroke="#f97316" stroke-width="8"
-                                    stroke-dasharray="20 80"
-                                    stroke-dashoffset="-65" />
-                            <circle cx="16" cy="16" r="12" fill="transparent"
-                                    stroke="#8b5cf6" stroke-width="8"
-                                    stroke-dasharray="15 85"
-                                    stroke-dashoffset="-85" />
-                        </svg>
+        <div class="row g-4 align-items-stretch">
+            <div class="col-12 col-xxl-8">
+                <section class="dash-card analytics-panel h-100">
+                    <div class="analytics-panel-header">
+                        <div>
+                            <h2 class="section-title mb-1">Analytics</h2>
+                            <p class="analytics-copy mb-0">Real-time insights on student activity and programming language trends.</p>
+                        </div>
+                        <a asp-action="Reports" asp-controller="Admin" class="analytics-link">
+                            <span class="material-symbols-outlined">bar_chart</span>
+                            <span>Open reports</span>
+                        </a>
                     </div>
-                    <div class="donut-legend mt-4">
-                        <div class="legend-item">
-                            <span class="legend-dot"
-                                  style="background:#fcd34d;"></span>Python (10%)
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-dot"
-                                  style="background:#bdf33c;"></span>C# (25%)
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-dot"
-                                  style="background:#14b8a6;"></span>Java (30%)
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-dot"
-                                  style="background:#f97316;"></span>PHP (20%)
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-dot"
-                                  style="background:#8b5cf6;"></span>ASP.Net (15%)
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Announcements — wider column, scrollable list -->
-            <div class="col-12 col-lg-7">
-                <h2 class="section-title">Announcements</h2>
-                <div class="dash-card h-100 d-flex flex-column">
-
-                    <!-- New Announcement Form -->
-                    <form asp-action="PostAnnouncement"
-                          asp-controller="Admin"
-                          method="post" class="mb-3">
-                        @Html.AntiForgeryToken()
-                        <h3 class="subsection-title">New Announcement</h3>
-                        <textarea class="dash-textarea"
-                                  name="content"
-                                  rows="3"
-                                  placeholder="Enter announcement details here..."
-                                  required></textarea>
-                        <button type="submit"
-                                class="btn-dash-primary w-100 mt-3">
-                            Submit
-                        </button>
-                    </form>
-
-                    <hr class="dash-divider" />
-
-                    <!-- Recent Announcements — scrollable -->
-                    <div>
-                        <h3 class="subsection-title">Recent Announcements</h3>
-
-                        @if (!Model.RecentAnnouncements.Any())
-                        {
-                            <p class="text-muted small">No announcements yet.</p>
-                        }
-                        else
-                        {
-                            <div class="announcement-scroll announcement-list">
-                                @foreach (var ann in Model.RecentAnnouncements)
-                                {
-                                    <div class="announcement-item
-                                                d-flex justify-content-between
-                                                align-items-start gap-2">
-                                        <!-- Text — takes all available width -->
-                                        <div style="min-width:0;flex:1;">
-                                            <p class="announcement-author">
-                                                @ann.PostedBy
-                                                &nbsp;·&nbsp;
-                                                @ann.CreatedAt.ToString("yyyy-MMM-dd")
-                                            </p>
-                                            <p class="announcement-text">
-                                                @ann.Content
-                                            </p>
-                                        </div>
-                                        <!-- Delete button — fixed width -->
-                                        <form asp-action="DeleteAnnouncement"
-                                              asp-controller="Admin"
-                                              method="post"
-                                              class="flex-shrink-0">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden"
-                                                   name="id"
-                                                   value="@ann.Id" />
-                                            <button type="submit"
-                                                    class="btn-delete-ann"
-                                                    title="Delete announcement">
-                                                <span class="material-symbols-outlined"
-                                                      style="font-size:1rem;">
-                                                    delete
-                                                </span>
-                                            </button>
-                                        </form>
-                                    </div>
-                                }
+                    <div class="analytics-grid">
+                        @* Keep the Activity Trend as it is essential *@
+                        <article class="analytics-card analytics-card-wide">
+                            <div class="analytics-card-head">
+                                <div>
+                                    <h3 class="subsection-title mb-1">7-day activity trend</h3>
+                                    <p class="analytics-card-copy mb-0">Sessions, reservations, and reward grants update automatically.</p>
+                                </div>
                             </div>
-                        }
+                            <div class="analytics-canvas-wrap analytics-canvas-tall">
+                                <canvas id="activityTrendChart"></canvas>
+                            </div>
+                        </article>
+
+                        @* REPLACED: Lab Usage -> Language Distribution *@
+                        <article class="analytics-card">
+                            <div class="analytics-card-head">
+                                <div>
+                                    <h3 class="subsection-title mb-1">Language Distribution</h3>
+                                    <p class="analytics-card-copy mb-0">Programming languages used during sit-ins.</p>
+                                </div>
+                            </div>
+                            <div class="analytics-canvas-wrap">
+                                <canvas id="languageUsageChart"></canvas>
+                            </div>
+                        </article>
+
+                        @* REPLACED: Reservation Status -> Language Summary Table *@
+                        <article class="analytics-card">
+                            <div class="analytics-card-head">
+                                <div>
+                                    <h3 class="subsection-title mb-1">Usage Summary</h3>
+                                    <p class="analytics-card-copy mb-0">Total session counts per language.</p>
+                                </div>
+                            </div>
+                            <div class="table-responsive mt-3">
+                                <table class="table table-sm dash-table mb-0" id="langSummaryTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Language</th>
+                                            <th class="text-end">Total Uses</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @* Populated via JavaScript *@
+                                    </tbody>
+                                </table>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12 col-xxl-4">
+                <section class="dash-card h-100 dashboard-side-panel">
+                    <div class="dashboard-side-section">
+                        <h2 class="section-title mb-3">Post Announcement</h2>
+                        <form asp-action="SaveAnnouncement" asp-controller="Admin" method="post" class="dashboard-form-stack">
+                            @Html.AntiForgeryToken()
+                            <div>
+                                <label class="dashboard-field-label" for="announcementTitle">Title</label>
+                                <input id="announcementTitle" class="field-input" name="Title" required />
+                            </div>
+                            <div>
+                                <label class="dashboard-field-label" for="announcementContent">Content</label>
+                                <textarea id="announcementContent" class="dash-textarea" name="Content" rows="4" required></textarea>
+                            </div>
+                            <input type="hidden" name="Audience" value="All" />
+                            <button type="submit" class="btn-dash-primary w-100">Save Announcement</button>
+                        </form>
                     </div>
 
-                </div>
+                    <div class="dashboard-side-section">
+                        <div class="dashboard-side-heading">
+                            <h3 class="subsection-title mb-0">Recent Announcements</h3>
+                            <a asp-action="Announcements" asp-controller="Admin" class="dashboard-text-link">View all</a>
+                        </div>
+
+                        <div class="announcement-feed">
+                            @if (Model.Announcements.Any())
+                            {
+                                @foreach (var announcement in Model.Announcements)
+                                {
+                                    <article class="announcement-feed-item">
+                                        <div class="announcement-feed-title">@announcement.Title</div>
+                                        <div class="announcement-feed-meta">@announcement.PostedBy • @announcement.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                                        <p class="announcement-feed-copy mb-0">@announcement.Content</p>
+                                    </article>
+                                }
+                            }
+                            else
+                            {
+                                <div class="dashboard-empty-state">No announcements yet.</div>
+                            }
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
 
-        <!-- ── ROW 3: Quick Actions Table ── -->
-        <div class="row">
-            <div class="col-12">
-                <h2 class="section-title">Quick Actions</h2>
-                <div class="dash-card p-0 overflow-hidden">
+        <div class="row g-4 mt-1">
+            <div class="col-12 col-xl-7">
+                <section class="dash-card h-100">
+                    <div class="dashboard-side-heading mb-3">
+                        <h2 class="section-title mb-0">Pending Reservations</h2>
+                        <a asp-action="Reservations" asp-controller="Admin" class="analytics-link analytics-link-plain">
+                            <span class="material-symbols-outlined">event_available</span>
+                            <span>View all</span>
+                        </a>
+                    </div>
+
                     <div class="table-responsive">
                         <table class="table dash-table mb-0">
                             <thead>
                                 <tr>
-                                    <th>Student ID</th>
-                                    <th>Name</th>
+                                    <th>Student</th>
+                                    <th>Schedule</th>
                                     <th>Lab</th>
-                                    <th>Time In</th>
-                                    <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td colspan="5"
-                                        class="text-center text-muted py-4">
-                                        No active sit-in sessions.
-                                    </td>
-                                </tr>
+                                @if (Model.PendingReservations.Any())
+                                {
+                                    @foreach (var reservation in Model.PendingReservations)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">@reservation.Student?.FullName</div>
+                                                <div class="small text-muted">@reservation.Student?.IdNumber</div>
+                                            </td>
+                                            <td>@reservation.ReservationDate.ToString("MMM dd, yyyy") @reservation.StartTime.ToString(@"hh\:mm")</td>
+                                            <td>@reservation.LabName</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-4">No pending reservations.</td>
+                                    </tr>
+                                }
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </section>
+            </div>
+
+            <div class="col-12 col-xl-5">
+                <section class="dash-card h-100">
+                    <div class="dashboard-side-heading mb-3">
+                        <h2 class="section-title mb-0">Top Students</h2>
+                        <a asp-action="Leaderboard" asp-controller="Admin" class="analytics-link analytics-link-plain">
+                            <span class="material-symbols-outlined">workspace_premium</span>
+                            <span>Open leaderboard</span>
+                        </a>
+                    </div>
+
+                    <div class="leaderboard-stack">
+                        @if (Model.Leaderboard.Any())
+                        {
+                            @foreach (var student in Model.Leaderboard)
+                            {
+                                <article class="leaderboard-item">
+                                    <div>
+                                        <div class="leaderboard-name">@student.FullName</div>
+                                        <div class="leaderboard-meta">@student.IdNumber • @student.Course</div>
+                                    </div>
+                                    <span class="leaderboard-score">@student.Points pts</span>
+                                </article>
+                            }
+                        }
+                        else
+                        {
+                            <div class="dashboard-empty-state">No student activity yet.</div>
+                        }
+                    </div>
+                </section>
             </div>
         </div>
+    </div>
+</section>
 
-    </main>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        (() => {
+            const analyticsEndpoint = '@Url.Action("DashboardAnalytics", "Admin")';
+            const palette = @Html.Raw(JsonSerializer.Serialize(chartPalette));
+            const initialAnalytics = @Html.Raw(analyticsJson);
+            const chartTextColor = () => getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#64748b';
+            const chartBorderColor = () => getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#e2e8f0';
+            const lastUpdated = document.getElementById('dashboardLastUpdated');
+            const statCards = Array.from(document.querySelectorAll('[data-stat-title]'));
+            const charts = {};
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/Admin.js"></script>
+            function buildBaseOptions() {
+                return {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: chartTextColor(),
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                boxWidth: 10,
+                                boxHeight: 10
+                            }
+                        }
+                    }
+                };
+            }
 
-</body>
-</html>
+            function makeActivityChart(data) {
+                const ctx = document.getElementById('activityTrendChart');
+                charts.activity = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.trendLabels,
+                        datasets: [
+                            {
+                                label: 'Sessions',
+                                data: data.sessionsTrend,
+                                borderColor: palette[0],
+                                backgroundColor: 'rgba(189, 243, 60, 0.18)',
+                                borderWidth: 3,
+                                tension: 0.35,
+                                fill: true
+                            },
+                            {
+                                label: 'Reservations',
+                                data: data.reservationsTrend,
+                                borderColor: palette[1],
+                                backgroundColor: 'rgba(20, 184, 166, 0.12)',
+                                borderWidth: 2,
+                                tension: 0.35
+                            },
+                            {
+                                label: 'Rewards',
+                                data: data.rewardsTrend,
+                                borderColor: palette[2],
+                                backgroundColor: 'rgba(249, 115, 22, 0.12)',
+                                borderWidth: 2,
+                                tension: 0.35
+                            }
+                        ]
+                    },
+                    options: {
+                        ...buildBaseOptions(),
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(0,0,0,0)' },
+                                ticks: { color: chartTextColor() }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: chartBorderColor() },
+                                ticks: {
+                                    color: chartTextColor(),
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function makeLanguageChart(data) {
+                const ctx = document.getElementById('languageUsageChart');
+                charts.language = new Chart(ctx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: data.languageLabels,
+                        datasets: [{
+                            data: data.languageCounts,
+                            backgroundColor: palette,
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        ...buildBaseOptions(),
+                    }
+                });
+            }
+
+            function updateLanguageTable(data) {
+                const tbody = document.querySelector('#langSummaryTable tbody');
+                if (!tbody) return;
+                
+                tbody.innerHTML = ''; // Clear existing
+                
+                if (!data.languageLabels || data.languageLabels.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-3">No data available</td></tr>';
+                    return;
+                }
+
+                data.languageLabels.forEach((label, index) => {
+                    const count = data.languageCounts[index];
+                    const row = `<tr>
+                        <td class="fw-medium">${label}</td>
+                        <td class="text-end"><span class="badge bg-light text-dark">${count}</span></td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            }
+
+            function applyStats(stats) {
+                statCards.forEach(card => {
+                    const title = card.dataset.statTitle;
+                    const stat = stats.find(item => item.title === title || item.Title === title);
+                    if (!stat) return;
+
+                    const valueNode = card.querySelector('.dashboard-stat-value');
+                    const subtitleNode = card.querySelector('.dashboard-stat-subtitle');
+                    if (valueNode) valueNode.textContent = stat.value ?? stat.Value ?? '';
+                    if (subtitleNode) subtitleNode.textContent = stat.subtitle ?? stat.Subtitle ?? '';
+                });
+            }
+
+            function applyAnalytics(data) {
+                if (lastUpdated && data.updatedAt) {
+                    const updatedAt = new Date(data.updatedAt);
+                    lastUpdated.textContent = updatedAt.toLocaleString([], {
+                        month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                    });
+                }
+
+                // Update Activity Chart
+                charts.activity.data.labels = data.trendLabels;
+                charts.activity.data.datasets[0].data = data.sessionsTrend;
+                charts.activity.data.datasets[1].data = data.reservationsTrend;
+                charts.activity.data.datasets[2].data = data.rewardsTrend;
+                charts.activity.update();
+
+                // Update Language Chart
+                charts.language.data.labels = data.languageLabels;
+                charts.language.data.datasets[0].data = data.languageCounts;
+                charts.language.update();
+
+                // Update Table
+                updateLanguageTable(data);
+            }
+
+            async function refreshDashboard() {
+                try {
+                    const response = await fetch(analyticsEndpoint, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+
+                    if (!response.ok) return;
+
+                    const payload = await response.json();
+                    applyStats(payload.stats || []);
+                    applyAnalytics(payload.analytics || initialAnalytics);
+                } catch (error) {
+                    console.error('Failed to refresh dashboard analytics.', error);
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                makeActivityChart(initialAnalytics);
+                makeLanguageChart(initialAnalytics);
+                updateLanguageTable(initialAnalytics);
+                setInterval(refreshDashboard, 15000);
+            });
+        })();
+    </script>
+}

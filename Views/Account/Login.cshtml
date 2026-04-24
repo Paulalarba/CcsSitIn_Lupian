@@ -1,4 +1,4 @@
-﻿@model ALARBA_SITIN_SYSTEM.Models.LoginViewModel;
+@model ALARBA_SITIN_SYSTEM.ViewModels.LoginViewModel;
 @{
     ViewData["Title"] = "Login";
 }
@@ -22,7 +22,6 @@
                 <p class="card-subtitle">Enter your credentials to access the laboratory portal</p>
             </div>
 
-            @* Success message after registration *@
             @if (TempData["SuccessMessage"] != null)
             {
                 <div class="px-4">
@@ -34,7 +33,6 @@
                 </div>
             }
 
-            @* Login error message *@
             @if (!ViewData.ModelState.IsValid)
             {
                 <div class="px-4">
@@ -49,11 +47,9 @@
                 </div>
             }
 
-            @* Single form — no nested forms *@
             <form class="login-form" asp-action="Login" asp-controller="Account" method="post">
                 @Html.AntiForgeryToken()
 
-                @* ID Number *@
                 <div>
                     <label class="form-label-custom">ID Number</label>
                     <div class="position-relative">
@@ -68,7 +64,6 @@
                           class="text-danger small mt-1 d-block"></span>
                 </div>
 
-                @* Password *@
                 <div>
                     <label class="form-label-custom">Password</label>
                     <div class="position-relative">
@@ -90,19 +85,16 @@
                           class="text-danger small mt-1 d-block"></span>
                 </div>
 
-                @* Forgot password *@
                 <div class="d-flex justify-content-end">
                     <a class="link-primary" href="#">Forgot Password?</a>
                 </div>
 
-                @* Submit *@
                 <button type="submit" class="btn-register-submit">
                     Sign In
                     <span class="material-symbols-outlined"
                           style="font-size:1rem;vertical-align:middle;">login</span>
                 </button>
 
-                @* Register link *@
                 <div class="text-center">
                     <p style="color:#64748b;font-size:0.875rem;margin:0;">
                         Don't have an account?

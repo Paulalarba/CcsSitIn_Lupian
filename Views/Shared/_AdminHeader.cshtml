@@ -1,124 +1,118 @@
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    var currentAction     = ViewContext.RouteData.Values["action"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
-    bool IsActive(string controller, string? action = null)
+    bool IsActive(string controller, params string[] actions)
     {
-        if (action != null)
-            return currentController == controller && currentAction == action;
-        return currentController == controller;
+        if (currentController != controller)
+        {
+            return false;
+        }
+
+        return actions.Length == 0 || actions.Contains(currentAction, StringComparer.OrdinalIgnoreCase);
     }
 }
 
-<nav class="admin-navbar navbar px-4 px-md-4 py-4">
-    <div class="container-xl d-flex align-items-center justify-content-between w-100">
-
-        <!-- Brand -->
-        <div class="d-flex align-items-center gap-2">
+<nav class="admin-navbar navbar px-3 px-lg-4 py-3">
+    <div class="container-xl d-flex align-items-center justify-content-between flex-wrap gap-3 w-100">
+        <a class="d-flex align-items-center gap-3 text-decoration-none" asp-controller="Admin" asp-action="Index">
             <div class="nav-logo-box">
-                <a class="navbar-brand p-0 m-0" asp-controller="Admin" asp-action="Index">
-                    <img src="~/image/logo.png" alt="Logo"
-                         style="width:100%;height:100%;object-fit:contain;" />
-                </a>
+                <img src="~/image/logo.png" alt="CCS Sit-In logo" />
             </div>
-            <span class="nav-brand-name">ccs sit-in</span>
+            <div class="d-flex flex-column">
+                <span class="nav-brand-name">CCS Sit-In</span>
+            </div>
+        </a>
+
+        <div class="d-none d-xl-flex align-items-center flex-wrap justify-content-center gap-2 admin-nav-links">
+            <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")" asp-controller="Admin" asp-action="Index">
+                <span class="material-symbols-outlined sh-nav-icon">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="sh-nav-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-active" : "")" asp-controller="Admin" asp-action="Students">
+                <span class="material-symbols-outlined sh-nav-icon">group</span>
+                <span>Students</span>
+            </a>
+            <a class="sh-nav-link @(IsActive("Admin", "Reservations") ? "sh-active" : "")" asp-controller="Admin" asp-action="Reservations">
+                <span class="material-symbols-outlined sh-nav-icon">event_available</span>
+                <span>Reservations</span>
+            </a>
+            
+            @* FIXED: Changed asp-action from "Sessions" to "SitIn" *@
+            <a class="sh-nav-link @(IsActive("Admin", "SitIn") ? "sh-active" : "")" asp-controller="Admin" asp-action="SitIn">
+                <span class="material-symbols-outlined sh-nav-icon">computer</span>
+                <span>SitIn</span>
+            </a>
+
+            <a class="sh-nav-link @(IsActive("Admin", "Announcements") ? "sh-active" : "")" asp-controller="Admin" asp-action="Announcements">
+                <span class="material-symbols-outlined sh-nav-icon">campaign</span>
+                <span>Announcements</span>
+            </a>
+            <a class="sh-nav-link @(IsActive("Admin", "Reports") ? "sh-active" : "")" asp-controller="Admin" asp-action="Reports">
+                <span class="material-symbols-outlined sh-nav-icon">bar_chart</span>
+                <span>Reports</span>
+            </a>
+            <a class="sh-nav-link @(IsActive("Admin", "Leaderboard") ? "sh-active" : "")" asp-controller="Admin" asp-action="Leaderboard">
+                <span class="material-symbols-outlined sh-nav-icon">workspace_premium</span>
+                <span>Leaderboard</span>
+            </a>
         </div>
 
-        <!-- Desktop Nav -->
-        <div class="d-none d-md-flex align-items-center gap-3">
-            <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")"
-               asp-controller="Admin" asp-action="Index">
-                <span class="material-symbols-outlined sh-nav-icon">dashboard</span> Dashboard
-            </a>
-            <a class="sh-nav-link @(IsActive("Admin", "Students") ? "sh-active" : "")"
-               asp-controller="Admin" asp-action="Students">
-                <span class="material-symbols-outlined sh-nav-icon">group</span> Students
-            </a>
-            <a class="sh-nav-link @(IsActive("Admin", "SitIn") ? "sh-active" : "")"
-               asp-controller="Admin" asp-action="SitIn">
-                <span class="material-symbols-outlined sh-nav-icon">login</span> Sit-in
-            </a>
-            <a class="sh-nav-link @(IsActive("Admin", "Records") ? "sh-active" : "")"
-               asp-controller="Admin" asp-action="Records">
-                <span class="material-symbols-outlined sh-nav-icon">table_view</span> Records
-            </a>
-            <a class="sh-nav-link @(IsActive("Admin", "Reports") ? "sh-active" : "")"
-               asp-controller="Admin" asp-action="Reports">
-                <span class="material-symbols-outlined sh-nav-icon">bar_chart</span> Reports
-            </a>
-        </div>
-
-        <!-- Right Side -->
-        <div class="d-flex align-items-center gap-3">
-
-            <!-- Admin Badge pill — mirrors student user pill -->
+        <div class="d-flex align-items-center gap-2 gap-lg-3 ms-auto">
             <div class="sh-user-pill d-none d-lg-flex">
                 <div class="sh-user-dot">
-                    <span class="material-symbols-outlined"
-                          style="font-size:0.9rem;color:#d4ff5d;">shield_person</span>
+                    <span class="material-symbols-outlined" style="font-size:0.8rem;color:#d4ff5d;">shield_person</span>
                 </div>
-                Administrator
+                <span>Administrator</span>
             </div>
 
-            <!-- Logout -->
             <form asp-action="Logout" asp-controller="Account" method="post" class="mb-0">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="sh-logout-btn">Log Out</button>
             </form>
 
-            <!-- Dark Mode Toggle -->
-            <button class="dm-toggle" aria-label="Toggle dark mode">
+            <button class="dm-toggle" aria-label="Toggle dark mode" type="button">
                 <span class="material-symbols-outlined dm-icon" style="font-size:1.15rem;">dark_mode</span>
             </button>
 
-            <!-- Mobile Toggle -->
-            <button class="sh-mobile-toggle d-md-none" id="shMobileToggle">
+            <button class="sh-mobile-toggle d-xl-none" id="shMobileToggle" type="button" aria-label="Toggle navigation">
                 <span class="material-symbols-outlined" id="shMenuIcon">menu</span>
             </button>
-
         </div>
     </div>
 
-    <!-- Mobile Menu -->
     <div id="shMobileNav" class="sh-mobile-nav">
         <div class="container-xl px-0">
+            <a class="sh-mobile-link @(IsActive("Admin", "Index") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Index">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="sh-mobile-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Students">
+                <span class="material-symbols-outlined">group</span>
+                <span>Students</span>
+            </a>
+            <a class="sh-mobile-link @(IsActive("Admin", "Reservations") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Reservations">
+                <span class="material-symbols-outlined">event_available</span>
+                <span>Reservations</span>
+            </a>
+            
+            @* FIXED: Changed asp-action from "Sessions" to "SitIn" *@
+            <a class="sh-mobile-link @(IsActive("Admin", "SitIn") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="SitIn">
+                <span class="material-symbols-outlined">computer</span>
+                <span>SitIn</span>
+            </a>
 
-            <!-- Admin identity block — mirrors student name block -->
-            <div class="d-flex align-items-center gap-3 py-3"
-                 style="border-bottom:1px solid rgba(15,35,35,0.07);margin-bottom:0.25rem;">
-                <div class="sh-user-dot">
-                    <span class="material-symbols-outlined"
-                          style="font-size:0.9rem;color:#d4ff5d;">shield_person</span>
-                </div>
-                <div>
-                    <p style="margin:0;font-size:0.85rem;font-weight:700;color:#0f2323;">
-                        Administrator
-                    </p>
-                    <p style="margin:0;font-size:0.75rem;color:rgba(15,35,35,0.45);">
-                        CCS Sit-in System
-                    </p>
-                </div>
-            </div>
-
-            <a class="sh-mobile-link @(IsActive("Admin", "Index") ? "sh-mob-active" : "")"
-               asp-controller="Admin" asp-action="Index">
-                <span class="material-symbols-outlined">dashboard</span> Dashboard
+            <a class="sh-mobile-link @(IsActive("Admin", "Announcements") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Announcements">
+                <span class="material-symbols-outlined">campaign</span>
+                <span>Announcements</span>
             </a>
-            <a class="sh-mobile-link @(IsActive("Admin", "Students") ? "sh-mob-active" : "")"
-               asp-controller="Admin" asp-action="Students">
-                <span class="material-symbols-outlined">group</span> Students
+            <a class="sh-mobile-link @(IsActive("Admin", "Reports") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Reports">
+                <span class="material-symbols-outlined">bar_chart</span>
+                <span>Reports</span>
             </a>
-            <a class="sh-mobile-link @(IsActive("Admin", "SitIn") ? "sh-mob-active" : "")"
-               asp-controller="Admin" asp-action="SitIn">
-                <span class="material-symbols-outlined">login</span> Sit-in
-            </a>
-            <a class="sh-mobile-link @(IsActive("Admin", "Records") ? "sh-mob-active" : "")"
-               asp-controller="Admin" asp-action="Records">
-                <span class="material-symbols-outlined">table_view</span> Records
-            </a>
-            <a class="sh-mobile-link @(IsActive("Admin", "Reports") ? "sh-mob-active" : "")"
-               asp-controller="Admin" asp-action="Reports">
-                <span class="material-symbols-outlined">bar_chart</span> Reports
+            <a class="sh-mobile-link @(IsActive("Admin", "Leaderboard") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Leaderboard">
+                <span class="material-symbols-outlined">workspace_premium</span>
+                <span>Leaderboard</span>
             </a>
 
             <div style="height:1px;background:rgba(15,35,35,0.06);margin:0.5rem 0;"></div>
@@ -126,30 +120,30 @@
             <form asp-action="Logout" asp-controller="Account" method="post">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="sh-mobile-link" style="color:#e11d48;border-bottom:none;">
-                    <span class="material-symbols-outlined">logout</span> Log Out
+                    <span class="material-symbols-outlined">logout</span>
+                    <span>Log Out</span>
                 </button>
             </form>
-
         </div>
     </div>
 </nav>
 
 <script>
     (function () {
-        const toggle  = document.getElementById('shMobileToggle');
-        const nav     = document.getElementById('shMobileNav');
-        const menuIco = document.getElementById('shMenuIcon');
-        if (!toggle) return;
+        const toggle = document.getElementById('shMobileToggle');
+        const nav = document.getElementById('shMobileNav');
+        const menuIcon = document.getElementById('shMenuIcon');
+        if (!toggle || !nav || !menuIcon) return;
 
         toggle.addEventListener('click', () => {
             const isOpen = nav.classList.toggle('open');
-            menuIco.textContent = isOpen ? 'close' : 'menu';
+            menuIcon.textContent = isOpen ? 'close' : 'menu';
         });
 
-        document.addEventListener('click', (e) => {
-            if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+        document.addEventListener('click', (event) => {
+            if (!toggle.contains(event.target) && !nav.contains(event.target)) {
                 nav.classList.remove('open');
-                menuIco.textContent = 'menu';
+                menuIcon.textContent = 'menu';
             }
         });
     })();

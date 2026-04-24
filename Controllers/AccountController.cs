@@ -1,7 +1,10 @@
-﻿using ALARBA_SITIN_SYSTEM.Models;
+using ALARBA_SITIN_SYSTEM.Models;
+using ALARBA_SITIN_SYSTEM.Models.Data;
+using ALARBA_SITIN_SYSTEM.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ALARBA_SITIN_SYSTEM.Controllers
 {
@@ -9,13 +12,16 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly ApplicationDbContext _db;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
-            SignInManager<ApplicationUser> signInManager)
+            SignInManager<ApplicationUser> signInManager,
+            ApplicationDbContext db)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _db = db;
         }
 
         [HttpGet]
@@ -23,19 +29,22 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                if (User.IsInRole("Admin"))
-                    return RedirectToAction("Index", "Admin");
-                return RedirectToAction("Index", "Student");
+                return User.IsInRole("Admin")
+                    ? RedirectToAction("Index", "Admin")
+                    : RedirectToAction("Index", "Student");
             }
 
             return View(new LoginViewModel());
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
 
             var result = await _signInManager.PasswordSignInAsync(
                 model.IdNumber,
@@ -43,30 +52,41 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 isPersistent: false,
                 lockoutOnFailure: false);
 
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                var user = await _userManager.FindByNameAsync(model.IdNumber);
-                if (user != null && await _userManager.IsInRoleAsync(user, "Admin"))
-                    return RedirectToAction("Index", "Admin");
-
-                return RedirectToAction("Index", "Student");
+                ModelState.AddModelError(string.Empty, "Invalid ID number or password.");
+                return View(model);
             }
 
-            ModelState.AddModelError(string.Empty, "Invalid ID Number or password.");
-            return View(model);
+            var user = await _userManager.FindByNameAsync(model.IdNumber);
+            if (user != null)
+            {
+                user.LastLoginAt = DateTime.UtcNow;
+                await _userManager.UpdateAsync(user);
+            }
+
+            return user != null && await _userManager.IsInRoleAsync(user, "Admin")
+                ? RedirectToAction("Index", "Admin")
+                : RedirectToAction("Index", "Student");
         }
 
         [HttpGet]
-        public IActionResult Register()
-        {
-            return View(new RegisterViewModel());
-        }
+        public IActionResult Register() => View(new RegisterViewModel());
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
+
+            if (await _userManager.Users.AnyAsync(user => user.IdNumber == model.IdNumber))
+            {
+                ModelState.AddModelError(nameof(model.IdNumber), "That ID number is already registered.");
+                return View(model);
+            }
 
             var user = new ApplicationUser
             {
@@ -78,38 +98,56 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 LastName = model.LastName,
                 Course = model.Course,
                 YearLevel = model.YearLevel,
-                Address = model.Address
+                Address = model.Address,
+                RegisteredAt = DateTime.UtcNow,
+                EmailConfirmed = true
             };
 
             var result = await _userManager.CreateAsync(user, model.Password);
-
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                // Always assign Student role on registration
-                await _userManager.AddToRoleAsync(user, "Student");
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
 
-                TempData["SuccessMessage"] = $"Account created successfully! Welcome, {model.FirstName}. Please log in.";
-                return RedirectToAction("Login", "Account");
+                return View(model);
             }
 
-            foreach (var error in result.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
+            await _userManager.AddToRoleAsync(user, "Student");
 
-            return View(model);
+            _db.Students.Add(new Student
+            {
+                UserId = user.Id,
+                EmergencyContactName = "Not set",
+                EmergencyContactNumber = "Not set"
+            });
+
+            _db.Notifications.Add(new NotificationItem
+            {
+                UserId = user.Id,
+                Title = "Registration complete",
+                Message = "Your student account is active. You can now submit a reservation request.",
+                Type = "Success",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            await _db.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Account created successfully. Sign in using your ID number.";
+            return RedirectToAction(nameof(Login));
         }
 
-        [HttpPost]
         [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction(nameof(Login));
         }
 
         [HttpGet]
-        public IActionResult AccessDenied()
-        {
-            return View();
-        }
+        public IActionResult AccessDenied() => View();
     }
 }

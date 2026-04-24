@@ -1,4 +1,4 @@
-﻿@model ALARBA_SITIN_SYSTEM.Models.SitInViewModel
+﻿@model ALARBA_SITIN_SYSTEM.ViewModels.SitInViewModel
 @{
     ViewData["Title"] = "Student Sit-In";
     Layout = null;
@@ -13,13 +13,15 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    
+    @* Consolidated CSS links *@
     <link rel="stylesheet" href="~/css/AdminDashboard.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/SitInForm.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
     <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
+    
     <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
 </head>
-<script src="~/js/darkmode.js" asp-append-version="true"></script>
 <body>
 
     @await Html.PartialAsync("_AdminHeader")
@@ -46,7 +48,7 @@
             <!-- Modal Body -->
             <div class="sitin-modal-body">
 
-                @* Server-side error *@
+                @* Server-side error display *@
                 @if (!ViewData.ModelState.IsValid)
                 {
                     <div class="d-flex align-items-center gap-2 mb-4"
@@ -65,9 +67,9 @@
 
                     <div class="d-flex flex-column gap-4">
 
-                        <!-- ==================== ID NUMBER FIELD ==================== -->
-                        <div>
-                            <label class="sitin-field-label">ID Number</label>
+                        <!-- ID NUMBER FIELD -->
+                        <div class="form-group">
+                            <label class="sitin-field-label">Student ID Number</label>
                             <div class="sitin-input-wrap">
                                 <span class="material-symbols-outlined sitin-input-icon">badge</span>
                                 <input class="sitin-input @(!ViewData.ModelState.IsValid && ViewData.ModelState["IdNumber"] != null ? "is-invalid" : "")"
@@ -76,17 +78,16 @@
                                        type="text"
                                        placeholder="e.g. 20240001"
                                        autocomplete="off" />
-                                <div class="id-spinner" id="idSpinner" style="display:none;">
+                                <div class="id-spinner" id="idSpinner">
                                     <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
                                 </div>
                             </div>
-                            <span asp-validation-for="IdNumber"
-                                  class="text-danger small mt-1 d-block"></span>
+                            <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
                         </div>
 
-                        <!-- ==================== NEW: STUDENT NAME FIELD ==================== -->
-                        <div>
-                            <label class="sitin-field-label">Student Name</label>
+                        <!-- STUDENT NAME (Read Only) -->
+                        <div class="form-group">
+                            <label class="sitin-field-label">Student Full Name</label>
                             <div class="sitin-input-wrap">
                                 <span class="material-symbols-outlined sitin-input-icon">person</span>
                                 <input class="sitin-input"
@@ -94,44 +95,38 @@
                                        id="studentFullNameInput"
                                        type="text"
                                        placeholder="Auto-filled after ID lookup"
-                                       readonly />
+                                       readonly 
+                                       style="background-color: #f8fafc; cursor: not-allowed;" />
                             </div>
-                            <span asp-validation-for="StudentFullName"
-                                  class="text-danger small mt-1 d-block"></span>
+                            <span asp-validation-for="StudentFullName" class="text-danger small mt-1 d-block"></span>
                         </div>
 
-                        <!-- Student Found / Not Found Cards (unchanged – JS still controls visibility) -->
+                        <!-- Dynamic Status Cards -->
                         <div>
                             <!-- Student Found Card -->
                             <div class="student-info-card" id="studentFoundCard">
                                 <div class="student-info-avatar">
-                                    <span class="material-symbols-outlined"
-                                          style="color:#bdf33c;font-size:1.25rem;">person</span>
+                                    <span class="material-symbols-outlined" style="color:#bdf33c;font-size:1.25rem;">person</span>
                                 </div>
                                 <div>
-                                    <p class="mb-0 fw-bold text-dark"
-                                       style="font-size:0.9rem;" id="studentName">—</p>
-                                    <p class="mb-0 text-muted"
-                                       style="font-size:0.775rem;" id="studentCourse">—</p>
+                                    <p class="mb-0 fw-bold text-dark" style="font-size:0.9rem;" id="studentName">—</p>
+                                    <p class="mb-0 text-muted" style="font-size:0.775rem;" id="studentCourse">—</p>
                                 </div>
-                                <span class="ms-auto badge"
-                                      style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;
-                                    font-size:0.7rem;padding:4px 10px;border-radius:9999px;">
+                                <span class="ms-auto badge" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0; font-size:0.7rem;padding:4px 10px;border-radius:9999px;">
                                     Found ✓
                                 </span>
                             </div>
 
-                            <!-- Student Not Found -->
+                            <!-- Student Not Found Card -->
                             <div class="student-not-found" id="studentNotFound">
-                                <span class="material-symbols-outlined"
-                                      style="color:#e11d48;font-size:1rem;">error</span>
+                                <span class="material-symbols-outlined" style="color:#e11d48;font-size:1rem;">error</span>
                                 <span style="color:#be123c;font-size:0.85rem;font-weight:500;">
                                     No student found with this ID number.
                                 </span>
                             </div>
                         </div>
 
-                        <!-- Lab + Purpose -->
+                        <!-- Lab + Programming Language -->
                         <div class="row g-3">
                             <div class="col-12 col-sm-6">
                                 <label class="sitin-field-label">Laboratory</label>
@@ -145,14 +140,14 @@
                                         <option value="MAC Lab">MAC Lab</option>
                                     </select>
                                 </div>
-                                <span asp-validation-for="Lab"
-                                      class="text-danger small mt-1 d-block"></span>
+                                <span asp-validation-for="Lab" class="text-danger small mt-1 d-block"></span>
                             </div>
                             <div class="col-12 col-sm-6">
                                 <label class="sitin-field-label">Programming Language</label>
                                 <div class="sitin-input-wrap">
                                     <span class="material-symbols-outlined sitin-input-icon">code</span>
-                                    <select class="sitin-input" asp-for="Purpose">
+                                    @* FIXED: Changed asp-for="Purpose" to asp-for="LanguageUsed" to match SitInViewModel *@
+                                    <select class="sitin-input" asp-for="LanguageUsed">
                                         <option value="">Select language...</option>
                                         <option value="Python">Python</option>
                                         <option value="C#">C#</option>
@@ -165,18 +160,15 @@
                                         <option value="Other">Other</option>
                                     </select>
                                 </div>
-                                <span asp-validation-for="Purpose"
-                                      class="text-danger small mt-1 d-block"></span>
+                                <span asp-validation-for="LanguageUsed" class="text-danger small mt-1 d-block"></span>
                             </div>
                         </div>
 
                         <!-- Remaining Sessions Box -->
                         <div class="sessions-info-box" id="sessionsBox">
                             <div class="d-flex align-items-center gap-2">
-                                <span class="material-symbols-outlined"
-                                      style="color:rgba(15,35,35,0.5);font-size:1.2rem;">schedule</span>
-                                <span style="font-size:0.875rem;font-weight:500;
-                                    color:rgba(15,35,35,0.7);">
+                                <span class="material-symbols-outlined" style="color:rgba(15,35,35,0.5);font-size:1.2rem;">schedule</span>
+                                <span style="font-size:0.875rem;font-weight:500; color:rgba(15,35,35,0.7);">
                                     Remaining Sessions
                                 </span>
                             </div>
@@ -187,14 +179,11 @@
 
                     <!-- Action Buttons -->
                     <div class="d-flex gap-3 mt-4">
-                        <a asp-action="Index" asp-controller="Admin"
-                               class="btn-sitin-cancel">
+                        <a asp-action="Index" asp-controller="Admin" class="btn-sitin-cancel">
                             Cancel
                         </a>
-                        <button type="submit" class="btn-sitin-submit"
-                                id="submitBtn" disabled>
-                            <span class="material-symbols-outlined"
-                                  style="font-size:1rem;">check_circle</span>
+                        <button type="submit" class="btn-sitin-submit" id="submitBtn" disabled>
+                            <span class="material-symbols-outlined" style="font-size:1rem;">check_circle</span>
                             Sit In Student
                         </button>
                     </div>

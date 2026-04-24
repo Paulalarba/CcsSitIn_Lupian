@@ -1,5 +1,6 @@
 using ALARBA_SITIN_SYSTEM.Models;
 using ALARBA_SITIN_SYSTEM.Models.Data;
+using ALARBA_SITIN_SYSTEM.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -13,199 +14,310 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ApplicationDbContext _db;
-        private readonly IWebHostEnvironment _env;
+        private readonly IWebHostEnvironment _environment;
 
         public StudentController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             ApplicationDbContext db,
-            IWebHostEnvironment env)
+            IWebHostEnvironment environment)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _db = db;
-            _env = env;
+            _environment = environment;
         }
 
-        // ── Index ──
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null)
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null)
+            {
                 return RedirectToAction("Login", "Account");
+            }
 
-            // Force a fresh DB read so the latest ProfilePicture is always shown
-            var freshUser = await _userManager.FindByIdAsync(user.Id);
-            if (freshUser == null)
-                return RedirectToAction("Login", "Account");
+            var viewModel = new StudentDashboardViewModel
+            {
+                Student = student,
+                Announcements = await _db.Announcements
+                    .OrderByDescending(item => item.CreatedAt)
+                    .Take(6)
+                    .ToListAsync(),
+                LabRules = await _db.LabRules
+                    .OrderBy(item => item.DisplayOrder)
+                    .ToListAsync(),
+                Reservations = await _db.Reservations
+                    .Where(item => item.StudentId == student.Id)
+                    .OrderByDescending(item => item.CreatedAt)
+                    .ToListAsync(),
+                SessionHistory = await _db.SitInSessions
+                    .Where(item => item.StudentId == student.Id)
+                    .OrderByDescending(item => item.TimeIn)
+                    .ToListAsync(),
+                Feedback = await _db.Feedback
+                    .Where(item => item.StudentId == student.Id)
+                    .Include(item => item.SitInSession)
+                    .OrderByDescending(item => item.CreatedAt)
+                    .ToListAsync(),
+                RewardTimeline = await _db.RewardPoints
+                    .Where(item => item.StudentId == student.Id)
+                    .OrderByDescending(item => item.AwardedAt)
+                    .ToListAsync(),
+                Notifications = await _db.Notifications
+                    .Where(item => item.UserId == student.Id)
+                    .OrderByDescending(item => item.CreatedAt)
+                    .Take(10)
+                    .ToListAsync(),
+                ReservationForm = new ReservationFormViewModel()
+            };
 
-            return View("~/Views/Student/Index.cshtml", freshUser);
-        }
-
-        // ── Announcements ──
-        [HttpGet]
-        public async Task<IActionResult> GetAnnouncements()
-        {
-            var announcements = await _db.Announcements
-                .OrderByDescending(a => a.CreatedAt)
-                .Take(5)
-                .Select(a => new
+            var completedSessions = viewModel.SessionHistory.Count(item => item.Status == "Completed");
+            viewModel.Stats.AddRange(new[]
+            {
+                new DashboardCardViewModel
                 {
-                    a.Content,
-                    a.PostedBy,
-                    CreatedAt = a.CreatedAt.ToString("yyyy-MMM-dd")
-                })
-                .ToListAsync();
+                    Title = "Remaining Sessions",
+                    Value = student.RemainingSessions.ToString(),
+                    Subtitle = "Available sit-in credits",
+                    AccentClass = "accent-emerald"
+                },
+                new DashboardCardViewModel
+                {
+                    Title = "Sessions Used",
+                    Value = student.TotalSessionsUsed.ToString(),
+                    Subtitle = "Total completed or started sessions",
+                    AccentClass = "accent-amber"
+                },
+                new DashboardCardViewModel
+                {
+                    Title = "Reward Points",
+                    Value = student.Points.ToString(),
+                    Subtitle = $"{viewModel.RewardTimeline.Count} reward transactions",
+                    AccentClass = "accent-rose"
+                },
+                new DashboardCardViewModel
+                {
+                    Title = "Completed Sessions",
+                    Value = completedSessions.ToString(),
+                    Subtitle = "Finished laboratory visits",
+                    AccentClass = "accent-sky"
+                }
+            });
 
-            return Json(announcements);
+            return View(viewModel);
         }
 
-        // ── Edit Profile GET ──
         [HttpGet]
         public async Task<IActionResult> EditProfile()
         {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-                return RedirectToAction("Login", "Account");
-
-            var model = new EditProfileViewModel
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null)
             {
-                Id = user.Id,
-                IdNumber = user.IdNumber,
-                FirstName = user.FirstName,
-                MiddleName = user.MiddleName,
-                LastName = user.LastName,
-                Email = user.Email ?? string.Empty,
-                Course = user.Course,
-                YearLevel = user.YearLevel,
-                Address = user.Address,
-                CurrentProfilePicture = user.ProfilePicture
+                return RedirectToAction("Login", "Account");
+            }
+
+            var model = new StudentProfileViewModel
+            {
+                Id = student.Id,
+                IdNumber = student.IdNumber,
+                FirstName = student.FirstName,
+                MiddleName = student.MiddleName,
+                LastName = student.LastName,
+                Email = student.Email ?? string.Empty,
+                Course = student.Course,
+                YearLevel = student.YearLevel,
+                Address = student.Address,
+                CurrentProfilePicture = student.ProfilePicture
             };
 
             return View(model);
         }
 
-        // ── Edit Profile POST ──
         [HttpPost]
-        public async Task<IActionResult> EditProfile(EditProfileViewModel model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(StudentProfileViewModel model)
         {
             if (!ModelState.IsValid)
-                return View(model);
-
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-                return RedirectToAction("Login", "Account");
-
-            // Verify current password first
-            var passwordCheck = await _userManager.CheckPasswordAsync(user, model.CurrentPassword);
-            if (!passwordCheck)
             {
-                ModelState.AddModelError("CurrentPassword", "Current password is incorrect.");
-                model.CurrentProfilePicture = user.ProfilePicture;
                 return View(model);
             }
 
-            // ── Handle profile picture upload ──
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            if (!await _userManager.CheckPasswordAsync(student, model.CurrentPassword))
+            {
+                ModelState.AddModelError(nameof(model.CurrentPassword), "Current password is incorrect.");
+                model.CurrentProfilePicture = student.ProfilePicture;
+                return View(model);
+            }
+
             if (model.ProfilePicture != null && model.ProfilePicture.Length > 0)
             {
-                var allowedTypes = new[] { "image/jpeg", "image/png", "image/webp", "image/gif" };
-                if (!allowedTypes.Contains(model.ProfilePicture.ContentType.ToLower()))
-                {
-                    ModelState.AddModelError("ProfilePicture", "Only JPG, PNG, WEBP, or GIF images are allowed.");
-                    model.CurrentProfilePicture = user.ProfilePicture;
-                    return View(model);
-                }
+                var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "profiles");
+                Directory.CreateDirectory(uploadsPath);
+                var extension = Path.GetExtension(model.ProfilePicture.FileName);
+                var fileName = $"{student.Id}{extension}";
+                var filePath = Path.Combine(uploadsPath, fileName);
 
-                if (model.ProfilePicture.Length > 2 * 1024 * 1024)
-                {
-                    ModelState.AddModelError("ProfilePicture", "Image must be 2MB or smaller.");
-                    model.CurrentProfilePicture = user.ProfilePicture;
-                    return View(model);
-                }
-
-                var webRoot = _env.WebRootPath
-                              ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-
-                // Delete the previous image file if one exists
-                if (!string.IsNullOrEmpty(user.ProfilePicture))
-                {
-                    var oldPath = Path.Combine(webRoot,
-                        user.ProfilePicture.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-                    if (System.IO.File.Exists(oldPath))
-                        System.IO.File.Delete(oldPath);
-                }
-
-                // Save to wwwroot/images/profiles/ — create the folder if it doesn't exist
-                var uploadsFolder = Path.Combine(webRoot, "uploads", "profiles");
-                Directory.CreateDirectory(uploadsFolder);
-
-                var ext = Path.GetExtension(model.ProfilePicture.FileName);
-                var fileName = $"{user.Id}{ext}";
-                var filePath = Path.Combine(uploadsFolder, fileName);
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                    await model.ProfilePicture.CopyToAsync(stream);
-
-                // Store a root-relative path — works with <img src="..."> directly
-                user.ProfilePicture = $"/uploads/profiles/{fileName}";
+                await using var stream = new FileStream(filePath, FileMode.Create);
+                await model.ProfilePicture.CopyToAsync(stream);
+                student.ProfilePicture = $"/uploads/profiles/{fileName}";
             }
 
-            // ── Update profile fields ──
-            user.FirstName = model.FirstName;
-            user.MiddleName = model.MiddleName;
-            user.LastName = model.LastName;
-            user.Course = model.Course;
-            user.YearLevel = model.YearLevel;
-            user.Address = model.Address;
+            student.FirstName = model.FirstName;
+            student.MiddleName = model.MiddleName;
+            student.LastName = model.LastName;
+            student.Email = model.Email;
+            student.NormalizedEmail = model.Email.ToUpperInvariant();
+            student.Course = model.Course;
+            student.YearLevel = model.YearLevel;
+            student.Address = model.Address;
 
-            // ── Update email directly (do NOT use SetEmailAsync) ──
-            // SetEmailAsync calls UpdateSecurityStampAsync which invalidates the
-            // auth cookie. On the next request GetUserAsync(User) returns null,
-            // and _StudentHeader.cshtml crashes with a NullReferenceException —
-            // causing exit code 0xffffffff. Instead, update both fields manually
-            // so Identity stays consistent without touching the security stamp.
-            if (user.Email != model.Email)
-            {
-                user.Email = model.Email;
-                user.NormalizedEmail = model.Email.ToUpperInvariant();
-            }
-
-            var updateResult = await _userManager.UpdateAsync(user);
+            var updateResult = await _userManager.UpdateAsync(student);
             if (!updateResult.Succeeded)
             {
                 foreach (var error in updateResult.Errors)
+                {
                     ModelState.AddModelError(string.Empty, error.Description);
-                model.CurrentProfilePicture = user.ProfilePicture;
+                }
+
+                model.CurrentProfilePicture = student.ProfilePicture;
                 return View(model);
             }
 
-            // ── Change password if provided ──
-            // ChangePasswordAsync updates the security stamp (expected when
-            // password changes). Re-sign-in immediately after so the new stamp
-            // is written into the cookie and the user stays logged in.
             if (!string.IsNullOrWhiteSpace(model.NewPassword))
             {
-                var passwordResult = await _userManager.ChangePasswordAsync(
-                    user, model.CurrentPassword, model.NewPassword);
-
+                var passwordResult = await _userManager.ChangePasswordAsync(student, model.CurrentPassword, model.NewPassword);
                 if (!passwordResult.Succeeded)
                 {
                     foreach (var error in passwordResult.Errors)
+                    {
                         ModelState.AddModelError(string.Empty, error.Description);
-                    model.CurrentProfilePicture = user.ProfilePicture;
+                    }
+
+                    model.CurrentProfilePicture = student.ProfilePicture;
                     return View(model);
                 }
 
-                // Refresh the cookie so the new security stamp is reflected
-                // without triggering another UpdateSecurityStamp rotation.
-                // RefreshSignInAsync is the correct API — it does NOT call
-                // UpdateAsync again, so it won't cause a second ConcurrencyStamp
-                // rotation that would make the cookie stale and crash the app.
-                await _signInManager.RefreshSignInAsync(user);
+                await _signInManager.RefreshSignInAsync(student);
             }
 
-            TempData["ProfileSuccess"] = "Profile updated successfully!";
-            return RedirectToAction("Index");
+            TempData["SuccessMessage"] = "Profile updated successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateReservation(ReservationFormViewModel model)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            if (!ModelState.IsValid || model.EndTime <= model.StartTime || model.ReservationDate.Date < DateTime.Today)
+            {
+                TempData["ErrorMessage"] = "Please submit a valid future reservation time slot.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var hasConflict = await _db.Reservations.AnyAsync(item =>
+                item.LabName == model.LabName &&
+                item.ReservationDate.Date == model.ReservationDate.Date &&
+                item.Status != "Denied" &&
+                item.Status != "Cancelled" &&
+                model.StartTime < item.EndTime &&
+                model.EndTime > item.StartTime);
+
+            if (hasConflict)
+            {
+                TempData["ErrorMessage"] = "That time slot is already reserved for the selected laboratory.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var reservation = new Reservation
+            {
+                StudentId = student.Id,
+                LabName = model.LabName,
+                ReservationDate = model.ReservationDate.Date,
+                StartTime = model.StartTime,
+                EndTime = model.EndTime,
+                Purpose = model.Purpose,
+                Notes = model.Notes,
+                Status = "Pending",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _db.Reservations.Add(reservation);
+            _db.Notifications.Add(new NotificationItem
+            {
+                UserId = student.Id,
+                Title = "Reservation submitted",
+                Message = $"Your reservation for {reservation.LabName} on {reservation.ReservationDate:MMM dd, yyyy} is pending admin approval.",
+                Type = "Info",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            await _db.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Reservation submitted successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelReservation(int id)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var reservation = await _db.Reservations.FirstOrDefaultAsync(item => item.Id == id && item.StudentId == student.Id);
+            if (reservation == null)
+            {
+                return NotFound();
+            }
+
+            if (reservation.Status == "Completed")
+            {
+                TempData["ErrorMessage"] = "Completed reservations cannot be cancelled.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            reservation.Status = "Cancelled";
+            reservation.ReviewedAt = DateTime.UtcNow;
+            reservation.ReviewRemarks = "Cancelled by student.";
+            await _db.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Reservation cancelled.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkNotificationRead(int id)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var notification = await _db.Notifications.FirstOrDefaultAsync(item => item.Id == id && item.UserId == student.Id);
+            if (notification != null)
+            {
+                notification.IsRead = true;
+                await _db.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

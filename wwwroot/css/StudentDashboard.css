@@ -117,6 +117,31 @@ html, body {
     box-shadow: 0 8px 32px rgba(0,0,0,0.07);
 }
 
+.student-info-panel {
+    background: rgba(255,255,255,0.72);
+    border: 1px solid rgba(15,35,35,0.08);
+    border-radius: 0.9rem;
+    padding: 1rem 1.1rem;
+}
+
+.student-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 9999px;
+    background: var(--accent-dark);
+    color: #fff;
+    font-weight: 700;
+    transition: opacity 0.15s ease;
+}
+
+.student-primary-btn:hover {
+    opacity: 0.9;
+    color: #fff;
+}
+
 /* ── Student Avatar ── */
 .student-avatar {
     width: 96px;

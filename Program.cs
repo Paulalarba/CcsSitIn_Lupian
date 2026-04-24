@@ -1,10 +1,19 @@
 using ALARBA_SITIN_SYSTEM.Models;
 using ALARBA_SITIN_SYSTEM.Models.Data;
+using ALARBA_SITIN_SYSTEM.Services;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.ConfigureLogging(logging =>
+{
+    logging.ClearProviders();
+    logging.AddConsole();
+    logging.AddDebug();
+});
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -26,59 +35,26 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, ".keys")));
+
+builder.Services.AddScoped<ReportExportService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// ── Seed Roles + Admin Account ──
 using (var scope = app.Services.CreateScope())
 {
-    var services = scope.ServiceProvider;
-    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-
-    // Create roles if they don't exist
-    string[] roles = { "Admin", "Student" };
-    foreach (var role in roles)
+    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    try
     {
-        if (!await roleManager.RoleExistsAsync(role))
-            await roleManager.CreateAsync(new IdentityRole(role));
+        await dbContext.Database.MigrateAsync();
     }
-
-    // Create default admin account if it doesn't exist
-    var adminUserName = "CSSADMIN123";
-    var adminEmail = "admin@ccs.edu";
-    var adminPass = "Admin@123";
-
-    var existingAdmin = await userManager.FindByNameAsync(adminUserName);
-    if (existingAdmin == null)
+    catch (InvalidOperationException)
     {
-        var adminUser = new ApplicationUser
-        {
-            UserName = adminUserName,
-            Email = adminEmail,
-            IdNumber = adminUserName,
-            FirstName = "CCS",
-            LastName = "Admin",
-            Course = "N/A",
-            YearLevel = "N/A",
-            Address = "CCS Department",
-            EmailConfirmed = true
-        };
-
-        var result = await userManager.CreateAsync(adminUser, adminPass);
-        if (result.Succeeded)
-            await userManager.AddToRoleAsync(adminUser, "Admin");
     }
-
-    // ── Assign Student role to existing users who have no role ──
-    var allUsers = userManager.Users.ToList();
-    foreach (var user in allUsers)
-    {
-        var userRoles = await userManager.GetRolesAsync(user);
-        if (userRoles.Count == 0)
-            await userManager.AddToRoleAsync(user, "Student");
-    }
+    await SqliteSchemaPatcher.PatchAsync(dbContext);
+    await IdentityDataSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 if (!app.Environment.IsDevelopment())

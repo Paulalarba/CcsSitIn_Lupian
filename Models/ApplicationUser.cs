@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ALARBA_SITIN_SYSTEM.Models
 {
@@ -12,7 +13,14 @@ namespace ALARBA_SITIN_SYSTEM.Models
         public string YearLevel { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public int RemainingSessions { get; set; } = 30;
+        public int TotalSessionsUsed { get; set; }
         public string? ProfilePicture { get; set; }
+        public int Points { get; set; }
+        public DateTime RegisteredAt { get; set; } = DateTime.UtcNow;
+        public DateTime? LastLoginAt { get; set; }
 
+        [NotMapped]
+        public string FullName => string.Join(" ", new[] { FirstName, MiddleName, LastName }
+            .Where(value => !string.IsNullOrWhiteSpace(value)));
     }
 }

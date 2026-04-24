@@ -1,4 +1,4 @@
-﻿@model ALARBA_SITIN_SYSTEM.Models.RegisterViewModel;
+@model ALARBA_SITIN_SYSTEM.ViewModels.RegisterViewModel;
 
 @{
     ViewData["Title"] = "Register";
@@ -36,15 +36,12 @@
             <form method="post" asp-action="Register" asp-controller="Account" id="registerForm" novalidate>
                 @Html.AntiForgeryToken()
                 <div class="d-flex flex-column gap-4">
-
-                    <!-- ID Number -->
                     <div>
                         <label class="form-label-custom" for="IdNumber">ID Number</label>
                         <input class="input-pill" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" />
                         <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
                     </div>
 
-                    <!-- Name Row -->
                     <div class="row g-4">
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="FirstName">First Name</label>
@@ -67,7 +64,6 @@
                         </div>
                     </div>
 
-                    <!-- Course & Year -->
                     <div class="row g-4">
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="Course">Course</label>
@@ -97,14 +93,12 @@
                         </div>
                     </div>
 
-                    <!-- Address -->
                     <div>
                         <label class="form-label-custom" for="Address">Home Address</label>
                         <input class="input-pill" asp-for="Address" type="text" placeholder="Unit, Street, Barangay, City" />
                         <span asp-validation-for="Address" class="text-danger small mt-1 d-block"></span>
                     </div>
 
-                    <!-- Passwords -->
                     <div class="row g-4 pb-2">
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="Password">Password</label>
@@ -146,7 +140,6 @@
                         </div>
                     </div>
 
-                    <!-- Submit -->
                     <div class="pt-2 d-flex flex-column gap-3">
                         <button class="btn-register-submit" type="submit">
                             Register Account

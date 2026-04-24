@@ -1,5 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
-namespace ALARBA_SITIN_SYSTEM.Models
+using System.ComponentModel.DataAnnotations;
+
+namespace ALARBA_SITIN_SYSTEM.ViewModels
 {
     public class RegisterViewModel
     {
@@ -18,10 +19,12 @@ namespace ALARBA_SITIN_SYSTEM.Models
         [Required]
         [Display(Name = "Last Name")]
         public string LastName { get; set; } = string.Empty;
+
         [Required]
         [EmailAddress]
         [Display(Name = "Email Address")]
         public string Email { get; set; } = string.Empty;
+
         [Required]
         [Display(Name = "Course")]
         public string Course { get; set; } = string.Empty;

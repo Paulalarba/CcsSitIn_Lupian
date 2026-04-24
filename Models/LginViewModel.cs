@@ -1,5 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
-namespace ALARBA_SITIN_SYSTEM.Models
+using System.ComponentModel.DataAnnotations;
+
+namespace ALARBA_SITIN_SYSTEM.ViewModels
 {
     public class LoginViewModel
     {
