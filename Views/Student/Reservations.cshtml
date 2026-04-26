@@ -1,0 +1,90 @@
+﻿@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDashboardViewModel
+@{
+    ViewData["Title"] = "My Reservations"; Layout = "_LayoutStudent";
+}
+
+<div class="container-xl py-5">
+    <div class="row g-4">
+        <!-- Left: Request Form -->
+        <div class="col-lg-5">
+            <div class="dashboard-panel p-4 animate-fade-in">
+                <h4 class="fw-bold mb-4"><span class="material-symbols-outlined align-middle">event_available</span> Request Seat</h4>
+                <form asp-action="CreateReservation" method="post" class="row g-3">
+                    @Html.AntiForgeryToken()
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Laboratory</label>
+                        <select asp-for="ReservationForm.LabName" class="form-select">
+                            <option value="">Select Lab...</option>
+                            <option value="Lab 502">Lab 502</option>
+                            <option value="Lab 504">Lab 504</option>
+                            <option value="Lab 506">Lab 506</option>
+                            <option value="MAC Lab">MAC Lab</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Date</label>
+                        <input asp-for="ReservationForm.ReservationDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">Start</label>
+                        <input asp-for="ReservationForm.StartTime" type="time" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold">End</label>
+                        <input asp-for="ReservationForm.EndTime" type="time" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Purpose</label>
+                        <textarea asp-for="ReservationForm.Purpose" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Seat Number</label>
+                        <input asp-for="ReservationForm.SeatNumber" class="form-control" placeholder="e.g. A1" />
+                    </div>
+                    <div class="col-12 text-end mt-3">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4" style="background: var(--accent-dark);">Submit Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right: My Reservations List -->
+        <div class="col-lg-7">
+            <div class="dashboard-panel p-4 animate-fade-in">
+                <h4 class="fw-bold mb-4">My Requests</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th>Lab</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var res in Model.Reservations)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@res.LabName</td>
+                                    <td class="small">@res.ReservationDate.ToString("MMM dd") <br /> @res.StartTime.ToString(@"hh\:mm")</td>
+                                    <td><span class="badge @(res.Status == "Approved" ? "bg-success" : "bg-warning")">@res.Status</span></td>
+                                    <td>
+                                        @if (res.Status == "Pending")
+                                        {
+                                            <form asp-action="CancelReservation" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@res.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Cancel</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -67,39 +67,16 @@
                             </div>
                         </article>
 
-                        @* REPLACED: Lab Usage -> Language Distribution *@
-                        <article class="analytics-card">
+                        @* Language Usage Pie Chart — real-time *@
+                        <article class="analytics-card analytics-card-wide">
                             <div class="analytics-card-head">
                                 <div>
-                                    <h3 class="subsection-title mb-1">Language Distribution</h3>
-                                    <p class="analytics-card-copy mb-0">Programming languages used during sit-ins.</p>
+                                    <h3 class="subsection-title mb-1">Language Usage by Students</h3>
+                                    <p class="analytics-card-copy mb-0">Programming languages chosen by students during sit-in sessions — updates in real time.</p>
                                 </div>
                             </div>
-                            <div class="analytics-canvas-wrap">
+                            <div class="analytics-canvas-wrap" style="max-width:480px;margin:0 auto;">
                                 <canvas id="languageUsageChart"></canvas>
-                            </div>
-                        </article>
-
-                        @* REPLACED: Reservation Status -> Language Summary Table *@
-                        <article class="analytics-card">
-                            <div class="analytics-card-head">
-                                <div>
-                                    <h3 class="subsection-title mb-1">Usage Summary</h3>
-                                    <p class="analytics-card-copy mb-0">Total session counts per language.</p>
-                                </div>
-                            </div>
-                            <div class="table-responsive mt-3">
-                                <table class="table table-sm dash-table mb-0" id="langSummaryTable">
-                                    <thead>
-                                        <tr>
-                                            <th>Language</th>
-                                            <th class="text-end">Total Uses</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @* Populated via JavaScript *@
-                                    </tbody>
-                                </table>
                             </div>
                         </article>
                     </div>
@@ -243,187 +220,148 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script>
         (() => {
-            const analyticsEndpoint = '@Url.Action("DashboardAnalytics", "Admin")';
-            const palette = @Html.Raw(JsonSerializer.Serialize(chartPalette));
-            const initialAnalytics = @Html.Raw(analyticsJson);
-            const chartTextColor = () => getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#64748b';
-            const chartBorderColor = () => getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#e2e8f0';
-            const lastUpdated = document.getElementById('dashboardLastUpdated');
-            const statCards = Array.from(document.querySelectorAll('[data-stat-title]'));
-            const charts = {};
+        const analyticsEndpoint = '@Url.Action("DashboardAnalytics", "Admin")';
+        const palette = @Html.Raw(JsonSerializer.Serialize(chartPalette));
+        const initialAnalytics = @Html.Raw(analyticsJson);
+        const chartTextColor = () => getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#64748b';
+        const chartBorderColor = () => getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#e2e8f0';
+        const statCards = Array.from(document.querySelectorAll('[data-stat-title]'));
+        const charts = {};
 
-            function buildBaseOptions() {
-                return {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
-                    plugins: {
-                        legend: {
-                            labels: {
-                                color: chartTextColor(),
-                                usePointStyle: true,
-                                pointStyle: 'circle',
-                                boxWidth: 10,
-                                boxHeight: 10
-                            }
-                        }
-                    }
-                };
-            }
+        function buildBaseOptions() {
+        return {
+        responsive: true,
+        maintainAspectRatio: false,
+        // Disable animations for the initial load to make it feel snappier
+        animation: { duration: 800 },
+        plugins: {
+        legend: {
+        labels: {
+        color: chartTextColor(),
+        usePointStyle: true,
+        pointStyle: 'circle'
+        }
+        }
+        }
+        };
+        }
 
-            function makeActivityChart(data) {
-                const ctx = document.getElementById('activityTrendChart');
-                charts.activity = new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: data.trendLabels,
-                        datasets: [
-                            {
-                                label: 'Sessions',
-                                data: data.sessionsTrend,
-                                borderColor: palette[0],
-                                backgroundColor: 'rgba(189, 243, 60, 0.18)',
-                                borderWidth: 3,
-                                tension: 0.35,
-                                fill: true
-                            },
-                            {
-                                label: 'Reservations',
-                                data: data.reservationsTrend,
-                                borderColor: palette[1],
-                                backgroundColor: 'rgba(20, 184, 166, 0.12)',
-                                borderWidth: 2,
-                                tension: 0.35
-                            },
-                            {
-                                label: 'Rewards',
-                                data: data.rewardsTrend,
-                                borderColor: palette[2],
-                                backgroundColor: 'rgba(249, 115, 22, 0.12)',
-                                borderWidth: 2,
-                                tension: 0.35
-                            }
-                        ]
-                    },
-                    options: {
-                        ...buildBaseOptions(),
-                        scales: {
-                            x: {
-                                grid: { color: 'rgba(0,0,0,0)' },
-                                ticks: { color: chartTextColor() }
-                            },
-                            y: {
-                                beginAtZero: true,
-                                grid: { color: chartBorderColor() },
-                                ticks: {
-                                    color: chartTextColor(),
-                                    precision: 0
-                                }
-                            }
-                        }
-                    }
-                });
-            }
+        function makeActivityChart(data) {
+        const ctx = document.getElementById('activityTrendChart');
+        charts.activity = new Chart(ctx, {
+        type: 'line',
+        data: {
+        labels: data.trendLabels,
+        datasets: [
+        {
+        label: 'Sessions',
+        data: data.sessionsTrend,
+        borderColor: palette[0],
+        backgroundColor: 'rgba(189, 243, 60, 0.18)',
+        borderWidth: 3,
+        tension: 0.35,
+        fill: true,
+        pointRadius: 2
+        },
+        {
+        label: 'Reservations',
+        data: data.reservationsTrend,
+        borderColor: palette[1],
+        backgroundColor: 'rgba(20, 184, 166, 0.12)',
+        borderWidth: 2,
+        tension: 0.35,
+        pointRadius: 2
+        },
+        {
+        label: 'Rewards',
+        data: data.rewardsTrend,
+        borderColor: palette[2],
+        backgroundColor: 'rgba(249, 115, 22, 0.12)',
+        borderWidth: 2,
+        tension: 0.35,
+        pointRadius: 2
+        }
+        ]
+        },
+        options: {
+        ...buildBaseOptions(),
+        scales: {
+        x: { grid: { display: false }, ticks: { color: chartTextColor() } },
+        y: { beginAtZero: true, grid: { color: chartBorderColor() }, ticks: { color: chartTextColor(), precision: 0 } }
+        }
+        }
+        });
+        }
 
-            function makeLanguageChart(data) {
-                const ctx = document.getElementById('languageUsageChart');
-                charts.language = new Chart(ctx, {
-                    type: 'polarArea',
-                    data: {
-                        labels: data.languageLabels,
-                        datasets: [{
-                            data: data.languageCounts,
-                            backgroundColor: palette,
-                            borderColor: '#ffffff',
-                            borderWidth: 2
-                        }]
-                    },
-                    options: {
-                        ...buildBaseOptions(),
-                    }
-                });
-            }
+        function makeLanguageChart(data) {
+        const ctx = document.getElementById('languageUsageChart');
+        charts.language = new Chart(ctx, {
+        type: 'pie',
+        data: {
+        labels: data.languageLabels,
+        datasets: [{
+        data: data.languageCounts,
+        backgroundColor: palette,
+        borderColor: '#1e293b',
+        borderWidth: 2
+        }]
+        },
+        options: {
+        ...buildBaseOptions(),
+        plugins: {
+        ...buildBaseOptions().plugins,
+        legend: { position: 'right' }
+        }
+        }
+        });
+        }
 
-            function updateLanguageTable(data) {
-                const tbody = document.querySelector('#langSummaryTable tbody');
-                if (!tbody) return;
-                
-                tbody.innerHTML = ''; // Clear existing
-                
-                if (!data.languageLabels || data.languageLabels.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-3">No data available</td></tr>';
-                    return;
-                }
+        function applyStats(stats) {
+        statCards.forEach(card => {
+        const title = card.dataset.statTitle;
+        const stat = stats.find(item => item.title === title || item.Title === title);
+        if (!stat) return;
+        const valueNode = card.querySelector('.dashboard-stat-value');
+        const subtitleNode = card.querySelector('.dashboard-stat-subtitle');
+        if (valueNode) valueNode.textContent = stat.value ?? stat.Value ?? '';
+        if (subtitleNode) subtitleNode.textContent = stat.subtitle ?? stat.Subtitle ?? '';
+        });
+        }
 
-                data.languageLabels.forEach((label, index) => {
-                    const count = data.languageCounts[index];
-                    const row = `<tr>
-                        <td class="fw-medium">${label}</td>
-                        <td class="text-end"><span class="badge bg-light text-dark">${count}</span></td>
-                    </tr>`;
-                    tbody.innerHTML += row;
-                });
-            }
+        function applyAnalytics(data) {
+        // UPDATE WITHOUT ANIMATION: This is the secret to speed.
+        // 'none' tells Chart.js to just swap the data without sliding/growing bars.
+        charts.activity.data.labels = data.trendLabels;
+        charts.activity.data.datasets[0].data = data.sessionsTrend;
+        charts.activity.data.datasets[1].data = data.reservationsTrend;
+        charts.activity.data.datasets[2].data = data.rewardsTrend;
+        charts.activity.update('none');
 
-            function applyStats(stats) {
-                statCards.forEach(card => {
-                    const title = card.dataset.statTitle;
-                    const stat = stats.find(item => item.title === title || item.Title === title);
-                    if (!stat) return;
+        charts.language.data.labels = data.languageLabels;
+        charts.language.data.datasets[0].data = data.languageCounts;
+        charts.language.update('none');
+        }
 
-                    const valueNode = card.querySelector('.dashboard-stat-value');
-                    const subtitleNode = card.querySelector('.dashboard-stat-subtitle');
-                    if (valueNode) valueNode.textContent = stat.value ?? stat.Value ?? '';
-                    if (subtitleNode) subtitleNode.textContent = stat.subtitle ?? stat.Subtitle ?? '';
-                });
-            }
+        async function refreshDashboard() {
+        try {
+        const response = await fetch(analyticsEndpoint, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        applyStats(payload.stats || []);
+        applyAnalytics(payload.analytics || initialAnalytics);
+        } catch (error) {
+        console.error('Analytics refresh failed', error);
+        }
+        }
 
-            function applyAnalytics(data) {
-                if (lastUpdated && data.updatedAt) {
-                    const updatedAt = new Date(data.updatedAt);
-                    lastUpdated.textContent = updatedAt.toLocaleString([], {
-                        month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-                    });
-                }
-
-                // Update Activity Chart
-                charts.activity.data.labels = data.trendLabels;
-                charts.activity.data.datasets[0].data = data.sessionsTrend;
-                charts.activity.data.datasets[1].data = data.reservationsTrend;
-                charts.activity.data.datasets[2].data = data.rewardsTrend;
-                charts.activity.update();
-
-                // Update Language Chart
-                charts.language.data.labels = data.languageLabels;
-                charts.language.data.datasets[0].data = data.languageCounts;
-                charts.language.update();
-
-                // Update Table
-                updateLanguageTable(data);
-            }
-
-            async function refreshDashboard() {
-                try {
-                    const response = await fetch(analyticsEndpoint, {
-                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                    });
-
-                    if (!response.ok) return;
-
-                    const payload = await response.json();
-                    applyStats(payload.stats || []);
-                    applyAnalytics(payload.analytics || initialAnalytics);
-                } catch (error) {
-                    console.error('Failed to refresh dashboard analytics.', error);
-                }
-            }
-
-            document.addEventListener('DOMContentLoaded', () => {
-                makeActivityChart(initialAnalytics);
-                makeLanguageChart(initialAnalytics);
-                updateLanguageTable(initialAnalytics);
-                setInterval(refreshDashboard, 15000);
-            });
+        document.addEventListener('DOMContentLoaded', () => {
+        makeActivityChart(initialAnalytics);
+        makeLanguageChart(initialAnalytics);
+        // Increased to 60 seconds to reduce server load and browser lag
+        setInterval(refreshDashboard, 60000);
+        });
         })();
     </script>
 }

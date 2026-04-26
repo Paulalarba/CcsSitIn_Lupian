@@ -126,12 +126,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Student/Announcements.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxBbm5vdW5jZW1lbnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Student/EditProfile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxFZGl0UHJvZmlsZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Student/History.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxIaXN0b3J5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Student/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Student/Reservations.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxSZXNlcnZhdGlvbnMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/_ViewImports.cshtml]

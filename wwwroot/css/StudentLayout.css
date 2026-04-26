@@ -290,3 +290,46 @@ body {
 .rules-list li:last-child {
     border-bottom: none;
 }
+
+/* Custom Scrollbar for Rules Section */
+.panel-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.panel-body::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.panel-body::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 10px;
+}
+
+.rules-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .rules-list li {
+        font-size: 0.875rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #f1f5f9;
+        color: #475569;
+        line-height: 1.5;
+    }
+
+        .rules-list li:last-child {
+            border-bottom: none;
+        }
+
+.rules-section-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--accent-dark);
+}
+
+.italic {
+    font-style: italic;
+}

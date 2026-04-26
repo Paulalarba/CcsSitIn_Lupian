@@ -1,0 +1,66 @@
+﻿@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDashboardViewModel
+@{
+    ViewData["Title"] = "My History"; Layout = "_LayoutStudent";
+}
+
+<div class="container-xl py-5">
+    <h1 class="h3 fw-bold mb-4">Session History & Feedback</h1>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="dashboard-panel p-4 animate-fade-in">
+                <h4 class="fw-bold mb-3">Completed Sessions</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr class="small text-muted">
+                                <th>Lab</th>
+                                <th>Date</th>
+                                <th>Language</th>
+                                <th>Outcome</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.SessionHistory.Where(x => x.Status == "Completed"))
+                            {
+                                <tr>
+                                    <td>@s.LabName</td>
+                                    <td>@s.TimeIn.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                                    <td>@s.LanguageUsed</td>
+                                    <td>
+                                        @if (s.IsRewardEvaluated)
+                                        {
+                                            <span class="text-success fw-bold">@s.PointsAwarded Points</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Pending Eval</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="dashboard-panel p-4 animate-fade-in">
+                <h4 class="fw-bold mb-3">Feedback History</h4>
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var f in Model.Feedback)
+                    {
+                        <div class="border rounded p-3 bg-light">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="fw-bold">Rating: @f.Rating / 5</span>
+                                <span class="small text-muted">@f.CreatedAt.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <p class="small mb-0">"@f.Comments"</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

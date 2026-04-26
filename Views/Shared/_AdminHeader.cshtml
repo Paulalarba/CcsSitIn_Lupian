@@ -25,38 +25,49 @@
         </a>
 
         <div class="d-none d-xl-flex align-items-center flex-wrap justify-content-center gap-2 admin-nav-links">
-            <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")" asp-controller="Admin" asp-action="Index">
+            <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")"
+                   asp-controller="Admin" asp-action="Index">
                 <span class="material-symbols-outlined sh-nav-icon">dashboard</span>
                 <span>Dashboard</span>
             </a>
-            <a class="sh-nav-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-active" : "")" asp-controller="Admin" asp-action="Students">
+
+            <a class="sh-nav-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-active" : "")"
+                   asp-controller="Admin" asp-action="Students">
                 <span class="material-symbols-outlined sh-nav-icon">group</span>
                 <span>Students</span>
             </a>
-            <a class="sh-nav-link @(IsActive("Admin", "Reservations") ? "sh-active" : "")" asp-controller="Admin" asp-action="Reservations">
+
+            <a class="sh-nav-link @(IsActive("Admin", "Reservations") ? "sh-active" : "")"
+                   asp-controller="Admin" asp-action="Reservations">
                 <span class="material-symbols-outlined sh-nav-icon">event_available</span>
                 <span>Reservations</span>
             </a>
-            
-            @* FIXED: Changed asp-action from "Sessions" to "SitIn" *@
-            <a class="sh-nav-link @(IsActive("Admin", "SitIn") ? "sh-active" : "")" asp-controller="Admin" asp-action="SitIn">
+    
+            <a class="sh-nav-link @(IsActive("Admin", "SitIn") ? "sh-active" : "")"
+                   asp-controller="Admin" asp-action="SitIn">
                 <span class="material-symbols-outlined sh-nav-icon">computer</span>
                 <span>SitIn</span>
             </a>
 
-            <a class="sh-nav-link @(IsActive("Admin", "Announcements") ? "sh-active" : "")" asp-controller="Admin" asp-action="Announcements">
+            <a class="sh-nav-link @(IsActive("Admin", "Announcements") ? "sh-active" : "")"
+                   asp-controller="Admin" asp-action="Announcements">
                 <span class="material-symbols-outlined sh-nav-icon">campaign</span>
                 <span>Announcements</span>
             </a>
-            <a class="sh-nav-link @(IsActive("Admin", "Reports") ? "sh-active" : "")" asp-controller="Admin" asp-action="Reports">
+
+            <a class="sh-nav-link @(IsActive("Admin", "Reports") ? "sh-active" : "")"
+                   asp-controller="Admin" asp-action="Reports">
                 <span class="material-symbols-outlined sh-nav-icon">bar_chart</span>
                 <span>Reports</span>
             </a>
-            <a class="sh-nav-link @(IsActive("Admin", "Leaderboard") ? "sh-active" : "")" asp-controller="Admin" asp-action="Leaderboard">
+
+            <a class="sh-nav-link @(IsActive("Admin", "Leaderboard") ? "sh-active" : "")"
+                   asp-controller="Admin" asp-action="Leaderboard">
                 <span class="material-symbols-outlined sh-nav-icon">workspace_premium</span>
                 <span>Leaderboard</span>
             </a>
         </div>
+
 
         <div class="d-flex align-items-center gap-2 gap-lg-3 ms-auto">
             <div class="sh-user-pill d-none d-lg-flex">
@@ -83,37 +94,50 @@
 
     <div id="shMobileNav" class="sh-mobile-nav">
         <div class="container-xl px-0">
-            <a class="sh-mobile-link @(IsActive("Admin", "Index") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Index">
-                <span class="material-symbols-outlined">dashboard</span>
-                <span>Dashboard</span>
-            </a>
-            <a class="sh-mobile-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Students">
-                <span class="material-symbols-outlined">group</span>
-                <span>Students</span>
-            </a>
-            <a class="sh-mobile-link @(IsActive("Admin", "Reservations") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Reservations">
-                <span class="material-symbols-outlined">event_available</span>
-                <span>Reservations</span>
-            </a>
-            
-            @* FIXED: Changed asp-action from "Sessions" to "SitIn" *@
-            <a class="sh-mobile-link @(IsActive("Admin", "SitIn") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="SitIn">
-                <span class="material-symbols-outlined">computer</span>
-                <span>SitIn</span>
-            </a>
+            <div class="d-none d-xl-flex align-items-center flex-wrap justify-content-center gap-2 admin-nav-links">
+                <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")"
+                       asp-controller="Admin" asp-action="Index">
+                    <span class="material-symbols-outlined sh-nav-icon">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
 
-            <a class="sh-mobile-link @(IsActive("Admin", "Announcements") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Announcements">
-                <span class="material-symbols-outlined">campaign</span>
-                <span>Announcements</span>
-            </a>
-            <a class="sh-mobile-link @(IsActive("Admin", "Reports") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Reports">
-                <span class="material-symbols-outlined">bar_chart</span>
-                <span>Reports</span>
-            </a>
-            <a class="sh-mobile-link @(IsActive("Admin", "Leaderboard") ? "sh-mob-active" : "")" asp-controller="Admin" asp-action="Leaderboard">
-                <span class="material-symbols-outlined">workspace_premium</span>
-                <span>Leaderboard</span>
-            </a>
+                <a class="sh-nav-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-active" : "")"
+                       asp-controller="Admin" asp-action="Students">
+                    <span class="material-symbols-outlined sh-nav-icon">group</span>
+                    <span>Students</span>
+                </a>
+
+                <a class="sh-nav-link @(IsActive("Admin", "Reservations") ? "sh-active" : "")"
+                       asp-controller="Admin" asp-action="Reservations">
+                    <span class="material-symbols-outlined sh-nav-icon">event_available</span>
+                    <span>Reservations</span>
+                </a>
+    
+                <a class="sh-nav-link @(IsActive("Admin", "SitIn") ? "sh-active" : "")"
+                       asp-controller="Admin" asp-action="SitIn">
+                    <span class="material-symbols-outlined sh-nav-icon">computer</span>
+                    <span>SitIn</span>
+                </a>
+
+                <a class="sh-nav-link @(IsActive("Admin", "Announcements") ? "sh-active" : "")"
+                       asp-controller="Admin" asp-action="Announcements">
+                    <span class="material-symbols-outlined sh-nav-icon">campaign</span>
+                    <span>Announcements</span>
+                </a>
+
+                <a class="sh-nav-link @(IsActive("Admin", "Reports") ? "sh-active" : "")"
+                       asp-controller="Admin" asp-action="Reports">
+                    <span class="material-symbols-outlined sh-nav-icon">bar_chart</span>
+                    <span>Reports</span>
+                </a>
+
+                <a class="sh-nav-link @(IsActive("Admin", "Leaderboard") ? "sh-active" : "")"
+                       asp-controller="Admin" asp-action="Leaderboard">
+                    <span class="material-symbols-outlined sh-nav-icon">workspace_premium</span>
+                    <span>Leaderboard</span>
+                </a>
+            </div>
+
 
             <div style="height:1px;background:rgba(15,35,35,0.06);margin:0.5rem 0;"></div>
 

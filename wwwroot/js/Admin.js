@@ -1,4 +1,12 @@
-﻿
+﻿document.addEventListener('DOMContentLoaded', () => {
+    // Force remove any leftover search dropdowns from previous page sessions
+    const ghostDropdown = document.querySelector('.suggestions-dropdown');
+    if (ghostDropdown) {
+        ghostDropdown.remove();
+    }
+});
+
+
 function updateStats() {
     fetch('/Admin/GetStats')
         .then(res => res.json())

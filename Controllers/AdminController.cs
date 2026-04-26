@@ -29,6 +29,16 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Reports(string reportType = "Sessions", DateTime? startDate = null, DateTime? endDate = null, string? searchTerm = null)
+        {
+            var start = startDate ?? DateTime.Today.AddDays(-30);
+            var end = endDate ?? DateTime.Today;
+
+            var model = await BuildReportsViewModelAsync(reportType, start, end, searchTerm);
+            return View(model);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var pendingResList = await _db.Reservations
@@ -132,7 +142,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     .Where(item => item.StudentId == id)
                     .OrderByDescending(item => item.CreatedAt)
                     .ToListAsync(),
-                Sessions = sessionList.OrderByDescending(item => item.TimeIn).ToList(), 
+                Sessions = sessionList.OrderByDescending(item => item.TimeIn).ToList(),
                 Feedback = await _db.Feedback
                     .Where(item => item.StudentId == id)
                     .Include(item => item.SitInSession)
@@ -194,16 +204,14 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             if (normalizedDecision == "Approve")
             {
-                // 1. Extract properties into local variables first
-                var resId         = reservation.Id;
-                var resLabName    = reservation.LabName;
+                var resId = reservation.Id;
+                var resLabName = reservation.LabName;
                 var resSeatNumber = reservation.SeatNumber;
-                var resStartTime  = reservation.StartTime;
-                var resEndTime    = reservation.EndTime;
-                var dateStart     = reservation.ReservationDate.Date;
-                var dateEnd       = dateStart.AddDays(1);
+                var resStartTime = reservation.StartTime;
+                var resEndTime = reservation.EndTime;
+                var dateStart = reservation.ReservationDate.Date;
+                var dateEnd = dateStart.AddDays(1);
 
-                // 2. Use those local variables inside the AnyAsync query
                 var hasConflict = await _db.Reservations.AnyAsync(item =>
                     item.Id != resId &&
                     item.LabName == resLabName &&
@@ -240,22 +248,35 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             return RedirectToAction(nameof(Reservations));
         }
 
-        // FIXED: Changed from Sessions() to SitIn() to match your view SitIn.cshtml
-                [HttpGet]
-                public async Task<IActionResult> SitIn()
-                {
-            // This provides the dropdown options if needed, 
-            // although your SitIn.cshtml uses JS for ID lookup
+        [HttpGet]
+        public async Task<IActionResult> SitIn()
+        {
+            // 1. Fetch data for the right-hand side
+            var activeSessions = await _db.SitInSessions
+                .Include(s => s.Student)
+                .Where(s => s.Status == "Active")
+                .ToListAsync();
+
+            var pastSessions = await _db.SitInSessions
+                .Include(s => s.Student)
+                .Where(s => s.Status == "Completed")
+                .OrderByDescending(s => s.TimeIn)
+                .Take(10) // Only show last 10
+                .ToListAsync();
+
+            var model = new SitInViewModel
+            {
+                ActiveSessions = activeSessions,
+                PastSessions = pastSessions
+            };
+
             ViewBag.StudentOptions = await BuildStudentDirectoryQuery()
                 .OrderBy(item => item.FullName)
                 .ToListAsync();
 
-            // REMOVE the logic that fetches the list of sessions (the List<SitInSession>)
-            // because the SitIn.cshtml view is a FORM, not a TABLE.
-
-            // FIX: Pass a NEW instance of the ViewModel instead of a list of sessions
-            return View(new SitInViewModel()); 
+            return View(model);
         }
+
 
         [HttpGet]
         public async Task<IActionResult> LookupStudent(string idNumber)
@@ -313,7 +334,6 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             });
         }
 
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> StartSession(SessionActionViewModel model)
@@ -321,7 +341,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = "Select a student, lab, and purpose before starting the session.";
-                return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
+                return RedirectToAction(nameof(SitIn));
             }
 
             var student = await _userManager.FindByIdAsync(model.StudentId);
@@ -336,14 +356,14 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (student.RemainingSessions <= 0)
             {
                 TempData["ErrorMessage"] = "The selected student has no remaining sit-in sessions.";
-                return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
+                return RedirectToAction(nameof(SitIn));
             }
 
             var hasActiveSession = await _db.SitInSessions.AnyAsync(item => item.StudentId == student.Id && item.Status == "Active");
             if (hasActiveSession)
             {
                 TempData["ErrorMessage"] = "That student already has an active sit-in session.";
-                return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
+                return RedirectToAction(nameof(SitIn));
             }
 
             var session = new SitInSession
@@ -379,7 +399,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             await _db.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Sit-in session started.";
-            return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
+            return RedirectToAction(nameof(SitIn));
         }
 
         [HttpPost]
@@ -395,7 +415,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (session.Status != "Active")
             {
                 TempData["ErrorMessage"] = "Only active sessions can be ended.";
-                return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
+                return RedirectToAction(nameof(SitIn));
             }
 
             session.TimeOut = DateTime.UtcNow;
@@ -421,7 +441,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             await _db.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Session ended. You can now evaluate the session for rewards.";
-            return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
+            return RedirectToAction(nameof(SitIn));
         }
 
         [HttpPost]
@@ -431,7 +451,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = "Feedback submission is incomplete.";
-                return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
+                return RedirectToAction(nameof(SitIn));
             }
 
             var admin = await _userManager.GetUserAsync(User);
@@ -455,7 +475,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             await _db.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Feedback saved successfully.";
-            return RedirectToAction(nameof(SitIn)); // FIXED: Redirect to SitIn
+            return RedirectToAction(nameof(SitIn));
         }
 
         [HttpPost]
@@ -465,95 +485,62 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = "Reward submission is invalid.";
-                return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+                return RedirectToAction(nameof(SitIn));
             }
 
             var student = await _userManager.FindByIdAsync(model.StudentId);
             var admin = await _userManager.GetUserAsync(User);
-            if (student == null || admin == null)
-            {
-                return NotFound();
-            }
+            if (student == null || admin == null) return NotFound();
 
             var session = await _db.SitInSessions
-                .Include(item => item.Student)
                 .FirstOrDefaultAsync(item => item.Id == model.SitInSessionId && item.StudentId == model.StudentId);
 
-            if (session == null || session.Student == null)
+            if (session == null || session.Status != "Completed" || session.IsRewardEvaluated)
             {
-                TempData["ErrorMessage"] = "The selected sit-in session was not found.";
-                return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+                TempData["ErrorMessage"] = "This session cannot be evaluated.";
+                return RedirectToAction(nameof(SitIn));
             }
 
-            NormalizeStudentSessionState(session.Student);
-
-            if (session.Status != "Completed")
-            {
-                TempData["ErrorMessage"] = "Rewards can only be given after a completed sit-in session.";
-                return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
-            }
-
-            if (session.IsRewardEvaluated || await _db.RewardPoints.AnyAsync(item => item.SitInSessionId == session.Id))
-            {
-                TempData["ErrorMessage"] = "This session has already been evaluated for rewards.";
-                return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
-            }
-
-            session.HasViolation = model.HasViolation;
-            session.ViolationRemarks = string.IsNullOrWhiteSpace(model.ViolationRemarks) ? null : model.ViolationRemarks.Trim();
+            // 1. Mark session as evaluated
             session.IsRewardEvaluated = true;
             session.RewardEvaluatedAt = DateTime.UtcNow;
+            session.HasViolation = model.HasViolation;
+            session.ViolationRemarks = model.ViolationRemarks;
 
-            if (model.HasViolation)
+            if (!model.HasViolation)
             {
-                session.PointsAwarded = 0;
-                await AddNotificationAsync(
-                    student.Id,
-                    "Reward evaluation completed",
-                    $"Your sit-in in {session.LabName} was marked with a rule violation, so no reward point was granted.",
-                    "Warning");
-            }
-            else
-            {
-                if (model.PointsAwarded <= 0)
+                // Only give points if there's no violation
+                int pointsToGive = 1; // Based on your rule: 1 point per session
+                student.Points += pointsToGive;
+
+                // 2. THE MAGIC RULE: Every 3 points = 1 Remaining Session
+                if (student.Points > 0 && student.Points % 3 == 0)
                 {
-                    TempData["ErrorMessage"] = "Points must be greater than zero when there are no violations.";
-                    return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+                    student.RemainingSessions += 1;
+
+                    // Add a special notification for the bonus session
+                    await AddNotificationAsync(student.Id, "Bonus Session Awarded!",
+                        $"Congratulations! You've earned 3 reward points. One additional session has been added to your account.", "Success");
                 }
 
-                var additionalSessions = model.PointsAwarded * SessionsPerRewardPoint;
-                session.PointsAwarded = model.PointsAwarded;
-                student.RewardPoints += model.PointsAwarded;
-                student.Points = student.RewardPoints;
-                student.TotalSessions += additionalSessions;
-                student.RemainingSessions += additionalSessions;
-
+                // Log the reward in history
                 _db.RewardPoints.Add(new RewardPoint
                 {
                     StudentId = student.Id,
                     SitInSessionId = session.Id,
-                    Points = model.PointsAwarded,
-                    Source = "No violation",
-                    Notes = $"Converted to {additionalSessions} additional sessions.",
-                    IsManual = true,
+                    Points = pointsToGive,
+                    Source = "Clean Session",
+                    Notes = $"Point awarded. Total points: {student.Points}",
                     AwardedByAdminId = admin.Id,
                     AwardedAt = DateTime.UtcNow
                 });
-
-                await AddNotificationAsync(
-                    student.Id,
-                    "Reward points awarded",
-                    $"{model.PointsAwarded} reward point(s) were added for your clean sit-in session. {additionalSessions} additional session(s) are now available.",
-                    "Success");
             }
 
             await _db.SaveChangesAsync();
-
-            TempData["SuccessMessage"] = model.HasViolation
-                ? "Session evaluated with violations. No points were awarded."
-                : "Reward granted and converted into additional sessions.";
-            return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+            TempData["SuccessMessage"] = "Feedback and rewards processed successfully.";
+            return RedirectToAction(nameof(SitIn));
         }
+
 
         [HttpGet]
         public async Task<IActionResult> Leaderboard()
@@ -636,45 +623,19 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             return RedirectToAction(nameof(Announcements));
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteAnnouncement(int id)
-        {
-            var announcement = await _db.Announcements.FindAsync(id);
-            if (announcement != null)
-            {
-                _db.Announcements.Remove(announcement);
-                await _db.SaveChangesAsync();
-            }
-
-            TempData["SuccessMessage"] = "Announcement deleted.";
-            return RedirectToAction(nameof(Announcements));
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Reports(string reportType = "Sessions")
-        {
-            var model = await BuildReportsViewModelAsync(reportType, DateTime.Today.AddDays(-30), DateTime.Today, null);
-            return View(model);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Reports(ReportsViewModel model)
-        {
-            var refreshed = await BuildReportsViewModelAsync(model.ReportType, model.StartDate, model.EndDate, model.SearchTerm);
-            return View(refreshed);
-        }
-
         [HttpGet]
         public async Task<IActionResult> Export(string reportType, string format, DateTime startDate, DateTime endDate, string? searchTerm)
         {
+            // 1. Generate the data using the existing helper method
             var model = await BuildReportsViewModelAsync(reportType, startDate, endDate, searchTerm);
-            var fileRows = model.Rows.Any()
-                ? model.Rows
-                : new List<string[]> { new[] { "No data found for the selected report." } };
 
+            // 2. Extract the rows (or provide a default if empty)
+            var fileRows = model.Rows ?? new List<string[]> { new[] { "No data found for the selected report." } };
+
+            // 3. Create a filename based on the report type and date
             var fileName = $"{reportType.ToLower()}-report-{DateTime.Today:yyyyMMdd}";
+
+            // 4. Return the file based on the requested format
             return format.ToLower() switch
             {
                 "csv" => File(_reportExportService.BuildCsv(fileRows), "text/csv", $"{fileName}.csv"),
@@ -683,6 +644,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 _ => RedirectToAction(nameof(Reports))
             };
         }
+
+
 
         private IQueryable<StudentListItemViewModel> BuildStudentDirectoryQuery()
         {
@@ -875,49 +838,41 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 .Select(offset => today.AddDays(offset - 6))
                 .ToList();
 
+            var firstDate = dateRange.First();
+
+            // Optimize: Fetch only the dates we need, not the whole object
             var sessionTimes = await _db.SitInSessions
-                .Where(item => item.TimeIn >= dateRange.First())
+                .Where(item => item.TimeIn >= firstDate)
                 .Select(item => item.TimeIn)
                 .ToListAsync();
 
             var reservationDates = await _db.Reservations
-                .Where(item => item.ReservationDate >= dateRange.First())
+                .Where(item => item.ReservationDate >= firstDate)
                 .Select(item => item.ReservationDate)
                 .ToListAsync();
 
             var rewardDates = await _db.RewardPoints
-                .Where(item => item.AwardedAt >= dateRange.First())
+                .Where(item => item.AwardedAt >= firstDate)
                 .Select(item => item.AwardedAt)
                 .ToListAsync();
 
+            // Optimization: Combine these into a single query if using a more advanced setup, 
             var labUsage = await _db.SitInSessions
                 .GroupBy(item => item.LabName)
-                .Select(group => new
-                {
-                    Label = string.IsNullOrWhiteSpace(group.Key) ? "Unassigned Lab" : group.Key,
-                    Count = group.Count()
-                })
+                .Select(group => new { Label = group.Key ?? "Unassigned", Count = group.Count() })
                 .OrderByDescending(item => item.Count)
                 .Take(6)
                 .ToListAsync();
 
             var reservationStatus = await _db.Reservations
                 .GroupBy(item => item.Status)
-                .Select(group => new
-                {
-                    Label = string.IsNullOrWhiteSpace(group.Key) ? "Unknown" : group.Key,
-                    Count = group.Count()
-                })
+                .Select(group => new { Label = group.Key ?? "Unknown", Count = group.Count() })
                 .OrderByDescending(item => item.Count)
                 .ToListAsync();
-            
-             var langUsage = await _db.SitInSessions
+
+            var langUsage = await _db.SitInSessions
                 .GroupBy(s => s.LanguageUsed)
-                .Select(group => new 
-                { 
-                    Language = group.Key ?? "Unknown", 
-                    Count = group.Count() 
-                })
+                .Select(group => new { Language = group.Key ?? "Unknown", Count = group.Count() })
                 .OrderByDescending(x => x.Count)
                 .ToListAsync();
 
@@ -937,5 +892,103 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 MostUsedLanguage = langUsage.FirstOrDefault()?.Language ?? "None"
             };
         }
+
+        // 1. GET: Admin/EditStudent/ID
+        [HttpGet]
+        public async Task<IActionResult> EditStudent(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var model = new EditStudentViewModel
+            {
+                Id = user.Id,
+                IdNumber = user.IdNumber,
+                FirstName = user.FirstName,
+                MiddleName = user.MiddleName,
+                LastName = user.LastName,
+                Course = user.Course,
+                YearLevel = user.YearLevel,
+                Address = user.Address,
+                RemainingSessions = user.RemainingSessions,
+                ProfilePicture = user.ProfilePicture
+            };
+
+            return View(model);
+        }
+
+        // 2. POST: Admin/EditStudent
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditStudent(EditStudentViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _userManager.FindByIdAsync(model.Id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            // Update user properties
+            user.FirstName = model.FirstName;
+            user.MiddleName = model.MiddleName;
+            user.LastName = model.LastName;
+            user.Course = model.Course;
+            user.YearLevel = model.YearLevel;
+            user.Address = model.Address;
+            user.RemainingSessions = model.RemainingSessions;
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Student information updated successfully.";
+            return RedirectToAction(nameof(Students));
+        }
+
+        // 3. POST: Admin/DeleteStudent
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteStudent(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            // 1. Delete the Student Profile first
+            var studentProfile = await _db.Students.FirstOrDefaultAsync(s => s.UserId == id);
+            if (studentProfile != null)
+            {
+                _db.Students.Remove(studentProfile);
+            }
+
+            // 2. Delete the Identity User
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                TempData["ErrorMessage"] = "Could not delete student account.";
+                return RedirectToAction(nameof(Students));
+            }
+
+            await _db.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Student account has been permanently deleted.";
+            return RedirectToAction(nameof(Students));
+        }
+
     }
 }

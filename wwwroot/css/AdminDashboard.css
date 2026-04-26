@@ -12,6 +12,68 @@
     --text-main: #1a202c;
     --text-muted: #64748b;
 }
+/* ══════════════════════════════════════
+   ANIMATION TOKENS
+══════════════════════════════════════ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+@keyframes pulseSoft {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+/* Global Animation Class */
+.animate-fade-in {
+    animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.1) !important;
+    }
 
 /* ══════════════════════════════════════
    BASE
@@ -1118,3 +1180,43 @@ select.field-input {
     background: rgba(189, 243, 60, 0.08);
     border-color: rgba(189, 243, 60, 0.22);
 }
+
+/* Card Animations */
+.dash-card {
+    animation: fadeInUp 0.6s ease-out both;
+    transition: border-color 0.3s ease;
+}
+
+/* Staggered animation for the 4 stat cards */
+.dashboard-stat-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.dashboard-stat-card:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.dashboard-stat-card:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.dashboard-stat-card:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+/* Table Row Hover Glow */
+.dash-table tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+    .dash-table tbody tr:hover td {
+        background-color: rgba(189, 243, 60, 0.08) !important;
+        color: var(--accent-dark);
+        cursor: default;
+    }
+
+/* Analytics Chart Card Pulse */
+.analytics-card {
+    animation: pulseSoft 4s ease-in-out infinite;
+}
+

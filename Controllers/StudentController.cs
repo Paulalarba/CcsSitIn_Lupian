@@ -28,6 +28,10 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             _environment = environment;
         }
 
+        // =================================================================================
+        // MAIN DASHBOARD & NAVIGATION
+        // =================================================================================
+
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -114,13 +118,79 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Announcements()
+        {
+            var announcements = await _db.Announcements
+                .OrderByDescending(a => a.CreatedAt)
+                .ToListAsync();
+            return View(announcements);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Reservations()
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null) return RedirectToAction("Login", "Account");
+
+            var viewModel = new StudentDashboardViewModel
+            {
+                Student = student,
+                Reservations = await _db.Reservations
+                    .Where(r => r.StudentId == student.Id)
+                    .OrderByDescending(r => r.CreatedAt)
+                    .ToListAsync(),
+                ReservationForm = new ReservationFormViewModel()
+            };
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> History()
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null) return RedirectToAction("Login", "Account");
+
+            var model = new StudentDashboardViewModel
+            {
+                Student = student,
+                SessionHistory = await _db.SitInSessions
+                    .Where(s => s.StudentId == student.Id)
+                    .OrderByDescending(s => s.TimeIn)
+                    .ToListAsync(),
+                Feedback = await _db.Feedback
+                    .Where(f => f.StudentId == student.Id)
+                    .OrderByDescending(f => f.CreatedAt)
+                    .ToListAsync()
+            };
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetMyNotifications()
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null) return Json(new List<object>());
+
+            var notifications = await _db.Notifications
+                .Where(n => n.UserId == student.Id)
+                .OrderByDescending(n => n.CreatedAt)
+                .Take(5)
+                .ToListAsync();
+
+            return Json(notifications);
+        }
+
+        // =================================================================================
+        // PROFILE MANAGEMENT
+        // =================================================================================
+
+        [HttpGet]
         public async Task<IActionResult> EditProfile()
         {
             var student = await _userManager.GetUserAsync(User);
-            if (student == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (student == null) return RedirectToAction("Login", "Account");
 
             var model = new StudentProfileViewModel
             {
@@ -143,16 +213,10 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditProfile(StudentProfileViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
+            if (!ModelState.IsValid) return View(model);
 
             var student = await _userManager.GetUserAsync(User);
-            if (student == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (student == null) return RedirectToAction("Login", "Account");
 
             if (!await _userManager.CheckPasswordAsync(student, model.CurrentPassword))
             {
@@ -201,7 +265,6 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
-
                 model.CurrentProfilePicture = student.ProfilePicture;
                 return View(model);
             }
@@ -215,11 +278,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     {
                         ModelState.AddModelError(string.Empty, error.Description);
                     }
-
                     model.CurrentProfilePicture = student.ProfilePicture;
                     return View(model);
                 }
-
                 await _signInManager.RefreshSignInAsync(student);
             }
 
@@ -227,15 +288,16 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // =================================================================================
+        // RESERVATIONS
+        // =================================================================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateReservation([Bind(Prefix = "ReservationForm")] ReservationFormViewModel model)
         {
             var student = await _userManager.GetUserAsync(User);
-            if (student == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (student == null) return RedirectToAction("Login", "Account");
 
             NormalizeStudentSessionState(student);
             var reservationDate = model.ReservationDate.Date;
@@ -250,51 +312,32 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            if (!ModelState.IsValid ||
-                string.IsNullOrWhiteSpace(labName) ||
-                string.IsNullOrWhiteSpace(seatNumber) ||
-                string.IsNullOrWhiteSpace(purpose) ||
-                model.EndTime <= model.StartTime ||
-                reservationDate < DateTime.Today)
+            if (!ModelState.IsValid || string.IsNullOrWhiteSpace(labName) || string.IsNullOrWhiteSpace(seatNumber) ||
+                string.IsNullOrWhiteSpace(purpose) || model.EndTime <= model.StartTime || reservationDate < DateTime.Today)
             {
                 TempData["ErrorMessage"] = "Please submit a valid future reservation time slot.";
                 return RedirectToAction(nameof(Index));
             }
 
             var sameSeatReservations = await _db.Reservations
-                .Where(item =>
-                    item.LabName == labName &&
-                    item.SeatNumber == seatNumber &&
-                    item.ReservationDate >= reservationDate &&
-                    item.ReservationDate < reservationDate.AddDays(1) &&
-                    item.Status != "Denied" &&
-                    item.Status != "Cancelled")
+                .Where(item => item.LabName == labName && item.SeatNumber == seatNumber &&
+                               item.ReservationDate >= reservationDate && item.ReservationDate < reservationDate.AddDays(1) &&
+                               item.Status != "Denied" && item.Status != "Cancelled")
                 .ToListAsync();
 
-            var hasConflict = sameSeatReservations.Any(item =>
-                model.StartTime < item.EndTime &&
-                model.EndTime > item.StartTime);
-
-            if (hasConflict)
+            if (sameSeatReservations.Any(item => model.StartTime < item.EndTime && model.EndTime > item.StartTime))
             {
                 TempData["ErrorMessage"] = "That time slot is already reserved for the selected laboratory.";
                 return RedirectToAction(nameof(Index));
             }
 
             var studentReservations = await _db.Reservations
-                .Where(item =>
-                    item.StudentId == student.Id &&
-                    item.ReservationDate >= reservationDate &&
-                    item.ReservationDate < reservationDate.AddDays(1) &&
-                    item.Status != "Denied" &&
-                    item.Status != "Cancelled")
+                .Where(item => item.StudentId == student.Id && item.ReservationDate >= reservationDate &&
+                                item.ReservationDate < reservationDate.AddDays(1) &&
+                                item.Status != "Denied" && item.Status != "Cancelled")
                 .ToListAsync();
 
-            var hasStudentConflict = studentReservations.Any(item =>
-                model.StartTime < item.EndTime &&
-                model.EndTime > item.StartTime);
-
-            if (hasStudentConflict)
+            if (studentReservations.Any(item => model.StartTime < item.EndTime && model.EndTime > item.StartTime))
             {
                 TempData["ErrorMessage"] = "You already have another reservation during that time slot.";
                 return RedirectToAction(nameof(Index));
@@ -326,7 +369,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             await _db.SaveChangesAsync();
             TempData["SuccessMessage"] = "Reservation submitted successfully.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Reservations)); // Redirect to Reservations page instead of Index
         }
 
         [HttpPost]
@@ -334,21 +377,15 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         public async Task<IActionResult> CancelReservation(int id)
         {
             var student = await _userManager.GetUserAsync(User);
-            if (student == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (student == null) return RedirectToAction("Login", "Account");
 
             var reservation = await _db.Reservations.FirstOrDefaultAsync(item => item.Id == id && item.StudentId == student.Id);
-            if (reservation == null)
-            {
-                return NotFound();
-            }
+            if (reservation == null) return NotFound();
 
             if (reservation.Status == "Completed" || reservation.Status == "InProgress")
             {
                 TempData["ErrorMessage"] = "This reservation can no longer be cancelled.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Reservations));
             }
 
             reservation.Status = "Cancelled";
@@ -357,43 +394,19 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             await _db.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "Reservation cancelled.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Reservations));
         }
 
-        private static void NormalizeStudentSessionState(ApplicationUser student)
-        {
-            if (student.TotalSessions <= 0)
-            {
-                student.TotalSessions = Math.Max(
-                    ApplicationUser.DefaultSessionAllocation,
-                    student.RemainingSessions + student.TotalSessionsUsed);
-            }
-
-            if (student.RewardPoints < student.Points)
-            {
-                student.RewardPoints = student.Points;
-            }
-
-            if (student.Points < student.RewardPoints)
-            {
-                student.Points = student.RewardPoints;
-            }
-
-            if (student.RemainingSessions < 0)
-            {
-                student.RemainingSessions = 0;
-            }
-        }
+        // =================================================================================
+        // FEEDBACK & NOTIFICATIONS
+        // =================================================================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SubmitFeedback(FeedbackInputViewModel model)
         {
             var student = await _userManager.GetUserAsync(User);
-            if (student == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (student == null) return RedirectToAction("Login", "Account");
 
             if (!ModelState.IsValid)
             {
@@ -403,10 +416,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             var session = await _db.SitInSessions
                 .FirstOrDefaultAsync(item => item.Id == model.SitInSessionId && item.StudentId == student.Id);
-            if (session == null)
-            {
-                return NotFound();
-            }
+            if (session == null) return NotFound();
 
             if (session.Status != "Completed")
             {
@@ -415,9 +425,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             }
 
             var hasExistingStudentFeedback = await _db.Feedback.AnyAsync(item =>
-                item.SitInSessionId == session.Id &&
-                item.StudentId == student.Id &&
-                item.AdminId == null);
+                item.SitInSessionId == session.Id && item.StudentId == student.Id && item.AdminId == null);
             if (hasExistingStudentFeedback)
             {
                 TempData["ErrorMessage"] = "You have already submitted feedback for this session.";
@@ -444,7 +452,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             await _db.SaveChangesAsync();
             TempData["SuccessMessage"] = "Feedback submitted successfully.";
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(History));
         }
 
         [HttpPost]
@@ -452,10 +460,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         public async Task<IActionResult> MarkNotificationRead(int id)
         {
             var student = await _userManager.GetUserAsync(User);
-            if (student == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+            if (student == null) return RedirectToAction("Login", "Account");
 
             var notification = await _db.Notifications.FirstOrDefaultAsync(item => item.Id == id && item.UserId == student.Id);
             if (notification != null)
@@ -465,6 +470,20 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        private static void NormalizeStudentSessionState(ApplicationUser student)
+        {
+            if (student.TotalSessions <= 0)
+            {
+                student.TotalSessions = Math.Max(
+                    ApplicationUser.DefaultSessionAllocation,
+                    student.RemainingSessions + student.TotalSessionsUsed);
+            }
+
+            if (student.RewardPoints < student.Points) student.RewardPoints = student.Points;
+            if (student.Points < student.RewardPoints) student.Points = student.RewardPoints;
+            if (student.RemainingSessions < 0) student.RemainingSessions = 0;
         }
     }
 }

@@ -34,7 +34,7 @@
                         <th>Time</th>
                         <th>Purpose</th>
                         <th>Status</th>
-                        <th>Review</th>
+                        <th class="text-end">Review</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -57,31 +57,28 @@
                                 }
                             </td>
                             <td><span class="sessions-badge">@reservation.Status</span></td>
-                            <td>
+                            <td class="text-end">
                                 @if (reservation.Status == "Pending")
                                 {
-                                    <div class="d-flex flex-column gap-2">
-                                        <form asp-action="ReviewReservation" asp-controller="Admin" method="post" class="d-flex flex-column gap-2">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@reservation.Id" />
-                                            <textarea name="remarks"
-                                                      class="form-control form-control-sm"
-                                                      rows="2"
-                                                      placeholder="Optional remarks for the student"></textarea>
-                                            <div class="d-flex gap-2">
-                                                <button type="submit" name="decision" value="Approve" class="btn-table-edit">Approve</button>
-                                                <button type="submit" name="decision" value="Deny" class="btn-table-delete">Deny</button>
-                                            </div>
-                                        </form>
-                                    </div>
+                                    <form asp-action="ReviewReservation" asp-controller="Admin" method="post" class="review-form-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@reservation.Id" />
+                                        <textarea name="remarks" class="form-control form-control-sm mb-2" rows="1" placeholder="Remarks..."></textarea>
+                                        <div class="d-flex gap-2">
+                                            <button type="submit" name="decision" value="Approve" class="btn-table-edit btn-sm w-100">Approve</button>
+                                            <button type="submit" name="decision" value="Deny" class="btn-table-delete btn-sm w-100">Deny</button>
+                                        </div>
+                                    </form>
                                 }
                                 else
                                 {
-                                    <div class="small text-muted">@(string.IsNullOrWhiteSpace(reservation.ReviewRemarks) ? "No remarks provided." : reservation.ReviewRemarks)</div>
-                                    @if (reservation.ReviewedAt.HasValue)
-                                    {
-                                        <div class="small text-muted mt-1">@reservation.ReviewedAt.Value.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
-                                    }
+                                    <div class="small text-muted text-end">
+                                        @reservation.ReviewRemarks
+                                        @if (reservation.ReviewedAt.HasValue)
+                                        {
+                                            <div class="fw-bold">@reservation.ReviewedAt.Value.ToLocalTime().ToString("MMM dd, HH:mm")</div>
+                                        }
+                                    </div>
                                 }
                             </td>
                         </tr>
@@ -91,3 +88,4 @@
         </div>
     </div>
 </div>
+    

@@ -6,14 +6,15 @@
     border-bottom: 1px solid rgba(15, 35, 35, 0.07);
     position: sticky;
     top: 0;
-    z-index: 100;
+    /* CHANGE: Increase z-index significantly to stay above ALL other elements */
+    z-index: 9999 !important;
+    width: 100%;
 }
 
 /* Nav links (reuse student classes) */
 .sh-nav-link {
     color: rgba(15, 35, 35, 0.65);
     font-size: 0.8rem;
-    /* REDUCED from 0.875rem */
     font-weight: 600;
     text-decoration: none;
     display: inline-flex;
@@ -24,8 +25,14 @@
     transition: color 0.15s, background 0.15s;
     white-space: nowrap;
     min-height: 38px;
-    /* REDUCED from 42px */
+    /* FIXES START HERE */
+    position: relative;
+    z-index: 10000 !important; /* Ensure links are even higher than the bar */
+    cursor: pointer !important;
+    /* Force a specific display to prevent hitbox stretching */
+    display: inline-flex !important;
 }
+
 
 .sh-nav-link:hover {
     color: var(--accent-dark, #0f2323);

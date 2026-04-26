@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ALARBA_SITIN_SYSTEM.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace ALARBA_SITIN_SYSTEM.ViewModels
 {
@@ -18,5 +19,8 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
 
         public string? StudentFullName { get; set; }
         public int RemainingSessions { get; set; }
+
+        public List<SitInSession> ActiveSessions { get; set; } = new();
+        public List<SitInSession> PastSessions { get; set; } = new();
     }
 }

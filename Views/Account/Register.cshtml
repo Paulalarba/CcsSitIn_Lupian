@@ -1,5 +1,4 @@
-@model ALARBA_SITIN_SYSTEM.ViewModels.RegisterViewModel;
-
+@model ALARBA_SITIN_SYSTEM.ViewModels.RegisterViewModel
 @{
     ViewData["Title"] = "Register";
 }
@@ -15,28 +14,25 @@
     <link rel="stylesheet" href="~/css/Register.css" asp-append-version="true" />
 </head>
 <body>
-    <main class="d-flex flex-column align-items-center justify-content-center px-3 py-5">
+    <main class="d-flex flex-column align-items-center justify-content-center px-3 py-5" style="min-height: 100vh;">
         <div class="register-card">
-            <div class="mb-5 text-center">
+            <div class="text-center mb-5">
                 <h1 class="card-title">Create your account</h1>
                 <p class="card-subtitle">Join the CCS SIT-IN community and manage your sessions easily.</p>
             </div>
-            @{
-                var identityErrors = ViewData.ModelState[""]?.Errors;
-            }
-            @if (identityErrors != null && identityErrors.Count > 0)
+
+            @if (ViewData.ModelState[""]?.Errors?.Any() == true)
             {
-                <div class="alert-success-toast mb-4"
-                     style="background:#fff1f2;border-color:#fecdd3;border-left-color:#e11d48;color:#be123c;"
-                     role="alert">
-                    <span class="material-symbols-outlined" style="color:#e11d48;font-size:1.3rem;">error</span>
-                    <span>@identityErrors[0].ErrorMessage</span>
+                <div class="alert-error-toast d-flex align-items-center gap-2 mb-4" role="alert">
+                    <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
+                    <span>@ViewData.ModelState[""].Errors.First().ErrorMessage</span>
                 </div>
             }
+
             <form method="post" asp-action="Register" asp-controller="Account" id="registerForm" novalidate>
                 @Html.AntiForgeryToken()
                 <div class="d-flex flex-column gap-4">
-                    <div>
+                    <div class="form-group">
                         <label class="form-label-custom" for="IdNumber">ID Number</label>
                         <input class="input-pill" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" />
                         <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
@@ -76,7 +72,6 @@
                                 </select>
                             </div>
                             <span asp-validation-for="Course" class="text-danger small mt-1 d-block"></span>
-                            <div class="invalid-feedback">Please select a course.</div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="YearLevel">Course Level (Year)</label>
@@ -93,7 +88,7 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div class="form-group">
                         <label class="form-label-custom" for="Address">Home Address</label>
                         <input class="input-pill" asp-for="Address" type="text" placeholder="Unit, Street, Barangay, City" />
                         <span asp-validation-for="Address" class="text-danger small mt-1 d-block"></span>
@@ -103,53 +98,32 @@
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="Password">Password</label>
                             <div class="password-wrapper position-relative">
-                                <input class="input-pill pe-5"
-                                       asp-for="Password"
-                                       type="password"
-                                       placeholder="••••••••"
-                                       autocomplete="new-password"
-                                       aria-describedby="password-toggle" />
-                                <button type="button"
-                                        class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3"
-                                        id="password-toggle"
-                                        aria-label="Toggle password visibility">
-                                    <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                <input class="input-pill pe-5" asp-for="Password" type="password" placeholder="••••••••" />
+                                <button type="button" class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3" id="password-toggle">
+                                    <span class="material-symbols-outlined">visibility</span>
                                 </button>
                             </div>
                             <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
-                            <div class="invalid-feedback" id="password-invalid">Password is required (min. 6 characters).</div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="RepeatPassword">Repeat Password</label>
                             <div class="password-wrapper position-relative">
-                                <input class="input-pill pe-5"
-                                       asp-for="RepeatPassword"
-                                       type="password"
-                                       placeholder="••••••••"
-                                       autocomplete="new-password"
-                                       aria-describedby="repeat-toggle" />
-                                <button type="button"
-                                        class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3"
-                                        id="repeat-toggle"
-                                        aria-label="Toggle repeat password visibility">
-                                    <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                <input class="input-pill pe-5" asp-for="RepeatPassword" type="password" placeholder="••••••••" />
+                                <button type="button" class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3" id="repeat-toggle">
+                                    <span class="material-symbols-outlined">visibility</span>
                                 </button>
                             </div>
                             <span asp-validation-for="RepeatPassword" class="text-danger small mt-1 d-block"></span>
-                            <div class="invalid-feedback" id="repeat-invalid">Passwords do not match.</div>
                         </div>
                     </div>
 
                     <div class="pt-2 d-flex flex-column gap-3">
-                        <button class="btn-register-submit" type="submit">
-                            Register Account
-                        </button>
-                        <p class="text-center mb-0" style="color: #475569; font-weight: 500;">
+                        <button class="btn-register-submit w-100" type="submit">Register Account</button>
+                        <p class="text-center mb-0 text-muted fw-medium">
                             Already have an account?
-                            <a class="link-primary" asp-action="Login" asp-controller="Account">Log in here</a>
+                            <a class="link-primary fw-bold" asp-action="Login" asp-controller="Account">Log in here</a>
                         </p>
                     </div>
-
                 </div>
             </form>
         </div>

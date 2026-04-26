@@ -9,198 +9,317 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CCS SIT-IN | Sit-In Form</title>
+    <title>CCS SIT-IN | Sit-In Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     
-    @* Consolidated CSS links *@
     <link rel="stylesheet" href="~/css/AdminDashboard.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/SitInForm.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
     <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
-    
     <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
 </head>
 <body>
-
     @await Html.PartialAsync("_AdminHeader")
 
-    <div class="modal-backdrop-custom">
-        <div class="sitin-modal">
-
-            <!-- Modal Header -->
-            <div class="sitin-modal-header">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="sitin-modal-icon">
-                        <span class="material-symbols-outlined">login</span>
+    <div class="container-xl py-5">
+        <div class="row g-4">
+            
+            <!-- LEFT COLUMN: The Sit-In Form -->
+            <div class="col-12 col-lg-5">
+                <div class="sitin-modal animate-fade-in">
+                    <div class="sitin-modal-header d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="sitin-modal-icon">
+                                <span class="material-symbols-outlined">login</span>
+                            </div>
+                            <div>
+                                <p class="sitin-modal-title mb-0">Student Sit-in</p>
+                                <p class="sitin-modal-subtitle mb-0">Register laboratory session entry</p>
+                            </div>
+                        </div>
+                        <a asp-action="Index" asp-controller="Admin" class="btn-close-modal">
+                            <span class="material-symbols-outlined">close</span>
+                        </a>
                     </div>
-                    <div>
-                        <p class="sitin-modal-title">Student Sit-in</p>
-                        <p class="sitin-modal-subtitle">Register laboratory session entry</p>
+
+                    <div class="sitin-modal-body">
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert-error-toast d-flex align-items-center gap-2 mb-4" role="alert">
+                                <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
+                                <span>@ViewData.ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage</span>
+                            </div>
+                        }
+
+                        <form asp-action="SitIn" asp-controller="Admin" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="d-flex flex-column gap-4">
+                                <div class="form-group">
+                                    <label class="sitin-field-label">Student ID Number</label>
+                                    <div class="sitin-input-wrap position-relative">
+                                        <span class="material-symbols-outlined sitin-input-icon">badge</span>
+                                        <input class="sitin-input" asp-for="IdNumber" id="idNumberInput" type="text" placeholder="e.g. 20240001" autocomplete="off" />
+                                        <div class="id-spinner" id="idSpinner">
+                                            <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+                                        </div>
+                                    </div>
+                                    <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="sitin-field-label">Student Full Name</label>
+                                    <div class="sitin-input-wrap">
+                                        <span class="material-symbols-outlined sitin-input-icon">person</span>
+                                        <input class="sitin-input bg-light" asp-for="StudentFullName" id="studentFullNameInput" type="text" placeholder="Auto-filled after ID lookup" readonly />
+                                    </div>
+                                </div>
+
+                                <div class="status-container">
+                                    <div class="student-info-card d-none" id="studentFoundCard">
+                                        <div class="student-info-avatar">
+                                            <span class="material-symbols-outlined" style="color:#bdf33c;">person</span>
+                                        </div>
+                                        <div>
+                                            <p class="mb-0 fw-bold text-dark" id="studentName">—</p>
+                                            <p class="mb-0 text-muted small" id="studentCourse">—</p>
+                                        </div>
+                                        <span class="ms-auto badge-found">Found ✓</span>
+                                    </div>
+
+                                    <div class="student-not-found d-none" id="studentNotFound">
+                                        <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
+                                        <span class="text-danger small fw-medium">No student found with this ID number.</span>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="sitin-field-label">Laboratory</label>
+                                        <div class="sitin-input-wrap">
+                                            <span class="material-symbols-outlined sitin-input-icon">computer</span>
+                                            <select class="sitin-input" asp-for="Lab">
+                                                <option value="">Select lab...</option>
+                                                <option value="Lab 502">Lab 502</option>
+                                                <option value="Lab 504">Lab 504</option>
+                                                <option value="Lab 506">Lab 506</option>
+                                                <option value="MAC Lab">MAC Lab</option>
+                                            </select>
+                                        </div>
+                                        <span asp-validation-for="Lab" class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="sitin-field-label">Programming Language</label>
+                                        <div class="sitin-input-wrap">
+                                            <span class="material-symbols-outlined sitin-input-icon">code</span>
+                                            <select class="sitin-input" asp-for="LanguageUsed">
+                                                <option value="">Select language...</option>
+                                                <option value="Python">Python</option>
+                                                <option value="C#">C#</option>
+                                                <option value="C">C</option>
+                                                <option value="C++">C++</option>
+                                                <option value="Java">Java</option>
+                                                <option value="PHP">PHP</option>
+                                                <option value="ASP.NET">ASP.NET</option>
+                                                <option value="JavaScript">JavaScript</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+                                        <span asp-validation-for="LanguageUsed" class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <div class="sessions-info-box" id="sessionsBox">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined" style="color:rgba(15,35,35,0.5);">schedule</span>
+                                        <span class="text-muted small fw-medium">Remaining Sessions</span>
+                                    </div>
+                                    <span class="sessions-count" id="sessionsCount">— Sessions</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-3 mt-4">
+                                <a asp-action="Index" asp-controller="Admin" class="btn-sitin-cancel px-4">Cancel</a>
+                                <button type="submit" class="btn-sitin-submit flex-grow-1" id="submitBtn" disabled>
+                                    <span class="material-symbols-outlined">check_circle</span>
+                                    Sit In Student
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="sitin-accent-bar">
+                        <div></div><div></div><div></div><div></div>
                     </div>
                 </div>
-                <a asp-action="Index" asp-controller="Admin" class="btn-close-modal">
-                    <span class="material-symbols-outlined" style="font-size:1.2rem;">close</span>
-                </a>
             </div>
 
-            <!-- Modal Body -->
-            <div class="sitin-modal-body">
-
-                @* Server-side error display *@
-                @if (!ViewData.ModelState.IsValid)
-                {
-                    <div class="d-flex align-items-center gap-2 mb-4"
-                         style="background:#fff1f2;border:1.5px solid #fecdd3;border-radius:0.75rem;padding:12px 16px;color:#be123c;font-size:0.875rem;font-weight:500;">
-                        <span class="material-symbols-outlined" style="font-size:1.1rem;color:#e11d48;">error</span>
-                        <span>
-                            @ViewData.ModelState.Values
-                            .SelectMany(v => v.Errors)
-                            .FirstOrDefault()?.ErrorMessage
-                        </span>
+            <!-- RIGHT COLUMN: Session Management -->
+            <div class="col-12 col-lg-7">
+                
+                <!-- ACTIVE SESSIONS -->
+                <div class="dash-card mb-4 animate-fade-in">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="section-title mb-0">Active Sessions</h2>
+                        <span class="badge bg-success">@Model.ActiveSessions.Count</span>
                     </div>
-                }
-
-                <form asp-action="SitIn" asp-controller="Admin" method="post">
-                    @Html.AntiForgeryToken()
-
-                    <div class="d-flex flex-column gap-4">
-
-                        <!-- ID NUMBER FIELD -->
-                        <div class="form-group">
-                            <label class="sitin-field-label">Student ID Number</label>
-                            <div class="sitin-input-wrap">
-                                <span class="material-symbols-outlined sitin-input-icon">badge</span>
-                                <input class="sitin-input @(!ViewData.ModelState.IsValid && ViewData.ModelState["IdNumber"] != null ? "is-invalid" : "")"
-                                       asp-for="IdNumber"
-                                       id="idNumberInput"
-                                       type="text"
-                                       placeholder="e.g. 20240001"
-                                       autocomplete="off" />
-                                <div class="id-spinner" id="idSpinner">
-                                    <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
-                                </div>
-                            </div>
-                            <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
-                        </div>
-
-                        <!-- STUDENT NAME (Read Only) -->
-                        <div class="form-group">
-                            <label class="sitin-field-label">Student Full Name</label>
-                            <div class="sitin-input-wrap">
-                                <span class="material-symbols-outlined sitin-input-icon">person</span>
-                                <input class="sitin-input"
-                                       asp-for="StudentFullName"
-                                       id="studentFullNameInput"
-                                       type="text"
-                                       placeholder="Auto-filled after ID lookup"
-                                       readonly 
-                                       style="background-color: #f8fafc; cursor: not-allowed;" />
-                            </div>
-                            <span asp-validation-for="StudentFullName" class="text-danger small mt-1 d-block"></span>
-                        </div>
-
-                        <!-- Dynamic Status Cards -->
-                        <div>
-                            <!-- Student Found Card -->
-                            <div class="student-info-card" id="studentFoundCard">
-                                <div class="student-info-avatar">
-                                    <span class="material-symbols-outlined" style="color:#bdf33c;font-size:1.25rem;">person</span>
-                                </div>
-                                <div>
-                                    <p class="mb-0 fw-bold text-dark" style="font-size:0.9rem;" id="studentName">—</p>
-                                    <p class="mb-0 text-muted" style="font-size:0.775rem;" id="studentCourse">—</p>
-                                </div>
-                                <span class="ms-auto badge" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0; font-size:0.7rem;padding:4px 10px;border-radius:9999px;">
-                                    Found ✓
-                                </span>
-                            </div>
-
-                            <!-- Student Not Found Card -->
-                            <div class="student-not-found" id="studentNotFound">
-                                <span class="material-symbols-outlined" style="color:#e11d48;font-size:1rem;">error</span>
-                                <span style="color:#be123c;font-size:0.85rem;font-weight:500;">
-                                    No student found with this ID number.
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Lab + Programming Language -->
-                        <div class="row g-3">
-                            <div class="col-12 col-sm-6">
-                                <label class="sitin-field-label">Laboratory</label>
-                                <div class="sitin-input-wrap">
-                                    <span class="material-symbols-outlined sitin-input-icon">computer</span>
-                                    <select class="sitin-input" asp-for="Lab">
-                                        <option value="">Select lab...</option>
-                                        <option value="Lab 502">Lab 502</option>
-                                        <option value="Lab 504">Lab 504</option>
-                                        <option value="Lab 506">Lab 506</option>
-                                        <option value="MAC Lab">MAC Lab</option>
-                                    </select>
-                                </div>
-                                <span asp-validation-for="Lab" class="text-danger small mt-1 d-block"></span>
-                            </div>
-                            <div class="col-12 col-sm-6">
-                                <label class="sitin-field-label">Programming Language</label>
-                                <div class="sitin-input-wrap">
-                                    <span class="material-symbols-outlined sitin-input-icon">code</span>
-                                    @* FIXED: Changed asp-for="Purpose" to asp-for="LanguageUsed" to match SitInViewModel *@
-                                    <select class="sitin-input" asp-for="LanguageUsed">
-                                        <option value="">Select language...</option>
-                                        <option value="Python">Python</option>
-                                        <option value="C#">C#</option>
-                                        <option value="C">C</option>
-                                        <option value="C++">C++</option>
-                                        <option value="Java">Java</option>
-                                        <option value="PHP">PHP</option>
-                                        <option value="ASP.NET">ASP.NET</option>
-                                        <option value="JavaScript">JavaScript</option>
-                                        <option value="Other">Other</option>
-                                    </select>
-                                </div>
-                                <span asp-validation-for="LanguageUsed" class="text-danger small mt-1 d-block"></span>
-                            </div>
-                        </div>
-
-                        <!-- Remaining Sessions Box -->
-                        <div class="sessions-info-box" id="sessionsBox">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="material-symbols-outlined" style="color:rgba(15,35,35,0.5);font-size:1.2rem;">schedule</span>
-                                <span style="font-size:0.875rem;font-weight:500; color:rgba(15,35,35,0.7);">
-                                    Remaining Sessions
-                                </span>
-                            </div>
-                            <span class="sessions-count" id="sessionsCount">— Sessions</span>
-                        </div>
-
+                    <div class="table-responsive">
+                        <table class="table dash-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Lab</th>
+                                    <th>Time In</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.ActiveSessions.Any())
+                                {
+                                    @foreach (var session in Model.ActiveSessions)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">@session.Student?.FullName</div>
+                                                <div class="small text-muted">@session.Student?.IdNumber</div>
+                                            </td>
+                                            <td>@session.LabName</td>
+                                            <td>@session.TimeIn.ToLocalTime().ToString("hh:mm tt")</td>
+                                            <td class="text-end">
+                                                <form asp-action="EndSession" asp-controller="Admin" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@session.Id" />
+                                                    <button type="submit" class="btn-table-action btn-delete" style="font-size:0.7rem;">
+                                                        End Session
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">No students currently in the lab.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
                     </div>
+                </div>
 
-                    <!-- Action Buttons -->
-                    <div class="d-flex gap-3 mt-4">
-                        <a asp-action="Index" asp-controller="Admin" class="btn-sitin-cancel">
-                            Cancel
-                        </a>
-                        <button type="submit" class="btn-sitin-submit" id="submitBtn" disabled>
-                            <span class="material-symbols-outlined" style="font-size:1rem;">check_circle</span>
-                            Sit In Student
-                        </button>
+                <!-- PAST SESSIONS / HISTORY -->
+                <div class="dash-card animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="section-title mb-0">Recent History</h2>
+                        <span class="badge bg-secondary">Completed</span>
                     </div>
+                    <div class="table-responsive">
+                        <table class="table dash-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Lab</th>
+                                    <th>Time In</th>
+                                    <th class="text-end">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.PastSessions.Any())
+                                {
+                                    @foreach (var session in Model.PastSessions)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">@session.Student?.FullName</div>
+                                                <div class="small text-muted">@session.Student?.IdNumber</div>
+                                            </td>
+                                            <td>@session.LabName</td>
+                                            <td>@session.TimeIn.ToLocalTime().ToString("MMM dd, hh:mm tt")</td>
+                                            <td class="text-end">
+                                                @if (!session.IsRewardEvaluated)
+                                                {
+                                                    <!-- EVALUATION BUTTON -->
+                                                    <button type="button" class="btn-table-action btn-edit"
+                                                            onclick="openEvalModal('@session.Id', '@session.StudentId', '@session.Student?.FullName')">
+                                                        Evaluate
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success-subtle text-success">Evaluated</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr class="text-center text-muted py-3">
+                                        <td colspan="4">No past records available.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-                </form>
+
             </div>
+        </div>
+    </div>
+    <!-- Evaluation Modal -->
+    <div class="modal fade" id="evalModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 1rem; border: none; overflow: hidden;">
+                <div class="modal-header" style="background: var(--accent-dark); color: white;">
+                    <h5 class="modal-title">Evaluate Session: <span id="evalStudentName"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form asp-action="GiveReward" asp-controller="Admin" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="SitInSessionId" id="modalSessionId" />
+                        <input type="hidden" name="StudentId" id="modalStudentId" />
 
-            <!-- Accent Bar -->
-            <div class="sitin-accent-bar">
-                <div></div><div></div><div></div><div></div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Feedback/Remarks</label>
+                            <textarea name="ViolationRemarks" class="form-control" rows="3" placeholder="Enter session feedback..."></textarea>
+                        </div>
+
+                        <div class="form-check form-switch mb-4">
+                            <input class="form-check-input" type="checkbox" name="HasViolation" id="violationCheck" value="true">
+                            <input type="hidden" name="HasViolation" value="false">
+                            <label class="form-check-label fw-bold text-danger" for="violationCheck">
+                                Student had a rule violation (No Point)
+                            </label>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-light w-100" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary w-100" style="background: var(--primary); color: #000; font-weight: 700; border:none;">
+                                Save & Award Point
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-
         </div>
     </div>
 
+    <script>
+        function openEvalModal(sessionId, studentId, studentName) {
+        document.getElementById('modalSessionId').value = sessionId;
+        document.getElementById('modalStudentId').value = studentId;
+        document.getElementById('evalStudentName').textContent = studentName;
+        
+        var myModal = new bootstrap.Modal(document.getElementById('evalModal'));
+        myModal.show();
+        }
+    </script>
+
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/Admin.js"></script>
-
 </body>
 </html>

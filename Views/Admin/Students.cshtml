@@ -4,6 +4,7 @@
     Layout = "_LayoutAdmin";
 }
 
+
 <div class="container-xl py-5">
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div>
@@ -52,8 +53,32 @@
                                         <td>@student.YearLevel</td>
                                         <td>@student.RemainingSessions</td>
                                         <td class="text-end">
-                                            <a asp-action="StudentDetails" asp-controller="Admin" asp-route-id="@student.UserId" class="btn-table-action">View</a>
+                                            <div class="d-flex gap-2 justify-content-end">
+                                                <!-- View Button -->
+                                                <a asp-action="StudentDetails" asp-controller="Admin" asp-route-id="@student.UserId"
+                                                       class="btn-table-action" title="View Details">
+                                                    View
+                                                </a>
+
+                                                <!-- Edit Button -->
+                                                <a asp-action="EditStudent" asp-controller="Admin" asp-route-id="@student.UserId"
+                                                       class="btn-table-action btn-edit" title="Edit Student">
+                                                    Edit
+                                                </a>
+
+                                                <!-- Delete Button -->
+                                                <form asp-action="DeleteStudent" asp-controller="Admin" method="post"
+                                                      onsubmit="return confirm('Are you sure you want to delete this student? This action cannot be undone.');"
+                                                      style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@student.UserId" />
+                                                    <button type="submit" class="btn-table-action btn-delete" title="Delete Student">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </td>
+
                                     </tr>
                                 }
                             }
