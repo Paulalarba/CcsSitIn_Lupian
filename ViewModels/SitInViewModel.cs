@@ -12,7 +12,6 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
         [Display(Name = "Laboratory")]
         public string Lab { get; set; } = string.Empty;
 
-        // ADD THIS PROPERTY BELOW
         [Required(ErrorMessage = "Please select a programming language")]
         [Display(Name = "Programming Language")]
         public string LanguageUsed { get; set; } = string.Empty;

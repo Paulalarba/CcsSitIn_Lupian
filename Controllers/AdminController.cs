@@ -152,10 +152,15 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         {
             var reservations = await _db.Reservations
                 .Include(item => item.Student)
-                .OrderBy(item => item.ReservationDate)
+                .OrderBy(item => item.Status == "Pending" ? 0 : 1)
+                .ThenBy(item => item.ReservationDate)
                 .ToListAsync();
 
-            reservations = reservations.OrderBy(item => item.ReservationDate).ThenBy(item => item.StartTime).ToList();
+            reservations = reservations
+                .OrderBy(item => item.Status == "Pending" ? 0 : 1)
+                .ThenBy(item => item.ReservationDate)
+                .ThenBy(item => item.StartTime)
+                .ToList();
 
             return View(reservations);
         }
@@ -174,18 +179,61 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return NotFound();
             }
 
-            reservation.Status = decision == "Approve" ? "Approved" : "Denied";
+            var normalizedDecision = decision?.Trim();
+            if (normalizedDecision != "Approve" && normalizedDecision != "Deny")
+            {
+                TempData["ErrorMessage"] = "Invalid reservation decision.";
+                return RedirectToAction(nameof(Reservations));
+            }
+
+            if (reservation.Status != "Pending")
+            {
+                TempData["ErrorMessage"] = "Only pending reservations can be reviewed.";
+                return RedirectToAction(nameof(Reservations));
+            }
+
+            if (normalizedDecision == "Approve")
+            {
+                // 1. Extract properties into local variables first
+                var resId         = reservation.Id;
+                var resLabName    = reservation.LabName;
+                var resSeatNumber = reservation.SeatNumber;
+                var resStartTime  = reservation.StartTime;
+                var resEndTime    = reservation.EndTime;
+                var dateStart     = reservation.ReservationDate.Date;
+                var dateEnd       = dateStart.AddDays(1);
+
+                // 2. Use those local variables inside the AnyAsync query
+                var hasConflict = await _db.Reservations.AnyAsync(item =>
+                    item.Id != resId &&
+                    item.LabName == resLabName &&
+                    item.SeatNumber == resSeatNumber &&
+                    item.ReservationDate >= dateStart &&
+                    item.ReservationDate < dateEnd &&
+                    item.Status != "Denied" &&
+                    item.Status != "Cancelled" &&
+                    resStartTime < item.EndTime &&
+                    resEndTime > item.StartTime);
+
+                if (hasConflict)
+                {
+                    TempData["ErrorMessage"] = "This reservation now conflicts with another approved or active schedule.";
+                    return RedirectToAction(nameof(Reservations));
+                }
+            }
+
+            reservation.Status = normalizedDecision == "Approve" ? "Approved" : "Denied";
             reservation.ReviewRemarks = string.IsNullOrWhiteSpace(remarks)
-                ? (decision == "Approve" ? "Approved by admin." : "Denied by admin.")
-                : remarks;
+                ? (normalizedDecision == "Approve" ? "Approved by admin." : "Denied by admin.")
+                : remarks.Trim();
             reservation.ReviewedAt = DateTime.UtcNow;
             reservation.ReviewedByAdminId = admin.Id;
 
             await AddNotificationAsync(
                 reservation.StudentId,
-                decision == "Approve" ? "Reservation approved" : "Reservation denied",
+                normalizedDecision == "Approve" ? "Reservation approved" : "Reservation denied",
                 $"{reservation.LabName} on {reservation.ReservationDate:MMM dd, yyyy}: {reservation.ReviewRemarks}",
-                decision == "Approve" ? "Success" : "Warning");
+                normalizedDecision == "Approve" ? "Success" : "Warning");
 
             await _db.SaveChangesAsync();
             TempData["SuccessMessage"] = $"Reservation {reservation.Status.ToLower()} successfully.";

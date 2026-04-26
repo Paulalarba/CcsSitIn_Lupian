@@ -171,6 +171,7 @@
                                     <th>Student</th>
                                     <th>Schedule</th>
                                     <th>Lab</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -185,13 +186,16 @@
                                             </td>
                                             <td>@reservation.ReservationDate.ToString("MMM dd, yyyy") @reservation.StartTime.ToString(@"hh\:mm")</td>
                                             <td>@reservation.LabName</td>
+                                            <td class="text-end">
+                                                <a asp-action="Reservations" asp-controller="Admin" class="btn btn-sm btn-outline-primary">Review</a>
+                                            </td>
                                         </tr>
                                     }
                                 }
                                 else
                                 {
                                     <tr>
-                                        <td colspan="3" class="text-center text-muted py-4">No pending reservations.</td>
+                                        <td colspan="4" class="text-center text-muted py-4">No pending reservations.</td>
                                     </tr>
                                 }
                             </tbody>

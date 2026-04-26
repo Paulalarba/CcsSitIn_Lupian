@@ -44,37 +44,53 @@
                         <h4>Reservation Request</h4>
                     </div>
                     <div class="panel-body">
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+                        }
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                        }
                         <form asp-action="CreateReservation" method="post" class="row g-3">
                             @Html.AntiForgeryToken()
+                            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
                             <div class="col-md-6">
                                 <label class="form-label">Laboratory</label>
                                 <select asp-for="ReservationForm.LabName" class="form-select" id="labNameSelect">
+                                    <option value="">Select laboratory...</option>
                                     <option value="Lab 524">Lab 524</option>
                                     <option value="Lab 502">Lab 502</option>
                                     <option value="Lab 504">Lab 504</option>
                                     <option value="Lab 506">Lab 506</option>
                                     <option value="MAC Lab">MAC Lab</option>
                                 </select>
+                                <span asp-validation-for="ReservationForm.LabName" class="text-danger small"></span>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Date</label>
                                 <input asp-for="ReservationForm.ReservationDate" type="date" class="form-control" />
+                                <span asp-validation-for="ReservationForm.ReservationDate" class="text-danger small"></span>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Start Time</label>
                                 <input asp-for="ReservationForm.StartTime" type="time" class="form-control" />
+                                <span asp-validation-for="ReservationForm.StartTime" class="text-danger small"></span>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">End Time</label>
                                 <input asp-for="ReservationForm.EndTime" type="time" class="form-control" />
+                                <span asp-validation-for="ReservationForm.EndTime" class="text-danger small"></span>
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Purpose</label>
                                 <textarea asp-for="ReservationForm.Purpose" class="form-control" rows="2" placeholder="e.g. Programming activity, study, project work"></textarea>
+                                <span asp-validation-for="ReservationForm.Purpose" class="text-danger small"></span>
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Notes</label>
                                 <textarea asp-for="ReservationForm.Notes" class="form-control" rows="2" placeholder="Optional remarks"></textarea>
+                                <span asp-validation-for="ReservationForm.Notes" class="text-danger small"></span>
                             </div>
 
                             <div class="col-12">
@@ -88,6 +104,7 @@
                                     </div>
 
                                     <input asp-for="ReservationForm.SeatNumber" type="hidden" id="seatNumberInput" />
+                                    <span asp-validation-for="ReservationForm.SeatNumber" class="text-danger small d-block mb-2"></span>
                                     <div class="small fw-semibold mb-2">Selected Seat: <span id="selectedSeatLabel">None</span></div>
 
                                     <div class="d-grid gap-2" style="grid-template-columns:repeat(6,minmax(0,1fr));" id="labSeatGrid">

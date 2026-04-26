@@ -237,21 +237,41 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
+            NormalizeStudentSessionState(student);
             var reservationDate = model.ReservationDate.Date;
+            var labName = (model.LabName ?? string.Empty).Trim();
+            var seatNumber = (model.SeatNumber ?? string.Empty).Trim().ToUpperInvariant();
+            var purpose = (model.Purpose ?? string.Empty).Trim();
+            var notes = string.IsNullOrWhiteSpace(model.Notes) ? null : model.Notes.Trim();
 
-            if (!ModelState.IsValid || model.EndTime <= model.StartTime || reservationDate < DateTime.Today)
+            if (student.RemainingSessions <= 0)
+            {
+                TempData["ErrorMessage"] = "You do not have any remaining sit-in sessions available for reservation.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!ModelState.IsValid ||
+                string.IsNullOrWhiteSpace(labName) ||
+                string.IsNullOrWhiteSpace(seatNumber) ||
+                string.IsNullOrWhiteSpace(purpose) ||
+                model.EndTime <= model.StartTime ||
+                reservationDate < DateTime.Today)
             {
                 TempData["ErrorMessage"] = "Please submit a valid future reservation time slot.";
                 return RedirectToAction(nameof(Index));
             }
 
-            var hasConflict = await _db.Reservations.AnyAsync(item =>
-                item.LabName == model.LabName &&
-                item.SeatNumber == model.SeatNumber &&
-                item.ReservationDate >= reservationDate &&
-                item.ReservationDate < reservationDate.AddDays(1) &&
-                item.Status != "Denied" &&
-                item.Status != "Cancelled" &&
+            var sameSeatReservations = await _db.Reservations
+                .Where(item =>
+                    item.LabName == labName &&
+                    item.SeatNumber == seatNumber &&
+                    item.ReservationDate >= reservationDate &&
+                    item.ReservationDate < reservationDate.AddDays(1) &&
+                    item.Status != "Denied" &&
+                    item.Status != "Cancelled")
+                .ToListAsync();
+
+            var hasConflict = sameSeatReservations.Any(item =>
                 model.StartTime < item.EndTime &&
                 model.EndTime > item.StartTime);
 
@@ -261,16 +281,35 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            var studentReservations = await _db.Reservations
+                .Where(item =>
+                    item.StudentId == student.Id &&
+                    item.ReservationDate >= reservationDate &&
+                    item.ReservationDate < reservationDate.AddDays(1) &&
+                    item.Status != "Denied" &&
+                    item.Status != "Cancelled")
+                .ToListAsync();
+
+            var hasStudentConflict = studentReservations.Any(item =>
+                model.StartTime < item.EndTime &&
+                model.EndTime > item.StartTime);
+
+            if (hasStudentConflict)
+            {
+                TempData["ErrorMessage"] = "You already have another reservation during that time slot.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var reservation = new Reservation
             {
                 StudentId = student.Id,
-                LabName = model.LabName,
+                LabName = labName,
                 ReservationDate = reservationDate,
                 StartTime = model.StartTime,
                 EndTime = model.EndTime,
-                Purpose = model.Purpose,
-                Notes = model.Notes,
-                SeatNumber = model.SeatNumber,
+                Purpose = purpose,
+                Notes = notes,
+                SeatNumber = seatNumber,
                 Status = "Pending",
                 CreatedAt = DateTime.UtcNow
             };
@@ -306,9 +345,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return NotFound();
             }
 
-            if (reservation.Status == "Completed")
+            if (reservation.Status == "Completed" || reservation.Status == "InProgress")
             {
-                TempData["ErrorMessage"] = "Completed reservations cannot be cancelled.";
+                TempData["ErrorMessage"] = "This reservation can no longer be cancelled.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -319,6 +358,31 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             TempData["SuccessMessage"] = "Reservation cancelled.";
             return RedirectToAction(nameof(Index));
+        }
+
+        private static void NormalizeStudentSessionState(ApplicationUser student)
+        {
+            if (student.TotalSessions <= 0)
+            {
+                student.TotalSessions = Math.Max(
+                    ApplicationUser.DefaultSessionAllocation,
+                    student.RemainingSessions + student.TotalSessionsUsed);
+            }
+
+            if (student.RewardPoints < student.Points)
+            {
+                student.RewardPoints = student.Points;
+            }
+
+            if (student.Points < student.RewardPoints)
+            {
+                student.Points = student.RewardPoints;
+            }
+
+            if (student.RemainingSessions < 0)
+            {
+                student.RemainingSessions = 0;
+            }
         }
 
         [HttpPost]

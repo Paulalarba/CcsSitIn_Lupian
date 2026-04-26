@@ -47,7 +47,7 @@ namespace ALARBA_SITIN_SYSTEM.Models.Data
                 .HasOne(session => session.Student)
                 .WithMany()
                 .HasForeignKey(session => session.StudentId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.NoAction);
 
             builder.Entity<SitInSession>()
                 .HasOne(session => session.Reservation)
@@ -70,7 +70,7 @@ namespace ALARBA_SITIN_SYSTEM.Models.Data
             builder.Entity<RewardPoint>()
                 .HasIndex(item => item.SitInSessionId)
                 .IsUnique()
-                .HasFilter("\"SitInSessionId\" IS NOT NULL");
+                .HasFilter("[SitInSessionId] IS NOT NULL");
         }
     }
 }

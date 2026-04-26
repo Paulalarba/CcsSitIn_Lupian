@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
-</head>     
+</head>
 <body>
     <main class="d-flex align-items-center justify-content-center px-3" style="min-height: 80dvh;">
         <div class="login-card">
@@ -22,6 +22,7 @@
                 <p class="card-subtitle">Enter your credentials to access the laboratory portal</p>
             </div>
 
+            @* Success message after registration *@
             @if (TempData["SuccessMessage"] != null)
             {
                 <div class="px-4">
@@ -33,13 +34,14 @@
                 </div>
             }
 
+            @* Login error message *@
             @if (!ViewData.ModelState.IsValid)
             {
                 <div class="px-4">
                     <div class="d-flex align-items-center gap-2 mb-2"
                          style="background:#fff1f2;border:1px solid #fecdd3;
-                        border-left:4px solid #e11d48;border-radius:10px;
-                        padding:12px 16px;color:#be123c;font-weight:500;font-size:0.9rem;">
+                            border-left:4px solid #e11d48;border-radius:10px;
+                            padding:12px 16px;color:#be123c;font-weight:500;font-size:0.9rem;">
                         <span class="material-symbols-outlined"
                               style="color:#e11d48;font-size:1.25rem;">error</span>
                         <span>Invalid ID Number or password. Please try again.</span>
@@ -47,9 +49,11 @@
                 </div>
             }
 
+            @* Single form - no nested forms *@
             <form class="login-form" asp-action="Login" asp-controller="Account" method="post">
                 @Html.AntiForgeryToken()
 
+                @* ID Number *@
                 <div>
                     <label class="form-label-custom">ID Number</label>
                     <div class="position-relative">
@@ -64,6 +68,7 @@
                           class="text-danger small mt-1 d-block"></span>
                 </div>
 
+                @* Password *@
                 <div>
                     <label class="form-label-custom">Password</label>
                     <div class="position-relative">
@@ -85,16 +90,19 @@
                           class="text-danger small mt-1 d-block"></span>
                 </div>
 
+                @* Forgot password *@
                 <div class="d-flex justify-content-end">
                     <a class="link-primary" href="#">Forgot Password?</a>
                 </div>
 
+                @* Submit *@
                 <button type="submit" class="btn-register-submit">
                     Sign In
                     <span class="material-symbols-outlined"
                           style="font-size:1rem;vertical-align:middle;">login</span>
                 </button>
 
+                @* Register link *@
                 <div class="text-center">
                     <p style="color:#64748b;font-size:0.875rem;margin:0;">
                         Don't have an account?

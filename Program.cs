@@ -16,7 +16,7 @@ builder.Host.ConfigureLogging(logging =>
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
@@ -46,15 +46,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await SqliteSchemaPatcher.PatchAsync(dbContext);
-    try
-    {
-        await dbContext.Database.MigrateAsync();
-    }
-    catch (Exception)
-    {
-    }
-    await SqliteSchemaPatcher.PatchAsync(dbContext);
+    await dbContext.Database.MigrateAsync();
     await IdentityDataSeeder.SeedAsync(scope.ServiceProvider);
 }
 
