@@ -155,6 +155,78 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             return View(model);
         }
+        // 1. GET: Admin/EditStudent/id
+        [HttpGet]
+        public async Task<IActionResult> EditStudent(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return NotFound();
+            }
+
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            // Map the ApplicationUser data to the EditStudentViewModel
+            var viewModel = new EditStudentViewModel
+            {
+                Id = user.Id,
+                IdNumber = user.IdNumber,
+                FirstName = user.FirstName,
+                MiddleName = user.MiddleName,
+                LastName = user.LastName,
+                Course = user.Course,
+                YearLevel = user.YearLevel,
+                Address = user.Address,
+                RemainingSessions = user.RemainingSessions,
+                ProfilePicture = user.ProfilePicture
+            };
+
+            return View(viewModel);
+        }
+
+        // 2. POST: Admin/EditStudent
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditStudent(EditStudentViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var user = await _userManager.FindByIdAsync(model.Id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            // Update user properties from the form
+            user.FirstName = model.FirstName;
+            user.MiddleName = model.MiddleName;
+            user.LastName = model.LastName;
+            user.Course = model.Course;
+            user.YearLevel = model.YearLevel;
+            user.Address = model.Address;
+            user.RemainingSessions = model.RemainingSessions;
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Student profile updated successfully.";
+            return RedirectToAction(nameof(Students));
+        }
+
 
         [HttpGet]
         public async Task<IActionResult> Reservations()

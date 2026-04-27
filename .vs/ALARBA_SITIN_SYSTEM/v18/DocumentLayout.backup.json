@@ -7,24 +7,28 @@
       "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:controllers\\admincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\wwwroot\\js\\admin.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
-      "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:wwwroot\\js\\admin.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\views\\admin\\sitin.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:views\\admin\\sitin.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\views\\admin\\students.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:views\\admin\\students.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\views\\admin\\editstudent.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:views\\admin\\editstudent.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\controllers\\studentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:controllers\\studentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\views\\student\\editprofile.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:views\\student\\editprofile.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\views\\admin\\sitin.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:views\\admin\\sitin.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\wwwroot\\js\\admin.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:wwwroot\\js\\admin.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\controllers\\studentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:controllers\\studentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\wwwroot\\css\\studentlayout.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
@@ -61,10 +65,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\services\\demodataseeder.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:services\\demodataseeder.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\views\\admin\\students.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|solutionrelative:views\\admin\\students.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{91FA0ACA-0BC4-80A4-409D-CEB46DD6D75F}|ALARBA_SITIN_SYSTEM.csproj|c:\\users\\alarb\\onedrive\\desktop\\projects\\mvc projects\\sitinproject\\alarba_sitin_system\\wwwroot\\css\\adminlayout.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
@@ -233,11 +233,11 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 3,
               "Title": "EditProfile.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Student\\EditProfile.cshtml",
               "RelativeDocumentMoniker": "Views\\Student\\EditProfile.cshtml",
@@ -250,20 +250,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "StudentController.cs",
-              "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Controllers\\StudentController.cs",
-              "RelativeDocumentMoniker": "Controllers\\StudentController.cs",
-              "ToolTip": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Controllers\\StudentController.cs",
-              "RelativeToolTip": "Controllers\\StudentController.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACMBAAAYAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-03-18T13:14:54.892Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 10,
               "Title": "Index.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Student\\Index.cshtml",
               "RelativeDocumentMoniker": "Views\\Student\\Index.cshtml",
@@ -275,26 +262,26 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 2,
               "Title": "EditStudent.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Admin\\EditStudent.cshtml",
               "RelativeDocumentMoniker": "Views\\Admin\\EditStudent.cshtml",
               "ToolTip": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Admin\\EditStudent.cshtml",
               "RelativeToolTip": "Views\\Admin\\EditStudent.cshtml",
-              "ViewState": "AgIAADQAAAAAAAAAAAAgwFYAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAEAAAAAAAAAAAAAwwFYAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-03-18T13:27:13.41Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
               "Title": "SitIn.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Admin\\SitIn.cshtml",
               "RelativeDocumentMoniker": "Views\\Admin\\SitIn.cshtml",
               "ToolTip": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Admin\\SitIn.cshtml",
               "RelativeToolTip": "Views\\Admin\\SitIn.cshtml",
-              "ViewState": "AgIAAC8BAAAAAAAAAAAwwEUBAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAYBAAAAAAAAAAAAAA4BAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
               "WhenOpened": "2026-03-18T13:27:29.102Z",
               "EditorCaption": ""
@@ -307,14 +294,14 @@
               "RelativeDocumentMoniker": "Controllers\\AdminController.cs",
               "ToolTip": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Controllers\\AdminController.cs",
               "RelativeToolTip": "Controllers\\AdminController.cs",
-              "ViewState": "AgIAADUBAAAAAAAAAAAgwEcBAABEAAAAAAAAAA==",
+              "ViewState": "AgIAAMgAAAAAAAAAAAAgwNgAAAAiAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-03-18T13:00:22.256Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 5,
               "Title": "Admin.js",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\wwwroot\\js\\Admin.js",
               "RelativeDocumentMoniker": "wwwroot\\js\\Admin.js",
@@ -327,19 +314,33 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 1,
               "Title": "Students.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Admin\\Students.cshtml",
               "RelativeDocumentMoniker": "Views\\Admin\\Students.cshtml",
               "ToolTip": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Admin\\Students.cshtml",
               "RelativeToolTip": "Views\\Admin\\Students.cshtml",
-              "ViewState": "AgIAAAgAAAAAAAAAAAAAAFMAAAAdAAAAAAAAAA==",
+              "ViewState": "AgIAAFsAAAAAAAAAAAAwwHEAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-03-18T13:27:31.152Z"
+              "WhenOpened": "2026-03-18T13:27:31.152Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 6,
+              "Title": "StudentController.cs",
+              "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Controllers\\StudentController.cs",
+              "RelativeDocumentMoniker": "Controllers\\StudentController.cs",
+              "ToolTip": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Controllers\\StudentController.cs",
+              "RelativeToolTip": "Controllers\\StudentController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACMBAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T13:14:54.892Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
               "Title": "StudentLayout.css",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\wwwroot\\css\\StudentLayout.css",
               "RelativeDocumentMoniker": "wwwroot\\css\\StudentLayout.css",
@@ -352,7 +353,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 9,
               "Title": "_StudentHeader.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Shared\\_StudentHeader.cshtml",
               "RelativeDocumentMoniker": "Views\\Shared\\_StudentHeader.cshtml",
@@ -364,7 +365,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
               "Title": "_LayoutStudent.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Shared\\_LayoutStudent.cshtml",
               "RelativeDocumentMoniker": "Views\\Shared\\_LayoutStudent.cshtml",
@@ -376,7 +377,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 11,
               "Title": "History.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Student\\History.cshtml",
               "RelativeDocumentMoniker": "Views\\Student\\History.cshtml",
@@ -388,7 +389,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 14,
               "Title": "IdentityDataSeeder.cs",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Services\\IdentityDataSeeder.cs",
               "RelativeDocumentMoniker": "Services\\IdentityDataSeeder.cs",
@@ -400,7 +401,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 13,
               "Title": "Announcements.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Student\\Announcements.cshtml",
               "RelativeDocumentMoniker": "Views\\Student\\Announcements.cshtml",
@@ -412,7 +413,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 12,
               "Title": "Reservations.cshtml",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Views\\Student\\Reservations.cshtml",
               "RelativeDocumentMoniker": "Views\\Student\\Reservations.cshtml",
@@ -436,7 +437,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 15,
               "Title": "DemoDataSeeder.cs",
               "DocumentMoniker": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\Services\\DemoDataSeeder.cs",
               "RelativeDocumentMoniker": "Services\\DemoDataSeeder.cs",
