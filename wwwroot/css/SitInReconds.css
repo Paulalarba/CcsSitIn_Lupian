@@ -1,11 +1,10 @@
-﻿
 /* ── Filter Bar ── */
 .filter-bar {
     background: #fff;
     border: 1px solid var(--border, #e2e8f0);
     border-radius: 0.875rem;
     padding: 1.25rem 1.5rem;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .filter-input {
@@ -22,11 +21,11 @@
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-    .filter-input:focus {
-        border-color: #bdf33c;
-        box-shadow: 0 0 0 3px rgba(189,243,60,0.18);
-        background: #fff;
-    }
+.filter-input:focus {
+    border-color: #d4ff5d;
+    box-shadow: 0 0 0 3px rgba(212, 255, 93, 0.2);
+    background: #fff;
+}
 
 .filter-input-wrap {
     position: relative;
@@ -63,15 +62,15 @@ select.filter-input {
     margin-bottom: 0.5rem;
 }
 
-    .breadcrumb-custom a {
-        color: #94a3b8;
-        text-decoration: none;
-        transition: color 0.15s;
-    }
+.breadcrumb-custom a {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.15s;
+}
 
-        .breadcrumb-custom a:hover {
-            color: #0f2323;
-        }
+.breadcrumb-custom a:hover {
+    color: #0f2323;
+}
 
 /* ── Action Buttons ── */
 .btn-print {
@@ -90,16 +89,16 @@ select.filter-input {
     text-decoration: none;
 }
 
-    .btn-print:hover {
-        background: #f8fafc;
-        color: #0f2323;
-    }
+.btn-print:hover {
+    background: #f8fafc;
+    color: #0f2323;
+}
 
 .btn-export {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    background: #bdf33c;
+    background: #d4ff5d;
     border: none;
     border-radius: 0.6rem;
     padding: 0.5rem 1.1rem;
@@ -107,14 +106,17 @@ select.filter-input {
     font-weight: 700;
     color: #0f2323;
     cursor: pointer;
-    transition: filter 0.15s;
+    transition: filter 0.2s, transform 0.15s, box-shadow 0.2s;
     text-decoration: none;
+    box-shadow: 0 6px 16px -4px rgba(212, 255, 93, 0.4);
 }
 
-    .btn-export:hover {
-        filter: brightness(1.06);
-        color: #0f2323;
-    }
+.btn-export:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -6px rgba(212, 255, 93, 0.5);
+    color: #0f2323;
+}
 
 /* ── Records Table ── */
 .records-card {
@@ -122,7 +124,7 @@ select.filter-input {
     border: 1px solid #e2e8f0;
     border-radius: 0.875rem;
     overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .records-table thead th {
@@ -169,9 +171,9 @@ select.filter-input {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    background: rgba(20,184,166,0.1);
+    background: rgba(20, 184, 166, 0.1);
     color: #0d9488;
-    border: 1px solid rgba(20,184,166,0.25);
+    border: 1px solid rgba(20, 184, 166, 0.25);
     font-size: 0.72rem;
     font-weight: 700;
     padding: 0.2rem 0.625rem;
@@ -201,7 +203,9 @@ select.filter-input {
 }
 
 @keyframes pulseDot {
-    0%, 100% {
+
+    0%,
+    100% {
         opacity: 1;
     }
 
@@ -215,8 +219,8 @@ select.filter-input {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    background: rgba(189,243,60,0.15);
-    border: 1px solid rgba(189,243,60,0.3);
+    background: rgba(189, 243, 60, 0.15);
+    border: 1px solid rgba(189, 243, 60, 0.3);
     color: #0f2323;
     font-size: 0.775rem;
     font-weight: 600;
@@ -227,16 +231,16 @@ select.filter-input {
     white-space: nowrap;
 }
 
-    .btn-view-detail:hover {
-        background: rgba(189,243,60,0.28);
-    }
+.btn-view-detail:hover {
+    background: rgba(189, 243, 60, 0.28);
+}
 
 .btn-timeout {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    background: rgba(20,184,166,0.1);
-    border: 1px solid rgba(20,184,166,0.25);
+    background: rgba(20, 184, 166, 0.1);
+    border: 1px solid rgba(20, 184, 166, 0.25);
     color: #0d9488;
     font-size: 0.775rem;
     font-weight: 600;
@@ -247,9 +251,9 @@ select.filter-input {
     white-space: nowrap;
 }
 
-    .btn-timeout:hover {
-        background: rgba(20,184,166,0.2);
-    }
+.btn-timeout:hover {
+    background: rgba(20, 184, 166, 0.2);
+}
 
 .btn-del-record {
     display: inline-flex;
@@ -266,9 +270,9 @@ select.filter-input {
     transition: background 0.15s;
 }
 
-    .btn-del-record:hover {
-        background: #ffe4e6;
-    }
+.btn-del-record:hover {
+    background: #ffe4e6;
+}
 
 /* ── Pagination ── */
 .pagination-wrap {
@@ -305,24 +309,24 @@ select.filter-input {
     transition: all 0.15s;
 }
 
-    .page-btn:hover {
-        background: #f8fafc;
-        border-color: #cbd5e1;
-        color: #0f2323;
-    }
+.page-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f2323;
+}
 
-    .page-btn.active {
-        background: #bdf33c;
-        border-color: #bdf33c;
-        color: #0f2323;
-        font-weight: 700;
-    }
+.page-btn.active {
+    background: #bdf33c;
+    border-color: #bdf33c;
+    color: #0f2323;
+    font-weight: 700;
+}
 
-    .page-btn:disabled,
-    .page-btn.disabled {
-        opacity: 0.4;
-        pointer-events: none;
-    }
+.page-btn:disabled,
+.page-btn.disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
 
 /* ── Custom scrollbar for table ── */
 .table-scroll::-webkit-scrollbar {
@@ -338,33 +342,6 @@ select.filter-input {
     border-radius: 9999px;
 }
 
-/* Professional Pulse for Ongoing status */
-.pulse-dot {
-    box-shadow: 0 0 0 rgba(20, 184, 166, 0.4);
-    animation: pulseDot 2s infinite;
-}
-
-@keyframes pulseDot {
-    0% { box-shadow: 0 0 0 0 rgba(20, 184, 16 la, 0.7); }
-    70% { box-shadow: 0 0 0 6px rgba(20, 184, 166, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
-}
-
-/* Pagination Button Interaction */
-.page-btn {
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.page-btn:hover:not(.disabled) {
-    transform: scale(1.1);
-    border-color: var(--primary) !important;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-}
-
-.page-btn.active {
-    transform: scale(1.05);
-    box-shadow: 0 0 10px rgba(189, 243, 60, 0.5);
-}
 /* Professional Pulse for Ongoing status */
 .pulse-dot {
     box-shadow: 0 0 0 rgba(20, 184, 166, 0.4);
@@ -390,13 +367,49 @@ select.filter-input {
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-    .page-btn:hover:not(.disabled) {
-        transform: scale(1.1);
-        border-color: var(--primary) !important;
-        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+.page-btn:hover:not(.disabled) {
+    transform: scale(1.1);
+    border-color: var(--primary) !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.page-btn.active {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(189, 243, 60, 0.5);
+}
+
+/* Professional Pulse for Ongoing status */
+.pulse-dot {
+    box-shadow: 0 0 0 rgba(20, 184, 166, 0.4);
+    animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+    0% {
+        box-shadow: 0 0 0 0 rgba(20, 184, 16 la, 0.7);
     }
 
-    .page-btn.active {
-        transform: scale(1.05);
-        box-shadow: 0 0 10px rgba(189, 243, 60, 0.5);
+    70% {
+        box-shadow: 0 0 0 6px rgba(20, 184, 166, 0);
     }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+    }
+}
+
+/* Pagination Button Interaction */
+.page-btn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.page-btn:hover:not(.disabled) {
+    transform: scale(1.1);
+    border-color: var(--primary) !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.page-btn.active {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(189, 243, 60, 0.5);
+}

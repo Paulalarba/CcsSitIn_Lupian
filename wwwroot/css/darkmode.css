@@ -8,42 +8,45 @@
 /* ── Dark palette ─────────────────────────────────── */
 [data-theme="dark"] {
     /* Core surfaces */
-    --bg-page:        #0d1117;
-    --bg-card:        #161b22;
-    --bg-card-2:      #1c2128;   /* slightly lighter card for nesting */
-    --bg-thead:       #1c2128;
-    --bg-input:       #0d1117;
+    --bg-page: #0d1117;
+    --bg-card: #161b22;
+    --bg-card-2: #1c2128;
+    /* slightly lighter card for nesting */
+    --bg-thead: #1c2128;
+    --bg-input: #0d1117;
 
     /* Borders */
-    --border:         #30363d;
-    --border-subtle:  #21262d;
+    --border: #30363d;
+    --border-subtle: #21262d;
 
     /* Text */
-    --text-main:      #e6edf3;
-    --text-muted:     #8b949e;
-    --text-faint:     #484f58;
+    --text-main: #e6edf3;
+    --text-muted: #8b949e;
+    --text-faint: #484f58;
 
     /* Brand accent — keep the lime green, just slightly brighter */
-    --primary:        #bdf33c;
-    --primary-hover:  #ceff5a;
-    --accent-dark:    #bdf33c;   /* flip: accent is NOW lime on dark bg */
-    --accent-text:    #0d1117;   /* text ON lime buttons */
+    --primary: #bdf33c;
+    --primary-hover: #ceff5a;
+    --accent-dark: #bdf33c;
+    /* flip: accent is NOW lime on dark bg */
+    --accent-text: #0d1117;
+    /* text ON lime buttons */
 
     /* Status colours */
-    --success-bg:     #0d2818;
+    --success-bg: #0d2818;
     --success-border: #196127;
-    --success-text:   #3fb950;
-    --error-bg:       #2d1117;
-    --error-border:   #6e1a1a;
-    --error-text:     #f85149;
-    --warn-bg:        #2b1d0e;
-    --warn-border:    #6a3c10;
-    --warn-text:      #d29922;
+    --success-text: #3fb950;
+    --error-bg: #2d1117;
+    --error-border: #6e1a1a;
+    --error-text: #f85149;
+    --warn-bg: #2b1d0e;
+    --warn-border: #6a3c10;
+    --warn-text: #d29922;
 
     /* Shadows */
-    --shadow-sm:      0 1px 3px rgba(0,0,0,0.4);
-    --shadow-md:      0 4px 16px rgba(0,0,0,0.5);
-    --shadow-lg:      0 8px 32px rgba(0,0,0,0.6);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
 }
 
 /* ── Base ─────────────────────────────────────────── */
@@ -571,4 +574,33 @@ html[data-theme="dark"] body {
 .no-transition *::before,
 .no-transition *::after {
     transition: none !important;
+}
+
+/* === GLOBAL UI POLISH ===
+   Smooth scroll + subtle page-load fade for ALL layouts. */
+
+html {
+    scroll-behavior: smooth;
+}
+
+@keyframes pageLoad {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+body {
+    animation: pageLoad 0.35s ease-out both;
+}
+
+\n \n
+
+/* Global focus outline using landing-page lime */
+*:focus-visible {
+    outline: 2px solid #d4ff5d;
+    outline-offset: 2px;
 }

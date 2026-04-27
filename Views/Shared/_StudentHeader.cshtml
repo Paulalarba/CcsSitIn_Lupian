@@ -8,10 +8,21 @@
     var notificationCount = user == null
         ? 0
         : await DbContext.Notifications.CountAsync(item => item.UserId == user.Id && !item.IsRead);
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction    = ViewContext.RouteData.Values["action"]?.ToString();
+
+    bool IsActive(string controller, params string[] actions)
+    {
+        if (currentController != controller) return false;
+        return actions.Length == 0 || actions.Contains(currentAction, StringComparer.OrdinalIgnoreCase);
+    }
 }
 
 <nav class="student-navbar navbar px-3 px-lg-4 py-3">
     <div class="container-xl d-flex align-items-center justify-content-between flex-wrap gap-3 w-100">
+
+        @* Brand *@
         <a class="d-flex align-items-center gap-3 text-decoration-none" asp-controller="Student" asp-action="Index">
             <div class="nav-logo-box">
                 <img src="~/image/logo.png" alt="CCS Sit-In logo" />
@@ -22,48 +33,118 @@
             </div>
         </a>
 
-        <!-- NEW: Main Navigation Links -->
-        <div class="d-none d-md-flex align-items-center gap-2">
-            <a class="nav-link-custom active" asp-controller="Student" asp-action="Index">Dashboard</a>
-            <a class="nav-link-custom" asp-controller="Student" asp-action="Announcements">Announcements</a>
-            <a class="nav-link-custom" asp-controller="Student" asp-action="Reservations">Reservations</a>
-            <a class="nav-link-custom" asp-controller="Student" asp-action="History">History & Feedback</a>
+        @* Desktop Nav Links *@
+        <div class="d-none d-xl-flex align-items-center flex-wrap justify-content-center gap-1 student-nav-links">
+            <a class="sn-nav-link @(IsActive("Student", "Index") ? "sn-active" : "")"
+               asp-controller="Student" asp-action="Index">
+                <span class="material-symbols-outlined sn-nav-icon">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="sn-nav-link @(IsActive("Student", "Announcements") ? "sn-active" : "")"
+               asp-controller="Student" asp-action="Announcements">
+                <span class="material-symbols-outlined sn-nav-icon">campaign</span>
+                <span>Announcements</span>
+            </a>
+            <a class="sn-nav-link @(IsActive("Student", "Reservations") ? "sn-active" : "")"
+               asp-controller="Student" asp-action="Reservations">
+                <span class="material-symbols-outlined sn-nav-icon">event_available</span>
+                <span>Reservations</span>
+            </a>
+            <a class="sn-nav-link @(IsActive("Student", "History") ? "sn-active" : "")"
+               asp-controller="Student" asp-action="History">
+                <span class="material-symbols-outlined sn-nav-icon">history</span>
+                <span>History &amp; Feedback</span>
+            </a>
         </div>
 
-        <div class="d-flex align-items-center gap-3 ms-auto">
-            <div class="points-pill">
+        @* Right side controls *@
+        <div class="d-flex align-items-center gap-2 gap-lg-3 ms-auto">
+
+            @* Points pill *@
+            <div class="points-pill d-none d-sm-inline-flex">
                 <span class="material-symbols-outlined">workspace_premium</span>
                 <span class="points-value">@Math.Max(user?.RewardPoints ?? 0, user?.Points ?? 0) Pts</span>
             </div>
 
-            <!-- NOTIFICATION WIDGET -->
+            @* Notification widget *@
             <div class="dropdown">
-                <div class="notification-trigger" id="notifDrop" data-bs-toggle="dropdown" aria-expanded="false" style="cursor:pointer;">
+                <div class="sn-notif-trigger" id="notifDrop" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="material-symbols-outlined">notifications</span>
-                    <span class="notif-badge">@(notificationCount > 0 ? notificationCount.ToString() : "0")</span>
+                    @if (notificationCount > 0)
+                    {
+                        <span class="notif-badge">@notificationCount</span>
+                    }
                 </div>
-                <div class="dropdown-menu dropdown-menu-end p-0" style="width: 300px; border-radius: 1rem; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
-                    <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
+                <div class="dropdown-menu dropdown-menu-end p-0 sn-notif-dropdown">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                         <span class="fw-bold small">Notifications</span>
-                        <a asp-action="History" class="text-decoration-none small" style="font-size: 0.7rem;">View All</a>
+                        <a asp-action="History" asp-controller="Student"
+                           class="text-decoration-none small sn-view-all">View All</a>
                     </div>
-                    <div id="notifList" class="list-group list-group-flush" style="max-height: 400px; overflow-y: auto;">
-                        <!-- Loaded via JS -->
-                        <div class="p-4 text-center text-muted small">Loading...</div>
+                    <div id="notifList" class="list-group list-group-flush sn-notif-list">
+                        <div class="p-4 text-center text-muted small">Loading&hellip;</div>
                     </div>
                 </div>
             </div>
 
+            @* User profile link *@
             <a asp-action="EditProfile" asp-controller="Student" class="user-profile-link">
                 <img src="@(string.IsNullOrEmpty(user?.ProfilePicture) ? "/image/default-user.png" : user.ProfilePicture)"
                      alt="User" class="user-avatar-sm" />
                 <span class="user-name-text d-none d-md-block">@user?.FirstName @user?.LastName</span>
             </a>
 
+            @* Dark-mode toggle *@
+            <button class="dm-toggle" aria-label="Toggle dark mode" type="button">
+                <span class="material-symbols-outlined dm-icon" style="font-size:1.15rem;">dark_mode</span>
+            </button>
+
+            @* Logout *@
             <form asp-action="Logout" asp-controller="Account" method="post" class="mb-0">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="logout-btn-small">
+                <button type="submit" class="sn-logout-btn">
                     <span class="material-symbols-outlined">logout</span>
+                </button>
+            </form>
+
+            @* Mobile hamburger *@
+            <button class="sn-mobile-toggle d-xl-none" id="snMobileToggle" type="button" aria-label="Toggle navigation">
+                <span class="material-symbols-outlined" id="snMenuIcon">menu</span>
+            </button>
+        </div>
+    </div>
+
+    @* Mobile slide-down nav *@
+    <div id="snMobileNav" class="sn-mobile-nav">
+        <div class="container-xl px-0">
+            <a class="sn-mobile-link @(IsActive("Student", "Index") ? "sn-mobile-active" : "")"
+               asp-controller="Student" asp-action="Index">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="sn-mobile-link @(IsActive("Student", "Announcements") ? "sn-mobile-active" : "")"
+               asp-controller="Student" asp-action="Announcements">
+                <span class="material-symbols-outlined">campaign</span>
+                <span>Announcements</span>
+            </a>
+            <a class="sn-mobile-link @(IsActive("Student", "Reservations") ? "sn-mobile-active" : "")"
+               asp-controller="Student" asp-action="Reservations">
+                <span class="material-symbols-outlined">event_available</span>
+                <span>Reservations</span>
+            </a>
+            <a class="sn-mobile-link @(IsActive("Student", "History") ? "sn-mobile-active" : "")"
+               asp-controller="Student" asp-action="History">
+                <span class="material-symbols-outlined">history</span>
+                <span>History &amp; Feedback</span>
+            </a>
+
+            <div style="height:1px;background:rgba(15,35,35,0.06);margin:0.5rem 0;"></div>
+
+            <form asp-action="Logout" asp-controller="Account" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="sn-mobile-link" style="color:#e11d48;border-bottom:none;">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span>Log Out</span>
                 </button>
             </form>
         </div>
@@ -71,7 +152,28 @@
 </nav>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    (function () {
+        const toggle   = document.getElementById('snMobileToggle');
+        const nav      = document.getElementById('snMobileNav');
+        const menuIcon = document.getElementById('snMenuIcon');
+        if (!toggle || !nav || !menuIcon) return;
+
+        toggle.addEventListener('click', () => {
+            const isOpen = nav.classList.toggle('open');
+            menuIcon.textContent = isOpen ? 'close' : 'menu';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!toggle.contains(e.target) && !nav.contains(e.target)) {
+                nav.classList.remove('open');
+                menuIcon.textContent = 'menu';
+            }
+        });
+    })();
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
         fetch('/Student/GetMyNotifications')
             .then(res => res.json())
             .then(data => {
@@ -83,12 +185,16 @@
                 list.innerHTML = data.map(n => `
                     <a href="#" class="list-group-item list-group-item-action p-3 border-0 border-bottom">
                         <div class="d-flex justify-content-between mb-1">
-                            <span class="fw-bold" style="font-size: 0.8rem">${n.title}</span>
-                            <span class="text-muted" style="font-size: 0.6rem">${n.createdAt}</span>
+                            <span class="fw-bold" style="font-size:0.8rem">${n.title}</span>
+                            <span class="text-muted" style="font-size:0.6rem">${n.createdAt}</span>
                         </div>
-                        <div class="text-muted" style="font-size: 0.75rem">${n.message}</div>
+                        <div class="text-muted" style="font-size:0.75rem">${n.message}</div>
                     </a>
                 `).join('');
+            })
+            .catch(() => {
+                const list = document.getElementById('notifList');
+                if (list) list.innerHTML = '<div class="p-4 text-center text-muted small">Unable to load notifications.</div>';
             });
     });
 </script>

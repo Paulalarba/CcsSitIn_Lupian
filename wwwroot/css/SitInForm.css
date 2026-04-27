@@ -1,4 +1,4 @@
-﻿/* ══════════════════════════════════════
+/* ══════════════════════════════════════
    SIT-IN FORM PAGE
 ══════════════════════════════════════ */
 
@@ -18,9 +18,22 @@
     border-radius: 1.25rem;
     width: 100%;
     max-width: 520px;
-    box-shadow: 0 24px 64px rgba(15, 35, 35, 0.14);
+    box-shadow: 0 24px 64px rgba(15, 35, 35, 0.16);
     border: 1px solid rgba(15, 35, 35, 0.07);
     overflow: hidden;
+    animation: modalEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalEnter {
+    from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 /* ── Modal Header ── */
@@ -44,10 +57,10 @@
     flex-shrink: 0;
 }
 
-    .sitin-modal-icon .material-symbols-outlined {
-        color: #bdf33c;
-        font-size: 1.35rem;
-    }
+.sitin-modal-icon .material-symbols-outlined {
+    color: #bdf33c;
+    font-size: 1.35rem;
+}
 
 .sitin-modal-title {
     font-size: 1.1rem;
@@ -79,10 +92,10 @@
     flex-shrink: 0;
 }
 
-    .btn-close-modal:hover {
-        background: rgba(15, 35, 35, 0.06);
-        color: #0f2323;
-    }
+.btn-close-modal:hover {
+    background: rgba(15, 35, 35, 0.06);
+    color: #0f2323;
+}
 
 /* ── Modal Body ── */
 .sitin-modal-body {
@@ -130,23 +143,23 @@
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-    .sitin-input:focus {
-        border-color: #bdf33c;
-        box-shadow: 0 0 0 3px rgba(189, 243, 60, 0.2);
-        background: #fff;
-    }
+.sitin-input:focus {
+    border-color: var(--primary, #d4ff5d);
+    box-shadow: 0 0 0 3px rgba(212, 255, 93, 0.22);
+    background: #fff;
+}
 
-    .sitin-input:disabled {
-        background: #f8fafc;
-        color: #94a3b8;
-        cursor: not-allowed;
-        border-color: rgba(15, 35, 35, 0.06);
-    }
+.sitin-input:disabled {
+    background: #f8fafc;
+    color: #94a3b8;
+    cursor: not-allowed;
+    border-color: rgba(15, 35, 35, 0.06);
+}
 
-    .sitin-input.is-invalid {
-        border-color: #e11d48;
-        box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
-    }
+.sitin-input.is-invalid {
+    border-color: #e11d48;
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1);
+}
 
 select.sitin-input {
     appearance: none;
@@ -167,9 +180,9 @@ select.sitin-input {
     display: none;
 }
 
-    .id-spinner.visible {
-        display: block;
-    }
+.id-spinner.visible {
+    display: block;
+}
 
 /* ── Student Found Card ── */
 .student-info-card {
@@ -184,9 +197,9 @@ select.sitin-input {
     animation: fadeSlideIn 0.25s ease;
 }
 
-    .student-info-card.visible {
-        display: flex;
-    }
+.student-info-card.visible {
+    display: flex;
+}
 
 .student-info-avatar {
     width: 40px;
@@ -212,9 +225,9 @@ select.sitin-input {
     animation: fadeSlideIn 0.25s ease;
 }
 
-    .student-not-found.visible {
-        display: flex;
-    }
+.student-not-found.visible {
+    display: flex;
+}
 
 /* ── Sessions Info Box ── */
 .sessions-info-box {
@@ -228,10 +241,10 @@ select.sitin-input {
     transition: background 0.2s, border-color 0.2s;
 }
 
-    .sessions-info-box.sessions-low {
-        background: #fff1f2;
-        border-color: #fecdd3;
-    }
+.sessions-info-box.sessions-low {
+    background: #fff1f2;
+    border-color: #fecdd3;
+}
 
 .sessions-count {
     font-size: 1.2rem;
@@ -240,9 +253,9 @@ select.sitin-input {
     transition: color 0.2s;
 }
 
-    .sessions-count.low {
-        color: #e11d48;
-    }
+.sessions-count.low {
+    color: #e11d48;
+}
 
 /* ── Action Buttons ── */
 .btn-sitin-cancel {
@@ -262,15 +275,15 @@ select.sitin-input {
     justify-content: center;
 }
 
-    .btn-sitin-cancel:hover {
-        background: rgba(15, 35, 35, 0.04);
-        color: #0f2323;
-    }
+.btn-sitin-cancel:hover {
+    background: rgba(15, 35, 35, 0.04);
+    color: #0f2323;
+}
 
 .btn-sitin-submit {
     flex: 2;
     height: 50px;
-    background: #bdf33c;
+    background: #d4ff5d;
     border: none;
     border-radius: 0.75rem;
     font-weight: 800;
@@ -281,23 +294,25 @@ select.sitin-input {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    transition: box-shadow 0.15s, transform 0.1s, filter 0.15s;
+    transition: box-shadow 0.2s, transform 0.15s, filter 0.2s;
+    box-shadow: 0 8px 22px -5px rgba(212, 255, 93, 0.45);
 }
 
-    .btn-sitin-submit:hover:not(:disabled) {
-        box-shadow: 0 8px 20px rgba(189, 243, 60, 0.35);
-        filter: brightness(1.05);
-    }
+.btn-sitin-submit:hover:not(:disabled) {
+    box-shadow: 0 14px 32px -6px rgba(212, 255, 93, 0.55);
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+}
 
-    .btn-sitin-submit:active:not(:disabled) {
-        transform: scale(0.98);
-    }
+.btn-sitin-submit:active:not(:disabled) {
+    transform: scale(0.98);
+}
 
-    .btn-sitin-submit:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-        box-shadow: none;
-    }
+.btn-sitin-submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
 
 /* ── Accent Bar ── */
 .sitin-accent-bar {
@@ -305,25 +320,25 @@ select.sitin-input {
     display: flex;
 }
 
-    .sitin-accent-bar div:nth-child(1) {
-        flex: 1;
-        background: #bdf33c;
-    }
+.sitin-accent-bar div:nth-child(1) {
+    flex: 1;
+    background: #bdf33c;
+}
 
-    .sitin-accent-bar div:nth-child(2) {
-        flex: 1;
-        background: #0f2323;
-    }
+.sitin-accent-bar div:nth-child(2) {
+    flex: 1;
+    background: #0f2323;
+}
 
-    .sitin-accent-bar div:nth-child(3) {
-        flex: 1;
-        background: rgba(189, 243, 60, 0.5);
-    }
+.sitin-accent-bar div:nth-child(3) {
+    flex: 1;
+    background: rgba(189, 243, 60, 0.5);
+}
 
-    .sitin-accent-bar div:nth-child(4) {
-        flex: 1;
-        background: rgba(15, 35, 35, 0.75);
-    }
+.sitin-accent-bar div:nth-child(4) {
+    flex: 1;
+    background: rgba(15, 35, 35, 0.75);
+}
 
 /* ── Animation ── */
 @keyframes fadeSlideIn {
@@ -337,6 +352,7 @@ select.sitin-input {
         transform: translateY(0);
     }
 }
+
 /* Suggestion Dropdown Styling */
 .suggestions-dropdown {
     position: absolute;
