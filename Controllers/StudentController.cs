@@ -213,15 +213,19 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditProfile(StudentProfileViewModel model)
         {
-            if (!ModelState.IsValid) return View(model);
-
             var student = await _userManager.GetUserAsync(User);
             if (student == null) return RedirectToAction("Login", "Account");
+
+            if (!ModelState.IsValid)
+            {
+                model.CurrentProfilePicture = student.ProfilePicture;
+                return View(model);
+            }
 
             if (!await _userManager.CheckPasswordAsync(student, model.CurrentPassword))
             {
                 ModelState.AddModelError(nameof(model.CurrentPassword), "Current password is incorrect.");
-                model.CurrentProfilePicture = student.ProfilePicture;
+                model.CurrentProfilePicture = student.ProfilePicture; // Maintain the image
                 return View(model);
             }
 
@@ -239,13 +243,17 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (model.ProfilePicture != null && model.ProfilePicture.Length > 0)
             {
                 var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "profiles");
-                Directory.CreateDirectory(uploadsPath);
-                var extension = Path.GetExtension(model.ProfilePicture.FileName);
+                if (!Directory.Exists(uploadsPath)) Directory.CreateDirectory(uploadsPath);
+
+                var extension = Path.GetExtension(model.ProfilePicture.FileName).ToLower();
+                // Use a unique filename (Student ID + extension)
                 var fileName = $"{student.Id}{extension}";
                 var filePath = Path.Combine(uploadsPath, fileName);
 
-                await using var stream = new FileStream(filePath, FileMode.Create);
-                await model.ProfilePicture.CopyToAsync(stream);
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await model.ProfilePicture.CopyToAsync(stream);
+                }
                 student.ProfilePicture = $"/uploads/profiles/{fileName}";
             }
 

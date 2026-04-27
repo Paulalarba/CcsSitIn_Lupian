@@ -361,7 +361,6 @@ C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\ALARBA_SITIN_SYSTEM.genruntimeconfig.cache
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\ref\ALARBA_SITIN_SYSTEM.dll
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\fjggr8qn65-{0}-l81n5nzrb6-l81n5nzrb6.gz
-C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\gdaiaax4i4-{0}-dy0891trds-dy0891trds.gz
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\0aelsgtt6k-{0}-yyupmb16j7-yyupmb16j7.gz
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\beajyk9dcz-{0}-002k8avdae-002k8avdae.gz
@@ -373,3 +372,4 @@ C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\pvdjlkwutt-{0}-z4jolu4ozr-z4jolu4ozr.gz
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\g5ctr8p1zc-{0}-07velq3io5-07velq3io5.gz
 C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\compressed\w42v3uzt8y-{0}-x2q908mljh-x2q908mljh.gz
+C:\Users\alarb\OneDrive\Desktop\PROJECTS\MVC PROJECTS\SitInProject\ALARBA_SITIN_SYSTEM\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

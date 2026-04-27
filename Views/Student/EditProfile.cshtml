@@ -49,7 +49,9 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" asp-for="Id" />
                             <input type="hidden" asp-for="IdNumber" />
-                            <input type="file" id="profilePictureInput" name="ProfilePicture" accept="image/*" style="display:none;" />
+                            <input type="hidden" asp-for="CurrentProfilePicture" />
+
+                            <input type="file" id="profilePictureInput" asp-for="ProfilePicture" accept="image/*" style="display:none;" />
 
                             <div class="form-section">Personal Details</div>
                             <div class="row g-3">
