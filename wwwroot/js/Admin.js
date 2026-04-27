@@ -208,57 +208,67 @@ function resetLookup() {
     if (studentNameInput) studentNameInput.value = '';
 }
 
+// 1. Move the lookup logic into a standalone function so it can be called from anywhere
+async function performStudentLookup(id) {
+    if (id.length < 4) {
+        resetLookup();
+        return;
+    }
+
+    document.getElementById('idSpinner').classList.add('visible');
+
+    try {
+        const res = await fetch(`/Admin/LookupStudent?idNumber=${encodeURIComponent(id)}`);
+        const data = await res.json();
+        document.getElementById('idSpinner').classList.remove('visible');
+
+        if (data.found) {
+            document.getElementById('studentName').textContent = data.fullName;
+            document.getElementById('studentCourse').textContent = `${data.course} — Year ${data.yearLevel}`;
+            document.getElementById('studentFullNameInput').value = data.fullName;
+            document.getElementById('studentFoundCard').classList.add('visible');
+            document.getElementById('studentNotFound').classList.remove('visible');
+
+            const s = data.remainingSessions;
+            document.getElementById('sessionsCount').textContent = `${s} Session${s !== 1 ? 's' : ''}`;
+
+            if (s <= 5) {
+                document.getElementById('sessionsBox').classList.add('sessions-low');
+                document.getElementById('sessionsCount').classList.add('low');
+            } else {
+                document.getElementById('sessionsBox').classList.remove('sessions-low');
+                document.getElementById('sessionsCount').classList.remove('low');
+            }
+            document.getElementById('submitBtn').disabled = s <= 0;
+        } else {
+            document.getElementById('studentNotFound').classList.add('visible');
+            document.getElementById('studentFoundCard').classList.remove('visible');
+            document.getElementById('submitBtn').disabled = true;
+            if (document.getElementById('studentFullNameInput')) {
+                document.getElementById('studentFullNameInput').value = '';
+            }
+        }
+    } catch (e) {
+        document.getElementById('idSpinner').classList.remove('visible');
+    }
+}
+
+// 2. Update the Event Listener
 if (idInput) {
+    // Handle typing
     idInput.addEventListener('input', function () {
         clearTimeout(lookupTimer);
-        resetLookup();
-
-        const id = this.value.trim();
-        if (id.length < 4) return;
-
-        idSpinner.classList.add('visible');
-
-        lookupTimer = setTimeout(async () => {
-            try {
-                const res = await fetch(`/Admin/LookupStudent?idNumber=${encodeURIComponent(id)}`);
-                const data = await res.json();
-                idSpinner.classList.remove('visible');
-
-                if (data.found) {
-                    // Populate BOTH the card AND the new form field
-                    studentNameDisp.textContent = data.fullName;
-                    studentCourse.textContent = `${data.course} — Year ${data.yearLevel}`;
-                    studentNameInput.value = data.fullName;                    // ← THIS IS THE KEY LINE
-
-                    studentFound.classList.add('visible');
-                    studentNotFound.classList.remove('visible');
-
-                    const s = data.remainingSessions;
-                    sessionsCount.textContent = `${s} Session${s !== 1 ? 's' : ''}`;
-
-                    if (s <= 5) {
-                        sessionsBox.classList.add('sessions-low');
-                        sessionsCount.classList.add('low');
-                    } else {
-                        sessionsBox.classList.remove('sessions-low');
-                        sessionsCount.classList.remove('low');
-                    }
-
-                    submitBtn.disabled = s <= 0;
-
-                } else {
-                    studentNotFound.classList.add('visible');
-                    studentFound.classList.remove('visible');
-                    submitBtn.disabled = true;
-                    if (studentNameInput) studentNameInput.value = '';   // clear on not found
-                }
-            } catch (e) {
-                idSpinner.classList.remove('visible');
-                if (studentNameInput) studentNameInput.value = '';
-            }
+        lookupTimer = setTimeout(() => {
+            performStudentLookup(this.value.trim());
         }, 400);
     });
+
+    // NEW: Handle page load (if ID is already present)
+    if (idInput.value.trim().length >= 4) {
+        performStudentLookup(idInput.value.trim());
+    }
 }
+
 
 // Optional: Clear everything on page load (in case of back/refresh)
 window.addEventListener('load', () => {

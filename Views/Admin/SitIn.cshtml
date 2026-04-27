@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "Student Sit-In";
     Layout = null;
+    var activeSessions = Model.ActiveSessions ?? new List<ALARBA_SITIN_SYSTEM.Models.SitInSession>();
+    var pastSessions = Model.PastSessions ?? new List<ALARBA_SITIN_SYSTEM.Models.SitInSession>();
 }
 
 <!DOCTYPE html>
@@ -25,31 +27,33 @@
 
     <div class="container-xl py-5">
         <div class="row g-4">
-            
             <!-- LEFT COLUMN: The Sit-In Form -->
             <div class="col-12 col-lg-5">
                 <div class="sitin-modal animate-fade-in">
                     <div class="sitin-modal-header d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="sitin-modal-icon">
-                                <span class="material-symbols-outlined">login</span>
-                            </div>
+                            <div class="sitin-modal-icon"><span class="material-symbols-outlined">login</span></div>
                             <div>
                                 <p class="sitin-modal-title mb-0">Student Sit-in</p>
                                 <p class="sitin-modal-subtitle mb-0">Register laboratory session entry</p>
                             </div>
                         </div>
-                        <a asp-action="Index" asp-controller="Admin" class="btn-close-modal">
-                            <span class="material-symbols-outlined">close</span>
-                        </a>
+                        <a asp-action="Index" asp-controller="Admin" class="btn-close-modal"><span class="material-symbols-outlined">close</span></a>
                     </div>
 
                     <div class="sitin-modal-body">
-                        @if (!ViewData.ModelState.IsValid)
+                        @if (TempData["ErrorMessage"] != null)
                         {
-                            <div class="alert-error-toast d-flex align-items-center gap-2 mb-4" role="alert">
-                                <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
-                                <span>@ViewData.ModelState.Values.SelectMany(v => v.Errors).FirstOrDefault()?.ErrorMessage</span>
+                            <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+                                <span class="material-symbols-outlined">error</span>
+                                <span>@TempData["ErrorMessage"]</span>
+                            </div>
+                        }
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success d-flex align-items-center gap-2 mb-4">
+                                <span class="material-symbols-outlined">check_circle</span>
+                                <span>@TempData["SuccessMessage"]</span>
                             </div>
                         }
 
@@ -65,7 +69,6 @@
                                             <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
                                         </div>
                                     </div>
-                                    <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
                                 </div>
 
                                 <div class="form-group">
@@ -78,19 +81,16 @@
 
                                 <div class="status-container">
                                     <div class="student-info-card d-none" id="studentFoundCard">
-                                        <div class="student-info-avatar">
-                                            <span class="material-symbols-outlined" style="color:#bdf33c;">person</span>
-                                        </div>
+                                        <div class="student-info-avatar"><span class="material-symbols-outlined" style="color:#bdf33c;">person</span></div>
                                         <div>
                                             <p class="mb-0 fw-bold text-dark" id="studentName">—</p>
                                             <p class="mb-0 text-muted small" id="studentCourse">—</p>
                                         </div>
                                         <span class="ms-auto badge-found">Found ✓</span>
                                     </div>
-
                                     <div class="student-not-found d-none" id="studentNotFound">
                                         <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
-                                        <span class="text-danger small fw-medium">No student found with this ID number.</span>
+                                        <span class="text-danger small fw-medium">No student found.</span>
                                     </div>
                                 </div>
 
@@ -107,7 +107,6 @@
                                                 <option value="MAC Lab">MAC Lab</option>
                                             </select>
                                         </div>
-                                        <span asp-validation-for="Lab" class="text-danger small mt-1 d-block"></span>
                                     </div>
                                     <div class="col-12 col-sm-6">
                                         <label class="sitin-field-label">Programming Language</label>
@@ -126,13 +125,12 @@
                                                 <option value="Other">Other</option>
                                             </select>
                                         </div>
-                                        <span asp-validation-for="LanguageUsed" class="text-danger small mt-1 d-block"></span>
                                     </div>
                                 </div>
 
                                 <div class="sessions-info-box" id="sessionsBox">
                                     <div class="d-flex align-items-center gap-2">
-                                        <span class="material-symbols-outlined" style="color:rgba(15,35,35,0.5);">schedule</span>
+                                        <span class="material-symbols-outlined">schedule</span>
                                         <span class="text-muted small fw-medium">Remaining Sessions</span>
                                     </div>
                                     <span class="sessions-count" id="sessionsCount">— Sessions</span>
@@ -142,56 +140,39 @@
                             <div class="d-flex gap-3 mt-4">
                                 <a asp-action="Index" asp-controller="Admin" class="btn-sitin-cancel px-4">Cancel</a>
                                 <button type="submit" class="btn-sitin-submit flex-grow-1" id="submitBtn" disabled>
-                                    <span class="material-symbols-outlined">check_circle</span>
-                                    Sit In Student
+                                    <span class="material-symbols-outlined">check_circle</span> Sit In Student
                                 </button>
                             </div>
                         </form>
-                    </div>
-                    <div class="sitin-accent-bar">
-                        <div></div><div></div><div></div><div></div>
                     </div>
                 </div>
             </div>
 
             <!-- RIGHT COLUMN: Session Management -->
             <div class="col-12 col-lg-7">
-                
                 <!-- ACTIVE SESSIONS -->
                 <div class="dash-card mb-4 animate-fade-in">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h2 class="section-title mb-0">Active Sessions</h2>
-                        <span class="badge bg-success">@Model.ActiveSessions.Count</span>
+                        <span class="badge bg-success">@activeSessions.Count</span>
                     </div>
                     <div class="table-responsive">
                         <table class="table dash-table mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Student</th>
-                                    <th>Lab</th>
-                                    <th>Time In</th>
-                                    <th class="text-end">Action</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Student</th><th>Lab</th><th>Time In</th><th class="text-end">Action</th></tr></thead>
                             <tbody>
-                                @if (Model.ActiveSessions.Any())
+                                @if (activeSessions.Any())
                                 {
-                                    @foreach (var session in Model.ActiveSessions)
+                                    @foreach (var session in activeSessions)
                                     {
                                         <tr>
-                                            <td>
-                                                <div class="fw-semibold">@session.Student?.FullName</div>
-                                                <div class="small text-muted">@session.Student?.IdNumber</div>
-                                            </td>
+                                            <td><div class="fw-semibold">@session.Student?.FullName</div><div class="small text-muted">@session.Student?.IdNumber</div></td>
                                             <td>@session.LabName</td>
                                             <td>@session.TimeIn.ToLocalTime().ToString("hh:mm tt")</td>
                                             <td class="text-end">
                                                 <form asp-action="EndSession" asp-controller="Admin" method="post" class="d-inline">
                                                     @Html.AntiForgeryToken()
                                                     <input type="hidden" name="id" value="@session.Id" />
-                                                    <button type="submit" class="btn-table-action btn-delete" style="font-size:0.7rem;">
-                                                        End Session
-                                                    </button>
+                                                    <button type="submit" class="btn-table-action btn-delete" style="font-size:0.7rem;">End Session</button>
                                                 </form>
                                             </td>
                                         </tr>
@@ -199,51 +180,35 @@
                                 }
                                 else
                                 {
-                                    <tr>
-                                        <td colspan="4" class="text-center text-muted py-3">No students currently in the lab.</td>
-                                    </tr>
+                                    <tr><td colspan="4" class="text-center text-muted py-3">No students currently in the lab.</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- PAST SESSIONS / HISTORY -->
-                <div class="dash-card animate-fade-in" style="animation-delay: 0.2s;">
+                <!-- PAST SESSIONS -->
+                <div class="dash-card animate-fade-in">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h2 class="section-title mb-0">Recent History</h2>
                         <span class="badge bg-secondary">Completed</span>
                     </div>
                     <div class="table-responsive">
                         <table class="table dash-table mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Student</th>
-                                    <th>Lab</th>
-                                    <th>Time In</th>
-                                    <th class="text-end">Status</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Student</th><th>Lab</th><th>Time In</th><th class="text-end">Status</th></tr></thead>
                             <tbody>
-                                @if (Model.PastSessions.Any())
+                                @if (pastSessions.Any())
                                 {
-                                    @foreach (var session in Model.PastSessions)
+                                    @foreach (var session in pastSessions)
                                     {
                                         <tr>
-                                            <td>
-                                                <div class="fw-semibold">@session.Student?.FullName</div>
-                                                <div class="small text-muted">@session.Student?.IdNumber</div>
-                                            </td>
+                                            <td><div class="fw-semibold">@session.Student?.FullName</div><div class="small text-muted">@session.Student?.IdNumber</div></td>
                                             <td>@session.LabName</td>
                                             <td>@session.TimeIn.ToLocalTime().ToString("MMM dd, hh:mm tt")</td>
                                             <td class="text-end">
                                                 @if (!session.IsRewardEvaluated)
                                                 {
-                                                    <!-- EVALUATION BUTTON -->
-                                                    <button type="button" class="btn-table-action btn-edit"
-                                                            onclick="openEvalModal('@session.Id', '@session.StudentId', '@session.Student?.FullName')">
-                                                        Evaluate
-                                                    </button>
+                                                    <button type="button" class="btn-table-action btn-edit" onclick="openEvalModal('@session.Id', '@session.StudentId', '@session.Student?.FullName')">Evaluate</button>
                                                 }
                                                 else
                                                 {
@@ -255,16 +220,12 @@
                                 }
                                 else
                                 {
-                                    <tr class="text-center text-muted py-3">
-                                        <td colspan="4">No past records available.</td>
-                                    </tr>
+                                    <tr><td colspan="4" class="text-center text-muted py-3">No past records available.</td></tr>
                                 }
                             </tbody>
                         </table>
                     </div>
                 </div>
-
-
             </div>
         </div>
     </div>
@@ -306,6 +267,7 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="evalModal" tabindex="-1" aria-hidden="true">...</div>
 
     <script>
         function openEvalModal(sessionId, studentId, studentName) {

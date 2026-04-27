@@ -13,7 +13,6 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
     public class AdminController : Controller
     {
         private const int SessionsPerRewardPoint = 30;
-
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ReportExportService _reportExportService;
@@ -251,60 +250,48 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         [HttpGet]
         public async Task<IActionResult> SitIn()
         {
-            ViewBag.StudentOptions = await BuildStudentDirectoryQuery()
-                .OrderBy(item => item.FullName)
-                .ToListAsync();
+            var model = new SitInViewModel();
 
-            return View(new SitInViewModel()); 
+            // FIX: Populate the tables immediately on page load
+            await PopulateSessionData(model);
+
+            return View(model);
         }
 
         [HttpGet]
         public async Task<IActionResult> LookupStudent(string idNumber)
         {
-            if (string.IsNullOrWhiteSpace(idNumber))
-            {
-                return Json(new { found = false });
-            }
-
-            var student = await _userManager.Users
-                .FirstOrDefaultAsync(item => item.IdNumber == idNumber.Trim());
-
-            if (student == null)
-            {
-                return Json(new { found = false });
-            }
-
+            if (string.IsNullOrWhiteSpace(idNumber)) return Json(new { found = false });
+            var student = await _userManager.Users.FirstOrDefaultAsync(item => item.IdNumber == idNumber.Trim());
+            if (student == null) return Json(new { found = false });
             NormalizeStudentSessionState(student);
-
-            return Json(new
-            {
-                found = true,
-                studentId = student.Id,
-                fullName = student.FullName,
-                course = student.Course,
-                yearLevel = student.YearLevel,
-                remainingSessions = student.RemainingSessions
-            });
+            return Json(new { found = true, studentId = student.Id, fullName = student.FullName, course = student.Course, yearLevel = student.YearLevel, remainingSessions = student.RemainingSessions });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SitIn(SitInViewModel model)
         {
+            // 1. Validation check
             if (!ModelState.IsValid)
             {
-                TempData["ErrorMessage"] = "Complete the sit-in form before starting a session.";
-                return RedirectToAction(nameof(SitIn));
+                TempData["ErrorMessage"] = "Please complete all required fields.";
+                await PopulateSessionData(model);
+                return View(model);
             }
 
+            // 2. Student existence check
             var student = await _userManager.Users
                 .FirstOrDefaultAsync(item => item.IdNumber == model.IdNumber.Trim());
+
             if (student == null)
             {
-                TempData["ErrorMessage"] = "No student was found for the supplied ID number.";
-                return RedirectToAction(nameof(SitIn));
+                TempData["ErrorMessage"] = "No student was found with the supplied ID number.";
+                await PopulateSessionData(model);
+                return View(model);
             }
 
+            // 3. Success -> Hand off to session creation
             return await StartSession(new SessionActionViewModel
             {
                 StudentId = student.Id,
@@ -314,22 +301,33 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             });
         }
 
+        // HELPER METHOD: This ensures the right-hand tables (Active/Past) 
+        // are always loaded when returning to the SitIn view.
+        private async Task PopulateSessionData(SitInViewModel model)
+        {
+            model.ActiveSessions = await _db.SitInSessions
+                .Include(s => s.Student)
+                .Where(s => s.Status == "Active")
+                .OrderByDescending(s => s.TimeIn)
+                .ToListAsync();
+
+            model.PastSessions = await _db.SitInSessions
+                .Include(s => s.Student)
+                .Where(s => s.Status == "Completed")
+                .OrderByDescending(s => s.TimeIn)
+                .Take(10) // Limit to recent 10 for performance
+                .ToListAsync();
+        }
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> StartSession(SessionActionViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                TempData["ErrorMessage"] = "Select a student, lab, and purpose before starting the session.";
-                return RedirectToAction(nameof(SitIn));
-            }
-
             var student = await _userManager.FindByIdAsync(model.StudentId);
             var admin = await _userManager.GetUserAsync(User);
-            if (student == null || admin == null)
-            {
-                return NotFound();
-            }
+
+            if (student == null || admin == null) return NotFound();
 
             NormalizeStudentSessionState(student);
 
@@ -349,11 +347,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             var session = new SitInSession
             {
                 StudentId = student.Id,
-                ReservationId = model.ReservationId,
                 LabName = model.LabName,
                 Purpose = model.Purpose,
                 LanguageUsed = model.LanguageUsed,
-                Notes = model.Notes,
                 Status = "Active",
                 TimeIn = DateTime.UtcNow,
                 ApprovedAt = DateTime.UtcNow,
@@ -365,20 +361,10 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             _db.SitInSessions.Add(session);
             await _db.SaveChangesAsync();
 
-            if (model.ReservationId.HasValue)
-            {
-                var reservation = await _db.Reservations.FindAsync(model.ReservationId.Value);
-                if (reservation != null)
-                {
-                    reservation.Status = "InProgress";
-                    reservation.SitInSessionId = session.Id;
-                }
-            }
-
-            await AddNotificationAsync(student.Id, "Sit-in started", $"Your session in {model.LabName} has been started by the laboratory admin.", "Info");
+            await AddNotificationAsync(student.Id, "Sit-in started", $"Your session in {model.LabName} has been started.", "Info");
             await _db.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Sit-in session started.";
+            TempData["SuccessMessage"] = "Sit-in session started successfully.";
             return RedirectToAction(nameof(SitIn));
         }
 
@@ -387,40 +373,13 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         public async Task<IActionResult> EndSession(int id)
         {
             var session = await _db.SitInSessions.Include(item => item.Student).FirstOrDefaultAsync(item => item.Id == id);
-            if (session == null || session.Student == null)
-            {
-                return NotFound();
-            }
-
-            if (session.Status != "Active")
-            {
-                TempData["ErrorMessage"] = "Only active sessions can be ended.";
-                return RedirectToAction(nameof(SitIn));
-            }
+            if (session == null) return NotFound();
 
             session.TimeOut = DateTime.UtcNow;
             session.Status = "Completed";
-            session.PointsAwarded = 0;
 
-            if (session.ReservationId.HasValue)
-            {
-                var reservation = await _db.Reservations.FindAsync(session.ReservationId.Value);
-                if (reservation != null)
-                {
-                    reservation.Status = "Completed";
-                    reservation.ReviewedAt = DateTime.UtcNow;
-                    reservation.ReviewRemarks = "Session completed.";
-                }
-            }
-
-            await AddNotificationAsync(
-                session.StudentId,
-                "Sit-in completed",
-                $"Your sit-in in {session.LabName} has been closed. Reward evaluation is pending.",
-                "Info");
             await _db.SaveChangesAsync();
-
-            TempData["SuccessMessage"] = "Session ended. You can now evaluate the session for rewards.";
+            TempData["SuccessMessage"] = "Session ended.";
             return RedirectToAction(nameof(SitIn));
         }
 
@@ -552,7 +511,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             TempData["SuccessMessage"] = model.HasViolation
                 ? "Session evaluated with violations. No points were awarded."
                 : "Reward granted and converted into additional sessions.";
-            return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
+            return RedirectToAction("SitIn");
         }
 
         [HttpGet]
@@ -673,25 +632,15 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         private async Task AddNotificationAsync(string userId, string title, string message, string type)
         {
-            _db.Notifications.Add(new NotificationItem
-            {
-                UserId = userId,
-                Title = title,
-                Message = message,
-                Type = type,
-                CreatedAt = DateTime.UtcNow
-            });
-
-            await Task.CompletedTask;
+            _db.Notifications.Add(new NotificationItem { UserId = userId, Title = title, Message = message, Type = type, CreatedAt = DateTime.UtcNow });
+            await _db.SaveChangesAsync();
         }
 
         private static void NormalizeStudentSessionState(ApplicationUser student)
         {
-            if (student.TotalSessions <= 0)
             {
-                student.TotalSessions = Math.Max(
-                    ApplicationUser.DefaultSessionAllocation,
-                    student.RemainingSessions + student.TotalSessionsUsed);
+                if (student.TotalSessions <= 0) student.TotalSessions = ApplicationUser.DefaultSessionAllocation;
+                if (student.RemainingSessions < 0) student.RemainingSessions = 0;
             }
 
             if (student.RewardPoints < student.Points)
