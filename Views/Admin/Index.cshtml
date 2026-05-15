@@ -11,8 +11,10 @@
         "#14B8A6",
         "#F97316",
         "#8B5CF6",
-        "#0F172A",
-        "#F43F5E"
+        "#EC4899",
+        "#F43F5E",
+        "#06B6D4",
+        "#A3E635"
     };
 }
 
@@ -28,6 +30,7 @@
             <div class="alert alert-danger mb-4">@TempData["ErrorMessage"]</div>
         }
 
+        @* Stat cards — values come from DB via BuildDashboardStatsAsync() and refresh every 30s via AJAX *@
         <div class="dashboard-stat-grid mb-4">
             @foreach (var stat in Model.Stats)
             {
@@ -47,36 +50,46 @@
                             <h2 class="section-title mb-1">Analytics</h2>
                             <p class="analytics-copy mb-0">Real-time insights on student activity and programming language trends.</p>
                         </div>
-                        <a asp-action="Reports" asp-controller="Admin" class="analytics-link">
-                            <span class="material-symbols-outlined">bar_chart</span>
-                            <span>Open reports</span>
-                        </a>
+                        <div class="d-flex align-items-center gap-3">
+                            <span id="refreshTimer" style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap;">
+                                Next refresh in <strong id="refreshCountdown">30</strong>s
+                            </span>
+                            <a asp-action="Reports" asp-controller="Admin" class="analytics-link">
+                                <span class="material-symbols-outlined">bar_chart</span>
+                                <span>Open reports</span>
+                            </a>
+                        </div>
                     </div>
 
                     <div class="analytics-grid">
-                        @* Keep the Activity Trend as it is essential *@
-                        <article class="analytics-card analytics-card-wide">
-                            <div class="analytics-card-head">
-                                <div>
-                                    <h3 class="subsection-title mb-1">7-day activity trend</h3>
-                                    <p class="analytics-card-copy mb-0">Sessions, reservations, and reward grants update automatically.</p>
-                                </div>
-                            </div>
-                            <div class="analytics-canvas-wrap analytics-canvas-tall">
-                                <canvas id="activityTrendChart"></canvas>
-                            </div>
-                        </article>
 
-                        @* Language Usage Pie Chart — real-time *@
+                        @* Language Usage Pie Chart — real DB data, auto-refreshes *@
                         <article class="analytics-card analytics-card-wide">
                             <div class="analytics-card-head">
                                 <div>
-                                    <h3 class="subsection-title mb-1">Language Usage by Students</h3>
-                                    <p class="analytics-card-copy mb-0">Programming languages chosen by students during sit-in sessions — updates in real time.</p>
+                                    <h3 class="subsection-title mb-1">
+                                        Language Usage by Students
+                                        <span id="mostUsedLangBadge"
+                                              style="display:none;margin-left:0.5rem;font-size:0.72rem;
+                                                     background:var(--accent,#BDF33C);color:#0f172a;
+                                                     border-radius:999px;padding:2px 10px;font-weight:600;vertical-align:middle;">
+                                        </span>
+                                    </h3>
+                                    <p class="analytics-card-copy mb-0">
+                                        Programming languages chosen during sit-in sessions — updates automatically.
+                                    </p>
                                 </div>
                             </div>
-                            <div class="analytics-canvas-wrap" style="max-width:480px;margin:0 auto;">
-                                <canvas id="languageUsageChart"></canvas>
+                            <div style="position:relative;max-width:480px;margin:0 auto;">
+                                <canvas id="languageUsageChart" style="min-height:220px;"></canvas>
+                                @* Empty-state overlay — shown when no session language data exists *@
+                                <div id="langChartEmpty"
+                                     style="display:none;position:absolute;inset:0;flex-direction:column;
+                                            align-items:center;justify-content:center;gap:6px;
+                                            color:var(--text-muted,#64748b);font-size:0.85rem;">
+                                    <span class="material-symbols-outlined" style="font-size:2.5rem;opacity:0.35;">pie_chart</span>
+                                    <span>No language data yet — start a sit-in session to see the chart.</span>
+                                </div>
                             </div>
                         </article>
                     </div>
@@ -220,148 +233,164 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script>
         (() => {
-        const analyticsEndpoint = '@Url.Action("DashboardAnalytics", "Admin")';
-        const palette = @Html.Raw(JsonSerializer.Serialize(chartPalette));
-        const initialAnalytics = @Html.Raw(analyticsJson);
-        const chartTextColor = () => getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#64748b';
-        const chartBorderColor = () => getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#e2e8f0';
-        const statCards = Array.from(document.querySelectorAll('[data-stat-title]'));
-        const charts = {};
+            const REFRESH_INTERVAL_MS = 30000; // 30 seconds — adjust as needed
+            const analyticsEndpoint = '@Url.Action("DashboardAnalytics", "Admin")';
+            const palette           = @Html.Raw(JsonSerializer.Serialize(chartPalette));
+            const initialAnalytics  = @Html.Raw(analyticsJson);
 
-        function buildBaseOptions() {
-        return {
-        responsive: true,
-        maintainAspectRatio: false,
-        // Disable animations for the initial load to make it feel snappier
-        animation: { duration: 800 },
-        plugins: {
-        legend: {
-        labels: {
-        color: chartTextColor(),
-        usePointStyle: true,
-        pointStyle: 'circle'
-        }
-        }
-        }
-        };
-        }
+            const statCards = Array.from(document.querySelectorAll('[data-stat-title]'));
+            const charts    = {};
 
-        function makeActivityChart(data) {
-        const ctx = document.getElementById('activityTrendChart');
-        charts.activity = new Chart(ctx, {
-        type: 'line',
-        data: {
-        labels: data.trendLabels,
-        datasets: [
-        {
-        label: 'Sessions',
-        data: data.sessionsTrend,
-        borderColor: palette[0],
-        backgroundColor: 'rgba(189, 243, 60, 0.18)',
-        borderWidth: 3,
-        tension: 0.35,
-        fill: true,
-        pointRadius: 2
-        },
-        {
-        label: 'Reservations',
-        data: data.reservationsTrend,
-        borderColor: palette[1],
-        backgroundColor: 'rgba(20, 184, 166, 0.12)',
-        borderWidth: 2,
-        tension: 0.35,
-        pointRadius: 2
-        },
-        {
-        label: 'Rewards',
-        data: data.rewardsTrend,
-        borderColor: palette[2],
-        backgroundColor: 'rgba(249, 115, 22, 0.12)',
-        borderWidth: 2,
-        tension: 0.35,
-        pointRadius: 2
-        }
-        ]
-        },
-        options: {
-        ...buildBaseOptions(),
-        scales: {
-        x: { grid: { display: false }, ticks: { color: chartTextColor() } },
-        y: { beginAtZero: true, grid: { color: chartBorderColor() }, ticks: { color: chartTextColor(), precision: 0 } }
-        }
-        }
-        });
-        }
+            // Cycle palette for any number of slices
+            const colorsFor = (n) => Array.from({ length: n }, (_, i) => palette[i % palette.length]);
 
-        function makeLanguageChart(data) {
-        const ctx = document.getElementById('languageUsageChart');
-        charts.language = new Chart(ctx, {
-        type: 'pie',
-        data: {
-        labels: data.languageLabels,
-        datasets: [{
-        data: data.languageCounts,
-        backgroundColor: palette,
-        borderColor: '#1e293b',
-        borderWidth: 2
-        }]
-        },
-        options: {
-        ...buildBaseOptions(),
-        plugins: {
-        ...buildBaseOptions().plugins,
-        legend: { position: 'right' }
-        }
-        }
-        });
-        }
+            // ── Base chart options ──────────────────────────────────────────────
+            function baseOpts() {
+                return {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 800, easing: 'easeInOutQuart' },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#64748b',
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 14,
+                                font: { size: 13 }
+                            }
+                        }
+                    }
+                };
+            }
 
-        function applyStats(stats) {
-        statCards.forEach(card => {
-        const title = card.dataset.statTitle;
-        const stat = stats.find(item => item.title === title || item.Title === title);
-        if (!stat) return;
-        const valueNode = card.querySelector('.dashboard-stat-value');
-        const subtitleNode = card.querySelector('.dashboard-stat-subtitle');
-        if (valueNode) valueNode.textContent = stat.value ?? stat.Value ?? '';
-        if (subtitleNode) subtitleNode.textContent = stat.subtitle ?? stat.Subtitle ?? '';
-        });
-        }
+            // ── Language Pie Chart ─────────────────────────────────────────────
+            function hasLangData(data) {
+                return data.languageLabels?.length > 0 && data.languageCounts?.some(v => v > 0);
+            }
 
-        function applyAnalytics(data) {
-        // UPDATE WITHOUT ANIMATION: This is the secret to speed.
-        // 'none' tells Chart.js to just swap the data without sliding/growing bars.
-        charts.activity.data.labels = data.trendLabels;
-        charts.activity.data.datasets[0].data = data.sessionsTrend;
-        charts.activity.data.datasets[1].data = data.reservationsTrend;
-        charts.activity.data.datasets[2].data = data.rewardsTrend;
-        charts.activity.update('none');
+            function toggleLangEmpty(isEmpty) {
+                const emptyEl  = document.getElementById('langChartEmpty');
+                const canvasEl = document.getElementById('languageUsageChart');
+                if (emptyEl)  emptyEl.style.display  = isEmpty ? 'flex'  : 'none';
+                if (canvasEl) canvasEl.style.display  = isEmpty ? 'none'  : 'block';
+            }
 
-        charts.language.data.labels = data.languageLabels;
-        charts.language.data.datasets[0].data = data.languageCounts;
-        charts.language.update('none');
-        }
+            function updateMostUsedBadge(data) {
+                const badge = document.getElementById('mostUsedLangBadge');
+                if (!badge) return;
+                if (hasLangData(data) && data.mostUsedLanguage && data.mostUsedLanguage !== 'None') {
+                    badge.textContent  = '🏆 ' + data.mostUsedLanguage;
+                    badge.style.display = 'inline-flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
 
-        async function refreshDashboard() {
-        try {
-        const response = await fetch(analyticsEndpoint, {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        });
-        if (!response.ok) return;
-        const payload = await response.json();
-        applyStats(payload.stats || []);
-        applyAnalytics(payload.analytics || initialAnalytics);
-        } catch (error) {
-        console.error('Analytics refresh failed', error);
-        }
-        }
+            function makeLanguageChart(data) {
+                const ctx      = document.getElementById('languageUsageChart');
+                const noData   = !hasLangData(data);
 
-        document.addEventListener('DOMContentLoaded', () => {
-        makeActivityChart(initialAnalytics);
-        makeLanguageChart(initialAnalytics);
-        // Increased to 60 seconds to reduce server load and browser lag
-        setInterval(refreshDashboard, 60000);
-        });
+                toggleLangEmpty(noData);
+                updateMostUsedBadge(data);
+
+                charts.language = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels:   noData ? ['No sessions recorded yet'] : data.languageLabels,
+                        datasets: [{
+                            data:            noData ? [1]                    : data.languageCounts,
+                            backgroundColor: noData ? ['#334155']            : colorsFor(data.languageLabels.length),
+                            borderColor:     '#1e293b',
+                            borderWidth:     2,
+                            hoverOffset:     6
+                        }]
+                    },
+                    options: {
+                        ...baseOpts(),
+                        plugins: {
+                            ...baseOpts().plugins,
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#64748b',
+                                    usePointStyle: true,
+                                    pointStyle: 'circle',
+                                    padding: 14,
+                                    font: { size: 13 }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        if (noData) return ' No data yet';
+                                        const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                        const pct   = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                                        return ` ${ctx.label}: ${ctx.parsed} session${ctx.parsed !== 1 ? 's' : ''} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // ── AJAX refresh: update charts + stat cards ───────────────────────
+            function applyAnalytics(data) {
+                // Language pie — full update including colors (critical for new languages)
+                const noData = !hasLangData(data);
+                toggleLangEmpty(noData);
+                charts.language.data.labels                          = noData ? ['No sessions recorded yet'] : data.languageLabels;
+                charts.language.data.datasets[0].data                = noData ? [1]       : data.languageCounts;
+                charts.language.data.datasets[0].backgroundColor     = noData ? ['#334155']: colorsFor(data.languageLabels.length);
+                charts.language.update();          // animated — new slices visible
+
+                updateMostUsedBadge(data);
+            }
+
+            function applyStats(stats) {
+                statCards.forEach(card => {
+                    const title = card.dataset.statTitle;
+                    const stat  = stats.find(s => (s.title ?? s.Title) === title);
+                    if (!stat) return;
+                    const val  = card.querySelector('.dashboard-stat-value');
+                    const sub  = card.querySelector('.dashboard-stat-subtitle');
+                    if (val) val.textContent = stat.value ?? stat.Value ?? '';
+                    if (sub) sub.textContent = stat.subtitle ?? stat.Subtitle ?? '';
+                });
+            }
+
+            async function refreshDashboard() {
+                try {
+                    const res = await fetch(analyticsEndpoint, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (!res.ok) return;
+                    const payload = await res.json();
+                    if (payload.stats)     applyStats(payload.stats);
+                    if (payload.analytics) applyAnalytics(payload.analytics);
+                } catch (err) {
+                    console.error('[Dashboard] Analytics refresh failed:', err);
+                }
+            }
+
+            window.addEventListener('ccs:admin-data-changed', refreshDashboard);
+
+            // ── Countdown badge ────────────────────────────────────────────────
+            let countdownSec = REFRESH_INTERVAL_MS / 1000;
+
+            function tickCountdown() {
+                const el = document.getElementById('refreshCountdown');
+                if (el) el.textContent = countdownSec;
+                if (--countdownSec < 0) {
+                    countdownSec = REFRESH_INTERVAL_MS / 1000;
+                    refreshDashboard();
+                }
+            }
+
+            // ── Bootstrap ─────────────────────────────────────────────────────
+            document.addEventListener('DOMContentLoaded', () => {
+                makeLanguageChart(initialAnalytics);
+                setInterval(tickCountdown, 1000);
+            });
         })();
     </script>
 }

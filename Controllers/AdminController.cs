@@ -16,15 +16,18 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ReportExportService _reportExportService;
+        private readonly LiveUpdateNotifier _liveUpdates;
 
         public AdminController(
             ApplicationDbContext db,
             UserManager<ApplicationUser> userManager,
-            ReportExportService reportExportService)
+            ReportExportService reportExportService,
+            LiveUpdateNotifier liveUpdates)
         {
             _db = db;
             _userManager = userManager;
             _reportExportService = reportExportService;
+            _liveUpdates = liveUpdates;
         }
 
         [HttpGet]
@@ -89,6 +92,51 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 }),
                 analytics
             });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetStats()
+        {
+            var stats = await BuildDashboardStatsAsync();
+
+            return Json(new
+            {
+                totalStudents = stats.FirstOrDefault(item => item.Title == "Total Students")?.Value ?? "0",
+                currentlySitIn = stats.FirstOrDefault(item => item.Title == "Active Sit-Ins")?.Value ?? "0",
+                totalSitIn = stats.FirstOrDefault(item => item.Title == "Total Sit-Ins")?.Value ?? "0",
+                pendingReservations = stats.FirstOrDefault(item => item.Title == "Pending Reservations")?.Value ?? "0"
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAnalytics()
+        {
+            var analytics = await BuildDashboardAnalyticsAsync();
+            return Json(analytics.LanguageLabels.Select((label, index) => new
+            {
+                language = label,
+                count = analytics.LanguageCounts.ElementAtOrDefault(index)
+            }));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetActiveSessions()
+        {
+            var sessions = await _db.SitInSessions
+                .Include(item => item.Student)
+                .Where(item => item.Status == "Active")
+                .OrderByDescending(item => item.TimeIn)
+                .Select(item => new
+                {
+                    item.Id,
+                    idNumber = item.Student!.IdNumber,
+                    fullName = item.Student!.FullName,
+                    lab = item.LabName,
+                    timeIn = item.TimeIn.ToLocalTime().ToString("MMM dd, hh:mm tt")
+                })
+                .ToListAsync();
+
+            return Json(sessions);
         }
 
         [HttpGet]
@@ -223,7 +271,77 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return View(model);
             }
 
+            await _liveUpdates.AdminDataChangedAsync("student-updated");
+            await _liveUpdates.StudentDataChangedAsync(user.Id, "profile-updated");
+
             TempData["SuccessMessage"] = "Student profile updated successfully.";
+            return RedirectToAction(nameof(Students));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SearchStudents(string? search)
+        {
+            var query = BuildStudentDirectoryQuery();
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var lowered = search.Trim().ToLower();
+                query = query.Where(item =>
+                    item.IdNumber.ToLower().Contains(lowered) ||
+                    item.FullName.ToLower().Contains(lowered) ||
+                    item.Course.ToLower().Contains(lowered));
+            }
+
+            var users = await query
+                .OrderBy(item => item.FullName)
+                .Take(100)
+                .ToListAsync();
+
+            var userIds = users.Select(item => item.UserId).ToList();
+            var pictures = await _userManager.Users
+                .Where(item => userIds.Contains(item.Id))
+                .Select(item => new { item.Id, item.ProfilePicture })
+                .ToDictionaryAsync(item => item.Id, item => item.ProfilePicture);
+
+            return Json(users.Select(item => new
+            {
+                id = item.UserId,
+                userId = item.UserId,
+                item.IdNumber,
+                item.FullName,
+                item.Course,
+                item.YearLevel,
+                item.RemainingSessions,
+                item.Points,
+                profilePicture = pictures.GetValueOrDefault(item.UserId)
+            }));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteStudent(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            var hasActiveSession = await _db.SitInSessions.AnyAsync(item => item.StudentId == id && item.Status == "Active");
+            if (hasActiveSession)
+            {
+                TempData["ErrorMessage"] = "End the student's active sit-in session before deleting the account.";
+                return RedirectToAction(nameof(Students));
+            }
+
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                TempData["ErrorMessage"] = string.Join(" ", result.Errors.Select(item => item.Description));
+                return RedirectToAction(nameof(Students));
+            }
+
+            await _liveUpdates.AdminDataChangedAsync("student-deleted");
+            TempData["SuccessMessage"] = "Student account deleted.";
             return RedirectToAction(nameof(Students));
         }
 
@@ -315,6 +433,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 normalizedDecision == "Approve" ? "Success" : "Warning");
 
             await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("reservation-reviewed");
+            await _liveUpdates.StudentDataChangedAsync(reservation.StudentId, "reservation-reviewed");
+
             TempData["SuccessMessage"] = $"Reservation {reservation.Status.ToLower()} successfully.";
             return RedirectToAction(nameof(Reservations));
         }
@@ -435,6 +556,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             await AddNotificationAsync(student.Id, "Sit-in started", $"Your session in {model.LabName} has been started.", "Info");
             await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("session-started");
+            await _liveUpdates.StudentDataChangedAsync(student.Id, "session-started");
 
             TempData["SuccessMessage"] = "Sit-in session started successfully.";
             return RedirectToAction(nameof(SitIn));
@@ -451,8 +574,18 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             session.Status = "Completed";
 
             await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("session-ended");
+            await _liveUpdates.StudentDataChangedAsync(session.StudentId, "session-ended");
+
             TempData["SuccessMessage"] = "Session ended.";
             return RedirectToAction(nameof(SitIn));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> TimeOut(int id)
+        {
+            return EndSession(id);
         }
 
         [HttpPost]
@@ -484,6 +617,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             await AddNotificationAsync(session.StudentId, "New feedback received", model.Comments, "Info");
             await _db.SaveChangesAsync();
+            await _liveUpdates.StudentDataChangedAsync(session.StudentId, "feedback-added");
 
             TempData["SuccessMessage"] = "Feedback saved successfully.";
             return RedirectToAction(nameof(SitIn));
@@ -579,11 +713,115 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             }
 
             await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("reward-evaluated");
+            await _liveUpdates.StudentDataChangedAsync(student.Id, "reward-evaluated");
 
             TempData["SuccessMessage"] = model.HasViolation
                 ? "Session evaluated with violations. No points were awarded."
                 : "Reward granted and converted into additional sessions.";
             return RedirectToAction("SitIn");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Records(string? search, string? lab, string? date, int page = 1)
+        {
+            const int pageSize = 10;
+            var query = _db.SitInSessions.Include(item => item.Student).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(item =>
+                    item.Student!.IdNumber.ToLower().Contains(term) ||
+                    item.Student!.FirstName.ToLower().Contains(term) ||
+                    item.Student!.LastName.ToLower().Contains(term));
+            }
+
+            if (!string.IsNullOrWhiteSpace(lab))
+            {
+                query = query.Where(item => item.LabName == lab);
+            }
+
+            if (DateTime.TryParse(date, out var parsedDate))
+            {
+                var start = parsedDate.Date;
+                var end = start.AddDays(1);
+                query = query.Where(item => item.TimeIn >= start && item.TimeIn < end);
+            }
+
+            var totalRecords = await query.CountAsync();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(totalRecords / (double)pageSize));
+            page = Math.Clamp(page, 1, totalPages);
+
+            var sessions = await query
+                .OrderByDescending(item => item.TimeIn)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            ViewBag.Page = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalRecords = totalRecords;
+            ViewBag.Search = search;
+            ViewBag.Lab = lab;
+            ViewBag.Date = date;
+
+            var records = sessions.Select(ToSitInRecord).ToList();
+            return View(records);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteRecord(int id)
+        {
+            var session = await _db.SitInSessions.FindAsync(id);
+            if (session == null)
+            {
+                return NotFound();
+            }
+
+            _db.SitInSessions.Remove(session);
+            await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("record-deleted");
+            await _liveUpdates.StudentDataChangedAsync(session.StudentId, "record-deleted");
+
+            TempData["RecordSuccess"] = "Sit-in record deleted.";
+            return RedirectToAction(nameof(Records));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportCsv(string? lab, string? date)
+        {
+            var query = _db.SitInSessions.Include(item => item.Student).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(lab))
+            {
+                query = query.Where(item => item.LabName == lab);
+            }
+
+            if (DateTime.TryParse(date, out var parsedDate))
+            {
+                var start = parsedDate.Date;
+                var end = start.AddDays(1);
+                query = query.Where(item => item.TimeIn >= start && item.TimeIn < end);
+            }
+
+            var rows = await query
+                .OrderByDescending(item => item.TimeIn)
+                .Select(item => new[]
+                {
+                    item.Student!.IdNumber,
+                    item.Student!.FullName,
+                    item.LabName,
+                    item.Purpose,
+                    item.TimeIn.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                    item.TimeOut.HasValue ? item.TimeOut.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm") : "Active",
+                    item.Status
+                })
+                .ToListAsync();
+
+            rows.Insert(0, new[] { "Student ID", "Name", "Lab", "Purpose", "Time In", "Time Out", "Status" });
+            return File(_reportExportService.BuildCsv(rows), "text/csv", $"sit-in-records-{DateTime.Today:yyyyMMdd}.csv");
         }
 
         [HttpGet]
@@ -663,6 +901,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             }
 
             await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("announcement-saved");
+            await _liveUpdates.AnnouncementChangedAsync(model.Audience);
             TempData["SuccessMessage"] = "Announcement saved.";
             return RedirectToAction(nameof(Announcements));
         }
@@ -705,7 +945,26 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         private async Task AddNotificationAsync(string userId, string title, string message, string type)
         {
             _db.Notifications.Add(new NotificationItem { UserId = userId, Title = title, Message = message, Type = type, CreatedAt = DateTime.UtcNow });
-            await _db.SaveChangesAsync();
+            await Task.CompletedTask;
+        }
+
+        private static SitInRecord ToSitInRecord(SitInSession session)
+        {
+            return new SitInRecord
+            {
+                Id = session.Id,
+                UserId = session.StudentId,
+                User = session.Student,
+                Lab = session.LabName,
+                Purpose = session.Purpose,
+                TimeIn = session.TimeIn.ToLocalTime(),
+                TimeOut = session.TimeOut?.ToLocalTime(),
+                Status = session.Status == "Active" ? "Ongoing" : "Done",
+                IsEvaluated = session.IsRewardEvaluated,
+                HasViolation = session.HasViolation,
+                ViolationDetails = session.ViolationRemarks,
+                PointsAwarded = session.PointsAwarded
+            };
         }
 
         private static void NormalizeStudentSessionState(ApplicationUser student)

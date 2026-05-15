@@ -8,31 +8,28 @@
 
 
 function updateStats() {
+    const total = document.getElementById('stat-total');
+    const current = document.getElementById('stat-current');
+    const sitin = document.getElementById('stat-sitin');
+    if (!total || !current || !sitin) return;
+
     fetch('/Admin/GetStats')
         .then(res => res.json())
         .then(data => {
-            document.getElementById('stat-total').textContent = data.totalStudents;
-            document.getElementById('stat-current').textContent = data.currentlySitIn;
-            document.getElementById('stat-sitin').textContent = data.totalSitIn;
-        });
-}
-function updateStats() {
-    fetch('/Admin/GetStats')
-        .then(res => res.json())
-        .then(data => {
-            document.getElementById('stat-total').textContent = data.totalStudents;
-            document.getElementById('stat-current').textContent = data.currentlySitIn;
-            document.getElementById('stat-sitin').textContent = data.totalSitIn;
+            total.textContent = data.totalStudents;
+            current.textContent = data.currentlySitIn;
+            sitin.textContent = data.totalSitIn;
         });
 }
 
 // NEW: Load the Active Sessions Table
 function loadActiveSessions() {
+    const tbody = document.querySelector('#activeSessionsBody');
+    if (!tbody) return;
+
     fetch('/Admin/GetActiveSessions')
         .then(res => res.json())
         .then(data => {
-            const tbody = document.querySelector('#studentsTable tbody') || document.querySelector('.dash-table tbody');
-            // Note: Ensure your Index.cshtml table has an ID or specific class
             if (!data || data.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">No active sit-in sessions.</td></tr>`;
                 return;
@@ -56,14 +53,12 @@ function loadActiveSessions() {
 
 // NEW: Dynamic Donut Chart (Simple implementation)
 function loadAnalytics() {
+    const legend = document.querySelector('.donut-legend');
+    if (!legend) return;
+
     fetch('/Admin/GetAnalytics')
         .then(res => res.json())
         .then(data => {
-            // This is where you would normally use Chart.js 
-            // To keep it lightweight, we update the legend text dynamically
-            const legend = document.querySelector('.donut-legend');
-            if (!legend) return;
-
             legend.innerHTML = data.map(item => `
                 <div class="legend-item">
                     <span class="legend-dot" style="background:#bdf33c;"></span>
@@ -78,15 +73,15 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStats();
     loadActiveSessions();
     loadAnalytics();
-    setInterval(updateStats, 10000);
-    setInterval(loadActiveSessions, 30000);
+    if (document.getElementById('stat-total')) setInterval(updateStats, 10000);
+    if (document.querySelector('#activeSessionsBody')) setInterval(loadActiveSessions, 30000);
 });
 const searchInput = document.getElementById('searchInput');
 const studentsBody = document.getElementById('studentsBody');
 const studentCount = document.getElementById('studentCount');
 let searchTimer;
 
-if (searchInput) {
+if (searchInput && studentsBody && studentCount) {
     searchInput.addEventListener('input', function () {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {

@@ -94,7 +94,7 @@
 
     <div id="shMobileNav" class="sh-mobile-nav">
         <div class="container-xl px-0">
-            <div class="d-none d-xl-flex align-items-center flex-wrap justify-content-center gap-2 admin-nav-links">
+            <div class="d-flex d-xl-none flex-column gap-1 admin-nav-links">
                 <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")"
                        asp-controller="Admin" asp-action="Index">
                     <span class="material-symbols-outlined sh-nav-icon">dashboard</span>
@@ -139,7 +139,7 @@
             </div>
 
 
-            <div style="height:1px;background:rgba(15,35,35,0.06);margin:0.5rem 0;"></div>
+            <div class="sh-mobile-divider"></div>
 
             <form asp-action="Logout" asp-controller="Account" method="post">
                 @Html.AntiForgeryToken()

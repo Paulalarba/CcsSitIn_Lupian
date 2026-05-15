@@ -1,5 +1,6 @@
 using ALARBA_SITIN_SYSTEM.Models;
 using ALARBA_SITIN_SYSTEM.Models.Data;
+using ALARBA_SITIN_SYSTEM.Services;
 using ALARBA_SITIN_SYSTEM.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -15,17 +16,20 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly ApplicationDbContext _db;
         private readonly IWebHostEnvironment _environment;
+        private readonly LiveUpdateNotifier _liveUpdates;
 
         public StudentController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             ApplicationDbContext db,
-            IWebHostEnvironment environment)
+            IWebHostEnvironment environment,
+            LiveUpdateNotifier liveUpdates)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _db = db;
             _environment = environment;
+            _liveUpdates = liveUpdates;
         }
 
         // =================================================================================
@@ -127,6 +131,25 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> GetAnnouncements()
+        {
+            var announcements = await _db.Announcements
+                .OrderByDescending(item => item.CreatedAt)
+                .Take(10)
+                .Select(item => new
+                {
+                    item.Id,
+                    item.Title,
+                    item.Content,
+                    item.PostedBy,
+                    createdAt = item.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")
+                })
+                .ToListAsync();
+
+            return Json(announcements);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Reservations()
         {
             var student = await _userManager.GetUserAsync(User);
@@ -177,9 +200,48 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 .Where(n => n.UserId == student.Id)
                 .OrderByDescending(n => n.CreatedAt)
                 .Take(5)
+                .Select(item => new
+                {
+                    item.Id,
+                    item.Title,
+                    item.Message,
+                    item.Type,
+                    item.IsRead,
+                    createdAt = item.CreatedAt.ToLocalTime().ToString("MMM dd, hh:mm tt")
+                })
                 .ToListAsync();
 
             return Json(notifications);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Summary()
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null) return Unauthorized();
+
+            NormalizeStudentSessionState(student);
+            var unreadNotifications = await _db.Notifications.CountAsync(item => item.UserId == student.Id && !item.IsRead);
+            var activeSession = await _db.SitInSessions
+                .Where(item => item.StudentId == student.Id && item.Status == "Active")
+                .OrderByDescending(item => item.TimeIn)
+                .Select(item => new
+                {
+                    item.Id,
+                    item.LabName,
+                    item.Purpose,
+                    timeIn = item.TimeIn.ToLocalTime().ToString("MMM dd, hh:mm tt")
+                })
+                .FirstOrDefaultAsync();
+
+            return Json(new
+            {
+                remainingSessions = student.RemainingSessions,
+                rewardPoints = Math.Max(student.RewardPoints, student.Points),
+                totalSessions = student.TotalSessions,
+                unreadNotifications,
+                activeSession
+            });
         }
 
         // =================================================================================
@@ -292,6 +354,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 await _signInManager.RefreshSignInAsync(student);
             }
 
+            await _liveUpdates.AdminDataChangedAsync("student-profile-updated");
+            await _liveUpdates.StudentDataChangedAsync(student.Id, "profile-updated");
+
             TempData["SuccessMessage"] = "Profile updated successfully.";
             return RedirectToAction(nameof(Index));
         }
@@ -376,6 +441,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             });
 
             await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("reservation-created");
+            await _liveUpdates.StudentDataChangedAsync(student.Id, "reservation-created");
+
             TempData["SuccessMessage"] = "Reservation submitted successfully.";
             return RedirectToAction(nameof(Reservations)); // Redirect to Reservations page instead of Index
         }
@@ -400,6 +468,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             reservation.ReviewedAt = DateTime.UtcNow;
             reservation.ReviewRemarks = "Cancelled by student.";
             await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("reservation-cancelled");
+            await _liveUpdates.StudentDataChangedAsync(student.Id, "reservation-cancelled");
 
             TempData["SuccessMessage"] = "Reservation cancelled.";
             return RedirectToAction(nameof(Reservations));
@@ -459,6 +529,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             });
 
             await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("student-feedback-submitted");
+            await _liveUpdates.StudentDataChangedAsync(student.Id, "feedback-submitted");
+
             TempData["SuccessMessage"] = "Feedback submitted successfully.";
             return RedirectToAction(nameof(History));
         }
@@ -475,6 +548,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             {
                 notification.IsRead = true;
                 await _db.SaveChangesAsync();
+                await _liveUpdates.StudentDataChangedAsync(student.Id, "notification-read");
             }
 
             return RedirectToAction(nameof(Index));

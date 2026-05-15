@@ -1,6 +1,7 @@
 using ALARBA_SITIN_SYSTEM.Models;
 using ALARBA_SITIN_SYSTEM.Models.Data;
 using ALARBA_SITIN_SYSTEM.Services;
+using ALARBA_SITIN_SYSTEM.Hubs;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
@@ -39,7 +40,9 @@ builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, ".keys")));
 
 builder.Services.AddScoped<ReportExportService>();
+builder.Services.AddScoped<LiveUpdateNotifier>();
 builder.Services.AddControllersWithViews();
+builder.Services.AddSignalR();
 
 var app = builder.Build();
 
@@ -75,5 +78,6 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Account}/{action=Login}/{id?}");
+app.MapHub<LiveUpdatesHub>("/live-updates");
 
 app.Run();
