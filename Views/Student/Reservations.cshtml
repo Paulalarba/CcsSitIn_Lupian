@@ -1,4 +1,4 @@
-﻿@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDashboardViewModel
+@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDashboardViewModel
 @{
     ViewData["Title"] = "My Reservations"; Layout = "_LayoutStudent";
 }
@@ -6,76 +6,121 @@
 <div class="container-xl py-5">
     <div class="row g-4">
         <!-- Left: Request Form -->
-        <div class="col-lg-5">
+        <div class="col-lg-6">
             <div class="dashboard-panel p-4 animate-fade-in">
                 <h4 class="fw-bold mb-4"><span class="material-symbols-outlined align-middle">event_available</span> Request Seat</h4>
-                <form asp-action="CreateReservation" method="post" class="row g-3">
+                <form asp-action="CreateReservation" method="post" id="reservationForm">
                     @Html.AntiForgeryToken()
-                    <div class="col-12">
-                        <label class="form-label small fw-bold">Laboratory</label>
-                        <select asp-for="ReservationForm.LabName" class="form-select">
-                            <option value="">Select Lab...</option>
-                            <option value="Lab 502">Lab 502</option>
-                            <option value="Lab 504">Lab 504</option>
-                            <option value="Lab 506">Lab 506</option>
-                            <option value="MAC Lab">MAC Lab</option>
-                        </select>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label small fw-bold">Date</label>
-                        <input asp-for="ReservationForm.ReservationDate" type="date" class="form-control" />
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small fw-bold">Start</label>
-                        <input asp-for="ReservationForm.StartTime" type="time" class="form-control" />
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small fw-bold">End</label>
-                        <input asp-for="ReservationForm.EndTime" type="time" class="form-control" />
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label small fw-bold">Purpose</label>
-                        <textarea asp-for="ReservationForm.Purpose" class="form-control" rows="2"></textarea>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label small fw-bold">Seat Number</label>
-                        <input asp-for="ReservationForm.SeatNumber" class="form-control" placeholder="e.g. A1" />
-                    </div>
-                    <div class="col-12 text-end mt-3">
-                        <button type="submit" class="btn btn-primary rounded-pill px-4" style="background: var(--accent-dark);">Submit Request</button>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Laboratory</label>
+                            <select asp-for="ReservationForm.LabName" class="form-select" id="labSelect">
+                                <option value="">Select Lab...</option>
+                                <option value="Lab 502">Lab 502</option>
+                                <option value="Lab 504">Lab 504</option>
+                                <option value="Lab 506">Lab 506</option>
+                                <option value="MAC Lab">MAC Lab</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Date</label>
+                            <input asp-for="ReservationForm.ReservationDate" type="date" class="form-control" id="dateInput" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Start Time</label>
+                            <input asp-for="ReservationForm.StartTime" type="time" class="form-control" id="startInput" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">End Time</label>
+                            <input asp-for="ReservationForm.EndTime" type="time" class="form-control" id="endInput" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Purpose</label>
+                            <textarea asp-for="ReservationForm.Purpose" class="form-control" rows="2" placeholder="Describe your activity..."></textarea>
+                        </div>
+                        
+                        <div class="col-12 mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label small fw-bold mb-0">Select a Seat</label>
+                                <div class="d-flex gap-3 small">
+                                    <span class="text-success"><i class="material-symbols-outlined fs-6 align-middle">check_circle</i> Available</span>
+                                    <span class="text-danger"><i class="material-symbols-outlined fs-6 align-middle">cancel</i> Taken</span>
+                                </div>
+                            </div>
+                            
+                            <input type="hidden" asp-for="ReservationForm.SeatNumber" id="seatNumberInput" />
+                            <div id="seatSelectionContainer" class="p-3 border rounded bg-light" style="min-height: 200px;">
+                                <div id="seatPlaceholder" class="text-center text-muted small py-5">
+                                    Please select Lab, Date and Time to see available seats.
+                                </div>
+                                <div id="labLayoutWrapper" class="d-none">
+                                    @await Html.PartialAsync("_LaboratoryLayout")
+                                </div>
+                            </div>
+                            <div id="seatValidationMsg" class="text-danger small mt-1 d-none">This seat is already taken. Please choose another.</div>
+                        </div>
+
+                        <div class="col-12 text-end mt-4">
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold" style="background: var(--accent-dark); border: none;">
+                                Confirm Reservation
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
 
         <!-- Right: My Reservations List -->
-        <div class="col-lg-7">
+        <div class="col-lg-6">
             <div class="dashboard-panel p-4 animate-fade-in">
                 <h4 class="fw-bold mb-4">My Requests</h4>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead>
                             <tr class="small text-muted">
-                                <th>Lab</th>
-                                <th>Date & Time</th>
+                                <th>Lab & Seat</th>
+                                <th>Schedule</th>
                                 <th>Status</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
                         <tbody>
+                            @if (!Model.Reservations.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted small">You haven't made any reservations yet.</td>
+                                </tr>
+                            }
                             @foreach (var res in Model.Reservations)
                             {
                                 <tr>
-                                    <td class="fw-bold">@res.LabName</td>
-                                    <td class="small">@res.ReservationDate.ToString("MMM dd") <br /> @res.StartTime.ToString(@"hh\:mm")</td>
-                                    <td><span class="badge @(res.Status == "Approved" ? "bg-success" : "bg-warning")">@res.Status</span></td>
+                                    <td>
+                                        <div class="fw-bold">@res.LabName</div>
+                                        <div class="small text-muted">Seat: @res.SeatNumber</div>
+                                    </td>
+                                    <td class="small">
+                                        <div class="fw-bold">@res.ReservationDate.ToString("MMM dd, yyyy")</div>
+                                        <div>@res.StartTime.ToString(@"hh\:mm") - @res.EndTime.ToString(@"hh\:mm")</div>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var badgeClass = res.Status switch {
+                                                "Approved" => "bg-success",
+                                                "Pending" => "bg-warning",
+                                                "Denied" => "bg-danger",
+                                                "Cancelled" => "bg-secondary",
+                                                _ => "bg-info"
+                                            };
+                                        }
+                                        <span class="badge @badgeClass">@res.Status</span>
+                                    </td>
                                     <td>
                                         @if (res.Status == "Pending")
                                         {
-                                            <form asp-action="CancelReservation" method="post">
+                                            <form asp-action="CancelReservation" method="post" onsubmit="return confirm('Cancel this reservation?')">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@res.Id" />
-                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Cancel</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                                             </form>
                                         }
                                     </td>
@@ -88,3 +133,88 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const labSelect = document.getElementById('labSelect');
+            const dateInput = document.getElementById('dateInput');
+            const startInput = document.getElementById('startInput');
+            const endInput = document.getElementById('endInput');
+            const seatInput = document.getElementById('seatNumberInput');
+            const seatPlaceholder = document.getElementById('seatPlaceholder');
+            const labLayoutWrapper = document.getElementById('labLayoutWrapper');
+            const validationMsg = document.getElementById('seatValidationMsg');
+            const form = document.getElementById('reservationForm');
+
+            function updateSeats() {
+                const lab = labSelect.value;
+                const date = dateInput.value;
+                const start = startInput.value;
+                const end = endInput.value;
+
+                // Reset selection
+                seatInput.value = '';
+                if (validationMsg) validationMsg.classList.add('d-none');
+
+                if (!lab || !date || !start || !end) {
+                    if (seatPlaceholder) seatPlaceholder.classList.remove('d-none');
+                    if (labLayoutWrapper) labLayoutWrapper.classList.add('d-none');
+                    return;
+                }
+
+                if (seatPlaceholder) {
+                    seatPlaceholder.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border spinner-border-sm text-primary"></div><div class="mt-2 small text-muted">Checking availability...</div></div>';
+                    seatPlaceholder.classList.remove('d-none');
+                }
+                if (labLayoutWrapper) labLayoutWrapper.classList.add('d-none');
+
+                const labDisplay = document.getElementById('labNameDisplay');
+                if (labDisplay) labDisplay.textContent = lab.toUpperCase();
+
+                fetch(`/Student/GetAvailableSeats?labName=${encodeURIComponent(lab)}&date=${date}&startTime=${start}&endTime=${end}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (typeof resetAllSeats === 'function') resetAllSeats();
+                        
+                        if (!data || data.length === 0) {
+                            if (seatPlaceholder) seatPlaceholder.innerHTML = '<div class="col-12 text-center text-muted small py-5">No seats configuration found for this lab.</div>';
+                            return;
+                        }
+
+                        if (seatPlaceholder) seatPlaceholder.classList.add('d-none');
+                        if (labLayoutWrapper) labLayoutWrapper.classList.remove('d-none');
+
+                        data.forEach(seat => {
+                            const status = seat.isAvailable ? 'available' : 'occupied';
+                            if (typeof updateSeatStatus === 'function') {
+                                updateSeatStatus(seat.seatNumber, status);
+                            }
+                        });
+                    })
+                    .catch(err => {
+                        console.error('Error fetching seats:', err);
+                        if (seatPlaceholder) seatPlaceholder.innerHTML = '<div class="col-12 text-center text-danger small py-5">Error loading seats. Please try again.</div>';
+                    });
+            }
+
+            [labSelect, dateInput, startInput, endInput].forEach(el => {
+                if (el) el.addEventListener('change', updateSeats);
+            });
+
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    if (!seatInput.value) {
+                        e.preventDefault();
+                        alert('Please select a seat before submitting.');
+                    }
+                });
+            }
+
+            // Initial check if fields are already filled (e.g. from validation return)
+            if (labSelect && labSelect.value && dateInput.value && startInput.value && endInput.value) {
+                updateSeats();
+            }
+        });
+    </script>
+}

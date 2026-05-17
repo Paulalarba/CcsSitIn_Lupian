@@ -34,28 +34,28 @@
                 <div class="d-flex flex-column gap-4">
                     <div class="form-group">
                         <label class="form-label-custom" for="IdNumber">ID Number</label>
-                        <input class="input-pill" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" />
+                        <input class="input-pill" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" autocomplete="off" />
                         <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
                     </div>
 
                     <div class="row g-4">
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="FirstName">First Name</label>
-                            <input class="input-pill" asp-for="FirstName" type="text" />
+                            <input class="input-pill" asp-for="FirstName" type="text" autocomplete="off" />
                             <span asp-validation-for="FirstName" class="text-danger small mt-1 d-block"></span>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="MiddleName">Middle Name</label>
-                            <input class="input-pill" asp-for="MiddleName" type="text" />
+                            <input class="input-pill" asp-for="MiddleName" type="text" autocomplete="off" />
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="LastName">Last Name</label>
-                            <input class="input-pill" asp-for="LastName" type="text" />
+                            <input class="input-pill" asp-for="LastName" type="text" autocomplete="off" />
                             <span asp-validation-for="LastName" class="text-danger small mt-1 d-block"></span>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="Email">Email Address</label>
-                            <input class="input-pill" asp-for="Email" type="email" />
+                            <input class="input-pill" asp-for="Email" type="email" autocomplete="off" />
                             <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
                         </div>
                     </div>
@@ -98,7 +98,7 @@
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="Password">Password</label>
                             <div class="password-wrapper position-relative">
-                                <input class="input-pill pe-5" asp-for="Password" type="password" placeholder="••••••••" />
+                                <input class="input-pill pe-5" asp-for="Password" type="password" placeholder="••••••••" autocomplete="off" />
                                 <button type="button" class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3" id="password-toggle">
                                     <span class="material-symbols-outlined">visibility</span>
                                 </button>
@@ -108,7 +108,7 @@
                         <div class="col-12 col-md-6">
                             <label class="form-label-custom" for="RepeatPassword">Repeat Password</label>
                             <div class="password-wrapper position-relative">
-                                <input class="input-pill pe-5" asp-for="RepeatPassword" type="password" placeholder="••••••••" />
+                                <input class="input-pill pe-5" asp-for="RepeatPassword" type="password" placeholder="••••••••" autocomplete="off" />
                                 <button type="button" class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3" id="repeat-toggle">
                                     <span class="material-symbols-outlined">visibility</span>
                                 </button>

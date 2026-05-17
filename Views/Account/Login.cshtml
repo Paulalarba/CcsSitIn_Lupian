@@ -45,7 +45,7 @@
                     <label class="form-label-custom">ID Number</label>
                     <div class="position-relative input-group-custom">
                         <span class="material-symbols-outlined input-icon-left">person</span>
-                        <input class="input-field" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" />
+                        <input class="input-field" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" autocomplete="off" />
                     </div>
                     <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
                 </div>
@@ -54,7 +54,7 @@
                     <label class="form-label-custom">Password</label>
                     <div class="position-relative input-group-custom">
                         <span class="material-symbols-outlined input-icon-left">lock</span>
-                        <input class="input-field input-field-pr" asp-for="Password" type="password" placeholder="••••••••" />
+                        <input class="input-field input-field-pr" asp-for="Password" type="password" placeholder="••••••••" autocomplete="off" />
                         <button class="input-icon-right" type="button" id="toggle-password">
                             <span class="material-symbols-outlined" id="visibility-icon">visibility</span>
                         </button>
