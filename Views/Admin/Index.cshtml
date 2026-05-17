@@ -32,13 +32,40 @@
 
         @* Stat cards — values come from DB via BuildDashboardStatsAsync() and refresh every 30s via AJAX *@
         <div class="dashboard-stat-grid mb-4">
-            @foreach (var stat in Model.Stats)
+            @if (!Model.Stats.Any())
             {
-                <article class="dash-card dashboard-stat-card" data-stat-title="@stat.Title">
-                    <div class="dashboard-stat-label">@stat.Title</div>
-                    <div class="dashboard-stat-value">@stat.Value</div>
-                    <div class="dashboard-stat-subtitle">@stat.Subtitle</div>
+                @* Initial placeholders while loading via AJAX *@
+                <article class="dash-card dashboard-stat-card" data-stat-title="Total Students">
+                    <div class="dashboard-stat-label">Total Students</div>
+                    <div class="dashboard-stat-value">...</div>
+                    <div class="dashboard-stat-subtitle">Loading...</div>
                 </article>
+                <article class="dash-card dashboard-stat-card" data-stat-title="Active Sit-Ins">
+                    <div class="dashboard-stat-label">Active Sit-Ins</div>
+                    <div class="dashboard-stat-value">...</div>
+                    <div class="dashboard-stat-subtitle">Loading...</div>
+                </article>
+                <article class="dash-card dashboard-stat-card" data-stat-title="Total Sit-Ins">
+                    <div class="dashboard-stat-label">Total Sit-Ins</div>
+                    <div class="dashboard-stat-value">...</div>
+                    <div class="dashboard-stat-subtitle">Loading...</div>
+                </article>
+                <article class="dash-card dashboard-stat-card" data-stat-title="Pending Reservations">
+                    <div class="dashboard-stat-label">Pending Reservations</div>
+                    <div class="dashboard-stat-value">...</div>
+                    <div class="dashboard-stat-subtitle">Loading...</div>
+                </article>
+            }
+            else
+            {
+                @foreach (var stat in Model.Stats)
+                {
+                    <article class="dash-card dashboard-stat-card" data-stat-title="@stat.Title">
+                        <div class="dashboard-stat-label">@stat.Title</div>
+                        <div class="dashboard-stat-value">@stat.Value</div>
+                        <div class="dashboard-stat-subtitle">@stat.Subtitle</div>
+                    </article>
+                }
             }
         </div>
 
@@ -89,6 +116,15 @@
                                             color:var(--text-muted,#64748b);font-size:0.85rem;">
                                     <span class="material-symbols-outlined" style="font-size:2.5rem;opacity:0.35;">pie_chart</span>
                                     <span>No language data yet — start a sit-in session to see the chart.</span>
+                                </div>
+                                @* Loading overlay — shown while fetching analytics via AJAX *@
+                                <div id="analyticsLoading"
+                                     style="display:flex;position:absolute;inset:0;flex-direction:column;
+                                            align-items:center;justify-content:center;gap:12px;
+                                            background:rgba(255,255,255,0.8);backdrop-filter:blur(4px);
+                                            border-radius:12px;z-index:10;transition:opacity 0.3s ease;">
+                                    <div class="spinner-border text-primary" role="status" style="width:2rem;height:2rem;border-width:0.2em;"></div>
+                                    <span class="text-muted small fw-bold" style="letter-spacing:0.02em;">Loading Analytics...</span>
                                 </div>
                             </div>
                         </article>
@@ -361,6 +397,11 @@
             }
 
             async function refreshDashboard() {
+                const loadingEl = document.getElementById('analyticsLoading');
+                // Only show loading if it's been visible for more than 100ms to avoid flicker on fast loads
+                let showSpinner = true;
+                setTimeout(() => { if (showSpinner && loadingEl) loadingEl.style.opacity = '1'; }, 100);
+
                 try {
                     const res = await fetch(analyticsEndpoint, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
                     if (!res.ok) return;
@@ -369,6 +410,14 @@
                     if (payload.analytics) applyAnalytics(payload.analytics);
                 } catch (err) {
                     console.error('[Dashboard] Analytics refresh failed:', err);
+                } finally {
+                    showSpinner = false;
+                    if (loadingEl) {
+                        loadingEl.style.opacity = '0';
+                        setTimeout(() => {
+                            loadingEl.style.display = 'none';
+                        }, 300);
+                    }
                 }
             }
 
@@ -388,7 +437,12 @@
 
             // ── Bootstrap ─────────────────────────────────────────────────────
             document.addEventListener('DOMContentLoaded', () => {
+                // Initial load from model (which might be empty if deferred)
                 makeLanguageChart(initialAnalytics);
+                
+                // Fetch fresh data immediately
+                refreshDashboard();
+
                 setInterval(tickCountdown, 1000);
             });
         })();

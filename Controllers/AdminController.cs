@@ -12,7 +12,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
     [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
-        private const int SessionsPerRewardPoint = 30;
+        private const int PointsRequiredForExtraSession = 3;
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ReportExportService _reportExportService;
@@ -62,16 +62,11 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     .ThenBy(item => item.FullName)
                     .Take(5)
                     .ToListAsync(),
-                LabUsage = await _db.SitInSessions
-                    .GroupBy(item => item.LabName)
-                    .Select(group => new { Lab = group.Key, Count = group.Count() })
-                    .OrderByDescending(item => item.Count)
-                    .ToDictionaryAsync(item => item.Lab, item => item.Count),
                 AnnouncementForm = new AnnouncementFormViewModel(),
-                Analytics = await BuildDashboardAnalyticsAsync()
+                // Defer heavy analytics and stats to AJAX to improve initial page load speed
+                Analytics = new DashboardAnalyticsViewModel(),
+                Stats = new List<DashboardCardViewModel>()
             };
-
-            viewModel.Stats.AddRange(await BuildDashboardStatsAsync());
 
             return View(viewModel);
         }
@@ -79,6 +74,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         [HttpGet]
         public async Task<IActionResult> DashboardAnalytics()
         {
+            // Note: These are now called via AJAX immediately after page load
             var stats = await BuildDashboardStatsAsync();
             var analytics = await BuildDashboardAnalyticsAsync();
 
@@ -686,12 +682,22 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     return RedirectToAction(nameof(StudentDetails), new { id = model.StudentId });
                 }
 
-                var additionalSessions = model.PointsAwarded * SessionsPerRewardPoint;
                 session.PointsAwarded = model.PointsAwarded;
                 student.RewardPoints += model.PointsAwarded;
-                student.Points = student.RewardPoints;
-                student.TotalSessions += additionalSessions;
-                student.RemainingSessions += additionalSessions;
+                // Points is used for Total (Leaderboard), while RewardPoints is the accumulator/balance
+                student.Points += model.PointsAwarded;
+
+                int additionalSessions = 0;
+                string rewardNote = "Reward point(s) earned.";
+
+                if (student.RewardPoints >= PointsRequiredForExtraSession)
+                {
+                    additionalSessions = student.RewardPoints / PointsRequiredForExtraSession;
+                    student.TotalSessions += additionalSessions;
+                    student.RemainingSessions += additionalSessions;
+                    student.RewardPoints %= PointsRequiredForExtraSession;
+                    rewardNote = $"Earned {additionalSessions} additional session(s) after reaching {PointsRequiredForExtraSession} points.";
+                }
 
                 _db.RewardPoints.Add(new RewardPoint
                 {
@@ -699,16 +705,20 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     SitInSessionId = session.Id,
                     Points = model.PointsAwarded,
                     Source = "No violation",
-                    Notes = $"Converted to {additionalSessions} additional sessions.",
+                    Notes = rewardNote,
                     IsManual = true,
                     AwardedByAdminId = admin.Id,
                     AwardedAt = DateTime.UtcNow
                 });
 
+                string notificationMsg = additionalSessions > 0 
+                    ? $"{model.PointsAwarded} point(s) awarded. You've reached {PointsRequiredForExtraSession} points and earned {additionalSessions} extra session(s)!"
+                    : $"{model.PointsAwarded} point(s) awarded for your clean sit-in session.";
+
                 await AddNotificationAsync(
                     student.Id,
                     "Reward points awarded",
-                    $"{model.PointsAwarded} reward point(s) were added for your clean sit-in session. {additionalSessions} additional session(s) are now available.",
+                    notificationMsg,
                     "Success");
             }
 
@@ -718,7 +728,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             TempData["SuccessMessage"] = model.HasViolation
                 ? "Session evaluated with violations. No points were awarded."
-                : "Reward granted and converted into additional sessions.";
+                : "Reward point(s) granted successfully.";
             return RedirectToAction("SitIn");
         }
 
@@ -937,7 +947,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     YearLevel = user.YearLevel,
                     RemainingSessions = user.RemainingSessions,
                     SessionsUsed = user.TotalSessionsUsed,
-                    Points = user.RewardPoints > 0 ? user.RewardPoints : user.Points,
+                    Points = user.Points, // Use total points for leaderboard/display
                     HasActiveSession = _db.SitInSessions.Any(session => session.StudentId == user.Id && session.Status == "Active")
                 });
         }
@@ -969,25 +979,10 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         private static void NormalizeStudentSessionState(ApplicationUser student)
         {
-            {
-                if (student.TotalSessions <= 0) student.TotalSessions = ApplicationUser.DefaultSessionAllocation;
-                if (student.RemainingSessions < 0) student.RemainingSessions = 0;
-            }
-
-            if (student.RewardPoints < student.Points)
-            {
-                student.RewardPoints = student.Points;
-            }
-
-            if (student.Points < student.RewardPoints)
-            {
-                student.Points = student.RewardPoints;
-            }
-
-            if (student.RemainingSessions < 0)
-            {
-                student.RemainingSessions = 0;
-            }
+            if (student.TotalSessions <= 0) student.TotalSessions = ApplicationUser.DefaultSessionAllocation;
+            if (student.RemainingSessions < 0) student.RemainingSessions = 0;
+            if (student.RewardPoints < 0) student.RewardPoints = 0;
+            if (student.Points < 0) student.Points = 0;
         }
 
         private async Task<ReportsViewModel> BuildReportsViewModelAsync(string reportType, DateTime startDate, DateTime endDate, string? searchTerm)
@@ -1078,6 +1073,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         private async Task<List<DashboardCardViewModel>> BuildDashboardStatsAsync()
         {
             var today = DateTime.Today;
+            
+            // Using separate tasks to potentially allow EF to pipeline or at least structure cleanly
+            // Note: Parallel execution on same context is not allowed, so these still run sequentially but are cleanly separated
             var totalStudents = await _db.Students.CountAsync();
             var activeUsers = await _db.SitInSessions.CountAsync(item => item.Status == "Active");
             var totalSessions = await _db.SitInSessions.CountAsync();
@@ -1120,23 +1118,30 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         private async Task<DashboardAnalyticsViewModel> BuildDashboardAnalyticsAsync()
         {
             var today = DateTime.Today;
+            var startDate = today.AddDays(-6);
             var dateRange = Enumerable.Range(0, 7)
-                .Select(offset => today.AddDays(offset - 6))
+                .Select(offset => startDate.AddDays(offset))
                 .ToList();
 
-            var sessionTimes = await _db.SitInSessions
-                .Where(item => item.TimeIn >= dateRange.First())
-                .Select(item => item.TimeIn)
+            // SESSIONS TREND - Optimized with DB-side grouping
+            var sessionTrendData = await _db.SitInSessions
+                .Where(item => item.TimeIn >= startDate)
+                .GroupBy(item => item.TimeIn.Date)
+                .Select(g => new { Date = g.Key, Count = g.Count() })
                 .ToListAsync();
 
-            var reservationDates = await _db.Reservations
-                .Where(item => item.ReservationDate >= dateRange.First())
-                .Select(item => item.ReservationDate)
+            // RESERVATIONS TREND
+            var reservationTrendData = await _db.Reservations
+                .Where(item => item.ReservationDate >= startDate)
+                .GroupBy(item => item.ReservationDate)
+                .Select(g => new { Date = g.Key, Count = g.Count() })
                 .ToListAsync();
 
-            var rewardDates = await _db.RewardPoints
-                .Where(item => item.AwardedAt >= dateRange.First())
-                .Select(item => item.AwardedAt)
+            // REWARDS TREND
+            var rewardTrendData = await _db.RewardPoints
+                .Where(item => item.AwardedAt >= startDate)
+                .GroupBy(item => item.AwardedAt.Date)
+                .Select(g => new { Date = g.Key, Count = g.Count() })
                 .ToListAsync();
 
             var labUsage = await _db.SitInSessions
@@ -1174,9 +1179,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             {
                 UpdatedAt = DateTime.Now,
                 TrendLabels = dateRange.Select(item => item.ToString("MMM dd")).ToList(),
-                SessionsTrend = dateRange.Select(day => sessionTimes.Count(item => item.Date == day)).ToList(),
-                ReservationsTrend = dateRange.Select(day => reservationDates.Count(item => item.Date == day)).ToList(),
-                RewardsTrend = dateRange.Select(day => rewardDates.Count(item => item.Date == day)).ToList(),
+                SessionsTrend = dateRange.Select(day => sessionTrendData.FirstOrDefault(x => x.Date == day)?.Count ?? 0).ToList(),
+                ReservationsTrend = dateRange.Select(day => reservationTrendData.FirstOrDefault(x => x.Date == day)?.Count ?? 0).ToList(),
+                RewardsTrend = dateRange.Select(day => rewardTrendData.FirstOrDefault(x => x.Date == day)?.Count ?? 0).ToList(),
                 LabLabels = labUsage.Select(item => item.Label).ToList(),
                 LabCounts = labUsage.Select(item => item.Count).ToList(),
                 ReservationStatusLabels = reservationStatus.Select(item => item.Label).ToList(),

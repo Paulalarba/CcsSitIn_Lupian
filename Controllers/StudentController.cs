@@ -244,9 +244,73 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             });
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetAvailableSeats(string labName, DateTime date, TimeSpan startTime, TimeSpan endTime)
+        {
+            if (string.IsNullOrWhiteSpace(labName)) return Json(new List<object>());
+
+            // Define 30 seats for each lab (A1-A10, B1-B10, C1-C10)
+            var allSeats = new List<string>();
+            foreach (var row in new[] { "A", "B", "C" })
+            {
+                for (int i = 1; i <= 10; i++)
+                {
+                    allSeats.Add($"{row}{i}");
+                }
+            }
+
+            var reservedSeats = await _db.Reservations
+                .Where(r => r.LabName == labName &&
+                            r.ReservationDate.Date == date.Date &&
+                            r.Status != "Denied" && r.Status != "Cancelled" &&
+                            startTime < r.EndTime && endTime > r.StartTime)
+                .Select(r => r.SeatNumber)
+                .ToListAsync();
+
+            var result = allSeats.Select(s => new
+            {
+                seatNumber = s,
+                isAvailable = !reservedSeats.Any(rs => rs.Equals(s, StringComparison.OrdinalIgnoreCase))
+            });
+
+            return Json(result);
+        }
+
         // =================================================================================
         // PROFILE MANAGEMENT
         // =================================================================================
+
+        [HttpPost]
+        public async Task<IActionResult> UploadProfilePicture(IFormFile file)
+        {
+            var student = await _userManager.GetUserAsync(User);
+            if (student == null) return Unauthorized();
+
+            if (file != null && file.Length > 0)
+            {
+                var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "profiles");
+                if (!Directory.Exists(uploadsPath)) Directory.CreateDirectory(uploadsPath);
+
+                var extension = Path.GetExtension(file.FileName).ToLower();
+                var fileName = $"{student.Id}{extension}";
+                var filePath = Path.Combine(uploadsPath, fileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                student.ProfilePicture = $"/uploads/profiles/{fileName}";
+                await _userManager.UpdateAsync(student);
+
+                await _liveUpdates.AdminDataChangedAsync("student-profile-updated");
+                await _liveUpdates.StudentDataChangedAsync(student.Id, "profile-updated");
+
+                return Json(new { success = true, profilePictureUrl = student.ProfilePicture });
+            }
+
+            return Json(new { success = false, message = "No file uploaded." });
+        }
 
         [HttpGet]
         public async Task<IActionResult> EditProfile()
@@ -382,14 +446,14 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (student.RemainingSessions <= 0)
             {
                 TempData["ErrorMessage"] = "You do not have any remaining sit-in sessions available for reservation.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Reservations));
             }
 
             if (!ModelState.IsValid || string.IsNullOrWhiteSpace(labName) || string.IsNullOrWhiteSpace(seatNumber) ||
                 string.IsNullOrWhiteSpace(purpose) || model.EndTime <= model.StartTime || reservationDate < DateTime.Today)
             {
                 TempData["ErrorMessage"] = "Please submit a valid future reservation time slot.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Reservations));
             }
 
             var sameSeatReservations = await _db.Reservations
@@ -401,7 +465,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (sameSeatReservations.Any(item => model.StartTime < item.EndTime && model.EndTime > item.StartTime))
             {
                 TempData["ErrorMessage"] = "That time slot is already reserved for the selected laboratory.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Reservations));
             }
 
             var studentReservations = await _db.Reservations
@@ -413,7 +477,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (studentReservations.Any(item => model.StartTime < item.EndTime && model.EndTime > item.StartTime))
             {
                 TempData["ErrorMessage"] = "You already have another reservation during that time slot.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Reservations));
             }
 
             var reservation = new Reservation
@@ -563,9 +627,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                     student.RemainingSessions + student.TotalSessionsUsed);
             }
 
-            if (student.RewardPoints < student.Points) student.RewardPoints = student.Points;
-            if (student.Points < student.RewardPoints) student.Points = student.RewardPoints;
             if (student.RemainingSessions < 0) student.RemainingSessions = 0;
+            if (student.RewardPoints < 0) student.RewardPoints = 0;
+            if (student.Points < 0) student.Points = 0;
         }
     }
 }
