@@ -68,13 +68,60 @@ function loadAnalytics() {
         });
 }
 
+// NEW: Lab Occupancy and Seating logic
+function fetchLabOccupancy() {
+    const labSelect = document.getElementById('labSelect');
+    const labLoading = document.getElementById('labLoading');
+    if (!labSelect) return;
+
+    const lab = labSelect.value;
+    if (!lab) {
+        if (typeof resetAllSeats === 'function') resetAllSeats();
+        return;
+    }
+
+    if (labLoading) labLoading.classList.remove('d-none');
+    const labDisplay = document.getElementById('labNameDisplay');
+    if (labDisplay) labDisplay.textContent = lab.toUpperCase();
+
+    fetch(`/Admin/GetLabOccupancy?labName=${encodeURIComponent(lab)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (typeof resetAllSeats === 'function') resetAllSeats();
+            if (data && data.occupied) {
+                data.occupied.forEach(item => {
+                    const status = item.type === 'SitIn' ? 'occupied' : 'reserved';
+                    if (typeof updateSeatStatus === 'function') {
+                        updateSeatStatus(item.seatNumber, status, item.studentName);
+                    }
+                });
+            }
+        })
+        .catch(err => console.error('Error fetching occupancy:', err))
+        .finally(() => {
+            if (labLoading) labLoading.classList.add('d-none');
+        });
+}
+
 // Call these on load
 document.addEventListener('DOMContentLoaded', () => {
     updateStats();
     loadActiveSessions();
     loadAnalytics();
+    
+    // Lab Occupancy
+    const labSelect = document.getElementById('labSelect');
+    if (labSelect) {
+        labSelect.addEventListener('change', fetchLabOccupancy);
+        if (labSelect.value) fetchLabOccupancy();
+    }
+
     if (document.getElementById('stat-total')) setInterval(updateStats, 10000);
     if (document.querySelector('#activeSessionsBody')) setInterval(loadActiveSessions, 30000);
+    // Periodically refresh lab occupancy if a lab is selected
+    setInterval(() => {
+        if (labSelect && labSelect.value) fetchLabOccupancy();
+    }, 20000);
 });
 const searchInput = document.getElementById('searchInput');
 const studentsBody = document.getElementById('studentsBody');

@@ -17,6 +17,10 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
         [Display(Name = "Programming Language")]
         public string LanguageUsed { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Please select a seat")]
+        [Display(Name = "Seat Number")]
+        public string SeatNumber { get; set; } = string.Empty;
+
         public string? StudentFullName { get; set; }
         public int RemainingSessions { get; set; }
 

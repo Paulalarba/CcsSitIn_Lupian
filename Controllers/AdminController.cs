@@ -457,6 +457,44 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             return Json(new { found = true, studentId = student.Id, fullName = student.FullName, course = student.Course, yearLevel = student.YearLevel, remainingSessions = student.RemainingSessions });
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetLabOccupancy(string labName)
+        {
+            if (string.IsNullOrWhiteSpace(labName)) return Json(new { occupied = new List<object>() });
+
+            var activeSessions = await _db.SitInSessions
+                .Include(s => s.Student)
+                .Where(s => s.LabName == labName && s.Status == "Active")
+                .Select(s => new
+                {
+                    seatNumber = (string?)s.SeatNumber,
+                    studentName = s.Student != null ? s.Student.FullName : "Unknown",
+                    type = "SitIn"
+                })
+                .ToListAsync();
+
+            var today = DateTime.Today;
+            var currentTime = DateTime.Now.TimeOfDay;
+
+            var activeReservations = await _db.Reservations
+                .Include(r => r.Student)
+                .Where(r => r.LabName == labName && 
+                            r.ReservationDate == today && 
+                            r.Status == "Approved" &&
+                            r.StartTime <= currentTime && r.EndTime >= currentTime)
+                .Select(r => new
+                {
+                    seatNumber = (string?)r.SeatNumber,
+                    studentName = r.Student != null ? r.Student.FullName : "Unknown",
+                    type = "Reservation"
+                })
+                .ToListAsync();
+
+            return Json(new { 
+                occupied = activeSessions.Concat(activeReservations).ToList() 
+            });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SitIn(SitInViewModel model)
@@ -485,6 +523,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             {
                 StudentId = student.Id,
                 LabName = model.Lab,
+                SeatNumber = model.SeatNumber,
                 Purpose = "Sit-in session",
                 LanguageUsed = model.LanguageUsed
             });
@@ -533,10 +572,18 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return RedirectToAction(nameof(SitIn));
             }
 
+            var isSeatOccupied = await _db.SitInSessions.AnyAsync(s => s.LabName == model.LabName && s.SeatNumber == model.SeatNumber && s.Status == "Active");
+            if (isSeatOccupied)
+            {
+                TempData["ErrorMessage"] = "The selected seat is already occupied by another student.";
+                return RedirectToAction(nameof(SitIn));
+            }
+
             var session = new SitInSession
             {
                 StudentId = student.Id,
                 LabName = model.LabName,
+                SeatNumber = model.SeatNumber,
                 Purpose = model.Purpose,
                 LanguageUsed = model.LanguageUsed,
                 Status = "Active",

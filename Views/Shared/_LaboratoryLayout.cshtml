@@ -1,0 +1,364 @@
+<style>
+    .lab-container {
+        background: #f8fafc;
+        border-radius: 1rem;
+        padding: 2rem;
+        position: relative;
+        border: 2px solid #e2e8f0;
+        box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+        margin-bottom: 1.5rem;
+    }
+
+    .lab-floor {
+        display: grid;
+        grid-template-areas: 
+            "front front front front front"
+            "aisle-left seats seats seats aisle-right"
+            "back back back back back";
+        grid-template-columns: 80px 1fr 1fr 1fr 80px;
+        gap: 20px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    /* Room Elements */
+    .room-object {
+        background: #e2e8f0;
+        border: 2px solid #cbd5e1;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+    }
+
+    .teacher-desk-mini {
+        width: 100px;
+        height: 40px;
+        background: #f1f5f9;
+    }
+
+    .entrance-label-top {
+        background: #1e293b;
+        color: #fff;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+    }
+
+    .whiteboard {
+        grid-area: front;
+        height: 10px;
+        background: #fff;
+        border: 1px solid #94a3b8;
+        width: 60%;
+        margin: 0 auto 20px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    .printer {
+        position: absolute;
+        top: 80px;
+        right: 40px;
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+    }
+
+    .docking-station {
+        position: absolute;
+        bottom: 40px;
+        left: 40px;
+        width: 80px;
+        height: 40px;
+        background: #f1f5f9;
+    }
+
+    .entrance-door {
+        position: absolute;
+        bottom: 0;
+        right: 60px;
+        width: 80px;
+        height: 8px;
+        background: #94a3b8;
+        border-radius: 4px 4px 0 0;
+    }
+    
+    .entrance-label {
+        position: absolute;
+        bottom: 12px;
+        right: 75px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #94a3b8;
+    }
+
+    /* Seating Grid */
+    .seating-area {
+        grid-area: seats;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        padding: 20px 0;
+    }
+
+    .seat-row {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 12px;
+    }
+
+    .pc-station {
+        aspect-ratio: 1;
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        z-index: 1;
+    }
+
+    .pc-station:hover:not(.occupied) {
+        transform: translateY(-2px);
+        border-color: #3b82f6;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        z-index: 2;
+    }
+
+    .pc-station i {
+        font-size: 1.2rem;
+        color: #94a3b8;
+        margin-bottom: 2px;
+    }
+
+    .pc-station .seat-label {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #64748b;
+    }
+
+    /* Seat Statuses */
+    .pc-station.available {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+    }
+    .pc-station.available i { color: #22c55e; }
+    .pc-station.available .seat-label { color: #166534; }
+
+    .pc-station.selected {
+        background: #eff6ff;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .pc-station.selected i { color: #2563eb; }
+    .pc-station.selected .seat-label { color: #1e40af; }
+
+    .pc-station.occupied {
+        background: #fef2f2;
+        border-color: #fecaca;
+        cursor: not-allowed;
+    }
+    .pc-station.occupied i { color: #ef4444; }
+    .pc-station.occupied .seat-label { color: #991b1b; }
+    
+    .pc-station.reserved {
+        background: #fffbeb;
+        border-color: #fef3c7;
+    }
+    .pc-station.reserved i { color: #f59e0b; }
+    .pc-station.reserved .seat-label { color: #92400e; }
+
+    /* Tooltip/Student Name on Hover */
+    .student-tag {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(-8px);
+        background: #1e293b;
+        color: #fff;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.65rem;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.2s;
+        pointer-events: none;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    .student-tag::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 6px solid transparent;
+        border-top-color: #1e293b;
+    }
+
+    .pc-station:hover .student-tag {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(-4px);
+    }
+
+    /* Legend */
+    .lab-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 2rem;
+        padding: 1rem;
+        background: #fff;
+        border-radius: 0.75rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .legend-box {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    @@media (max-width: 768px) {
+        .lab-container { padding: 1rem; }
+        .seat-row { gap: 6px; }
+        .pc-station i { font-size: 0.9rem; }
+        .pc-station .seat-label { font-size: 0.55rem; }
+        .teacher-desk { width: 60px; height: 40px; top: 20px; left: 20px; }
+        .printer { width: 30px; height: 30px; top: 20px; right: 20px; }
+    }
+</style>
+
+<div class="lab-container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="room-object entrance-label-top" id="labNameDisplay">LABORATORY</div>
+        <div class="room-object teacher-desk-mini">Teacher's Desk</div>
+    </div>
+    <div class="whiteboard"></div>
+    <div class="room-object printer">Printer</div>
+    <div class="room-object docking-station">Docking</div>
+    
+    <div class="lab-floor">
+        <div class="seating-area">
+            @foreach (var row in new[] { "A", "B", "C" })
+            {
+                <div class="seat-row" data-row="@row">
+                    @for (int i = 1; i <= 10; i++)
+                    {
+                        var seatId = $"{row}{i}";
+                        <div class="pc-station available" id="seat-@seatId" data-seat="@seatId" onclick="selectSeat('@seatId')">
+                            <i class="material-symbols-outlined">computer</i>
+                            <span class="seat-label">@seatId</span>
+                            <div class="student-tag" id="tag-@seatId">Available</div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    
+    <div class="entrance-door"></div>
+    <div class="entrance-label">ENTRANCE</div>
+</div>
+
+<div class="lab-legend">
+    <div class="legend-item">
+        <div class="legend-box" style="background: #f0fdf4; border-color: #bbf7d0;"></div>
+        <span>Available</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-box" style="background: #eff6ff; border-color: #3b82f6;"></div>
+        <span>Selected</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-box" style="background: #fef2f2; border-color: #fecaca;"></div>
+        <span>Occupied</span>
+    </div>
+    <div class="legend-item">
+        <div class="legend-box" style="background: #fffbeb; border-color: #fef3c7;"></div>
+        <span>Reserved</span>
+    </div>
+</div>
+
+<script>
+    function selectSeat(seatId) {
+        const seatEl = document.getElementById('seat-' + seatId);
+        if (seatEl.classList.contains('occupied')) {
+            showSeatWarning('This station is currently occupied.');
+            return;
+        }
+        if (seatEl.classList.contains('reserved')) {
+            showSeatWarning('This station is reserved for another student.');
+            return;
+        }
+
+        // Deselect previous
+        document.querySelectorAll('.pc-station.selected').forEach(el => {
+            el.classList.remove('selected');
+        });
+
+        // Select new
+        seatEl.classList.add('selected');
+        
+        // Update hidden input if exists
+        const input = document.getElementById('seatNumberInput');
+        if (input) {
+            input.value = seatId;
+            // Trigger change event if needed
+            input.dispatchEvent(new Event('change'));
+        }
+
+        // Also update any text displays
+        const display = document.getElementById('selectedSeatDisplay');
+        if (display) display.textContent = seatId;
+    }
+
+    function showSeatWarning(msg) {
+        // Use a toast or simple alert for now
+        alert(msg);
+    }
+
+    function updateSeatStatus(seatId, status, studentName = null) {
+        const seatEl = document.getElementById('seat-' + seatId);
+        const tagEl = document.getElementById('tag-' + seatId);
+        if (!seatEl) return;
+
+        seatEl.classList.remove('available', 'occupied', 'reserved', 'selected');
+        seatEl.classList.add(status);
+
+        if (tagEl) {
+            if (status === 'occupied') tagEl.textContent = studentName || 'Occupied';
+            else if (status === 'reserved') tagEl.textContent = studentName || 'Reserved';
+            else if (status === 'available') tagEl.textContent = 'Available';
+        }
+    }
+
+    function resetAllSeats() {
+        document.querySelectorAll('.pc-station').forEach(el => {
+            const seatId = el.getAttribute('data-seat');
+            updateSeatStatus(seatId, 'available');
+        });
+    }
+</script>

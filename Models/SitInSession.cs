@@ -35,6 +35,9 @@ namespace ALARBA_SITIN_SYSTEM.Models
         [StringLength(30)]
         public string Status { get; set; } = "Active";
 
+        [StringLength(20)]
+        public string? SeatNumber { get; set; }
+
         public string? ApprovedByAdminId { get; set; }
         public DateTime ApprovedAt { get; set; } = DateTime.UtcNow;
         public int PointsAwarded { get; set; }

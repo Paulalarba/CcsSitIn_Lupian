@@ -100,7 +100,7 @@
                                         <label class="sitin-field-label">Laboratory</label>
                                         <div class="sitin-input-wrap">
                                             <span class="material-symbols-outlined sitin-input-icon">computer</span>
-                                            <select class="sitin-input" asp-for="Lab">
+                                            <select class="sitin-input" asp-for="Lab" id="labSelect">
                                                 <option value="">Select lab...</option>
                                                 <option value="Lab 502">Lab 502</option>
                                                 <option value="Lab 504">Lab 504</option>
@@ -129,6 +129,14 @@
                                     </div>
                                 </div>
 
+                                <div class="form-group">
+                                    <label class="sitin-field-label">Assigned Seat</label>
+                                    <div class="sitin-input-wrap">
+                                        <span class="material-symbols-outlined sitin-input-icon">event_seat</span>
+                                        <input class="sitin-input bg-light" asp-for="SeatNumber" id="seatNumberInput" type="text" placeholder="Select a seat from the map" readonly />
+                                    </div>
+                                </div>
+
                                 <div class="sessions-info-box" id="sessionsBox">
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="material-symbols-outlined">schedule</span>
@@ -149,8 +157,17 @@
                 </div>
             </div>
 
-            <!-- RIGHT COLUMN: Session Management -->
+            <!-- RIGHT COLUMN: Laboratory Layout & Session Management -->
             <div class="col-12 col-lg-7">
+                <!-- LAB LAYOUT -->
+                <div class="dash-card mb-4 animate-fade-in">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="section-title mb-0">Laboratory Floor Plan</h2>
+                        <div id="labLoading" class="spinner-border spinner-border-sm text-primary d-none" role="status"></div>
+                    </div>
+                    @await Html.PartialAsync("_LaboratoryLayout")
+                </div>
+
                 <!-- ACTIVE SESSIONS -->
                 <div class="dash-card mb-4 animate-fade-in">
                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -268,7 +285,6 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="evalModal" tabindex="-1" aria-hidden="true">...</div>
 
     <script>
         function openEvalModal(sessionId, studentId, studentName) {

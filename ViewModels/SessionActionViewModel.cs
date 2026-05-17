@@ -13,6 +13,9 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
         public string LabName { get; set; } = string.Empty;
 
         [Required]
+        public string SeatNumber { get; set; } = string.Empty;
+
+        [Required]
         public string Purpose { get; set; } = string.Empty;
 
         [Required]

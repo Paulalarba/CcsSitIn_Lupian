@@ -475,6 +475,10 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                     b.Property<DateTime?>("RewardEvaluatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("SeatNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(30)

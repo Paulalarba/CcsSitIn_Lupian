@@ -1,55 +1,7 @@
-﻿@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDashboardViewModel
+@model ALARBA_SITIN_SYSTEM.ViewModels.StudentDashboardViewModel
 @{
     ViewData["Title"] = "My Reservations"; Layout = "_LayoutStudent";
 }
-
-<style>
-    .seat-grid {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 8px;
-        margin-top: 15px;
-    }
-    @@media (min-width: 576px) {
-        .seat-grid { grid-template-columns: repeat(10, 1fr); }
-    }
-    .seat {
-        aspect-ratio: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 0.75rem;
-        font-weight: bold;
-        transition: all 0.2s;
-        border: 2px solid transparent;
-        user-select: none;
-    }
-    .seat.available {
-        background-color: #ecfdf5;
-        color: #065f46;
-        border-color: #10b981;
-    }
-    .seat.available:hover {
-        background-color: #10b981;
-        color: white;
-    }
-    .seat.taken {
-        background-color: #fef2f2;
-        color: #991b1b;
-        border-color: #fca5a5;
-        cursor: not-allowed;
-        opacity: 0.6;
-    }
-    .seat.selected {
-        background-color: #2563eb;
-        color: white;
-        border-color: #1e3a8a;
-        transform: scale(1.05);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    }
-</style>
 
 <div class="container-xl py-5">
     <div class="row g-4">
@@ -97,9 +49,12 @@
                             </div>
                             
                             <input type="hidden" asp-for="ReservationForm.SeatNumber" id="seatNumberInput" />
-                            <div id="seatSelectionGrid" class="seat-grid p-3 border rounded bg-light" style="min-height: 200px;">
-                                <div class="text-center text-muted small py-5">
+                            <div id="seatSelectionContainer" class="p-3 border rounded bg-light" style="min-height: 200px;">
+                                <div id="seatPlaceholder" class="text-center text-muted small py-5">
                                     Please select Lab, Date and Time to see available seats.
+                                </div>
+                                <div id="labLayoutWrapper" class="d-none">
+                                    @await Html.PartialAsync("_LaboratoryLayout")
                                 </div>
                             </div>
                             <div id="seatValidationMsg" class="text-danger small mt-1 d-none">This seat is already taken. Please choose another.</div>
@@ -187,7 +142,8 @@
             const startInput = document.getElementById('startInput');
             const endInput = document.getElementById('endInput');
             const seatInput = document.getElementById('seatNumberInput');
-            const seatGrid = document.getElementById('seatSelectionGrid');
+            const seatPlaceholder = document.getElementById('seatPlaceholder');
+            const labLayoutWrapper = document.getElementById('labLayoutWrapper');
             const validationMsg = document.getElementById('seatValidationMsg');
             const form = document.getElementById('reservationForm');
 
@@ -199,75 +155,66 @@
 
                 // Reset selection
                 seatInput.value = '';
-                validationMsg.classList.add('d-none');
+                if (validationMsg) validationMsg.classList.add('d-none');
 
                 if (!lab || !date || !start || !end) {
-                    seatGrid.innerHTML = '<div class="col-12 text-center text-muted small py-5">Please select Lab, Date and Time to see available seats.</div>';
+                    if (seatPlaceholder) seatPlaceholder.classList.remove('d-none');
+                    if (labLayoutWrapper) labLayoutWrapper.classList.add('d-none');
                     return;
                 }
 
-                seatGrid.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border spinner-border-sm text-primary"></div><div class="mt-2 small text-muted">Checking availability...</div></div>';
+                if (seatPlaceholder) {
+                    seatPlaceholder.innerHTML = '<div class="col-12 text-center py-5"><div class="spinner-border spinner-border-sm text-primary"></div><div class="mt-2 small text-muted">Checking availability...</div></div>';
+                    seatPlaceholder.classList.remove('d-none');
+                }
+                if (labLayoutWrapper) labLayoutWrapper.classList.add('d-none');
+
+                const labDisplay = document.getElementById('labNameDisplay');
+                if (labDisplay) labDisplay.textContent = lab.toUpperCase();
 
                 fetch(`/Student/GetAvailableSeats?labName=${encodeURIComponent(lab)}&date=${date}&startTime=${start}&endTime=${end}`)
                     .then(response => response.json())
                     .then(data => {
-                        seatGrid.innerHTML = '';
-                        if (data.length === 0) {
-                            seatGrid.innerHTML = '<div class="col-12 text-center text-muted small py-5">No seats configuration found for this lab.</div>';
+                        if (typeof resetAllSeats === 'function') resetAllSeats();
+                        
+                        if (!data || data.length === 0) {
+                            if (seatPlaceholder) seatPlaceholder.innerHTML = '<div class="col-12 text-center text-muted small py-5">No seats configuration found for this lab.</div>';
                             return;
                         }
 
+                        if (seatPlaceholder) seatPlaceholder.classList.add('d-none');
+                        if (labLayoutWrapper) labLayoutWrapper.classList.remove('d-none');
+
                         data.forEach(seat => {
-                            const seatEl = document.createElement('div');
-                            seatEl.className = `seat ${seat.isAvailable ? 'available' : 'taken'}`;
-                            seatEl.textContent = seat.seatNumber;
-                            seatEl.title = seat.isAvailable ? 'Available' : 'Taken';
-                            
-                            seatEl.onclick = () => {
-                                if (seat.isAvailable) {
-                                    document.querySelectorAll('.seat.selected').forEach(s => s.classList.remove('selected'));
-                                    seatEl.classList.add('selected');
-                                    seatInput.value = seat.seatNumber;
-                                    validationMsg.classList.add('d-none');
-                                } else {
-                                    validationMsg.classList.remove('d-none');
-                                    // Optional: temporary highlight of the validation message
-                                    validationMsg.style.animation = 'none';
-                                    validationMsg.offsetHeight; // trigger reflow
-                                    validationMsg.style.animation = 'pulse 0.5s';
-                                }
-                            };
-                            seatGrid.appendChild(seatEl);
+                            const status = seat.isAvailable ? 'available' : 'occupied';
+                            if (typeof updateSeatStatus === 'function') {
+                                updateSeatStatus(seat.seatNumber, status);
+                            }
                         });
                     })
                     .catch(err => {
                         console.error('Error fetching seats:', err);
-                        seatGrid.innerHTML = '<div class="col-12 text-center text-danger small py-5">Error loading seats. Please try again.</div>';
+                        if (seatPlaceholder) seatPlaceholder.innerHTML = '<div class="col-12 text-center text-danger small py-5">Error loading seats. Please try again.</div>';
                     });
             }
 
             [labSelect, dateInput, startInput, endInput].forEach(el => {
-                el.addEventListener('change', updateSeats);
+                if (el) el.addEventListener('change', updateSeats);
             });
 
-            form.addEventListener('submit', function(e) {
-                if (!seatInput.value) {
-                    e.preventDefault();
-                    alert('Please select a seat before submitting.');
-                }
-            });
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    if (!seatInput.value) {
+                        e.preventDefault();
+                        alert('Please select a seat before submitting.');
+                    }
+                });
+            }
 
             // Initial check if fields are already filled (e.g. from validation return)
-            if (labSelect.value && dateInput.value && startInput.value && endInput.value) {
+            if (labSelect && labSelect.value && dateInput.value && startInput.value && endInput.value) {
                 updateSeats();
             }
         });
     </script>
-    <style>
-        @@keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); color: #dc3545; }
-            100% { transform: scale(1); }
-        }
-    </style>
 }
