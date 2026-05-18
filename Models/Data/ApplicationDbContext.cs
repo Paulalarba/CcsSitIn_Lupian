@@ -70,7 +70,7 @@ namespace ALARBA_SITIN_SYSTEM.Models.Data
             builder.Entity<RewardPoint>()
                 .HasIndex(item => item.SitInSessionId)
                 .IsUnique()
-                .HasFilter("[SitInSessionId] IS NOT NULL");
+                .HasFilter("\"SitInSessionId\" IS NOT NULL");
         }
     }
 }
