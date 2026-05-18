@@ -24,18 +24,12 @@ var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
                        ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
                        ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
-// If DATABASE_URL is in Postgres URI format (postgres://user:pass@host:port/db), convert it for Npgsql
-if (connectionString != null && connectionString.StartsWith("postgres://"))
+// If DATABASE_URL is in Postgres URI format (postgres:// or postgresql://), convert it for Npgsql
+if (connectionString != null && (connectionString.StartsWith("postgres://") || connectionString.StartsWith("postgresql://")))
 {
     var uri = new Uri(connectionString);
     var userInfo = uri.UserInfo.Split(':');
     connectionString = $"Host={uri.Host};Database={uri.AbsolutePath.Substring(1)};Username={userInfo[0]};Password={userInfo[1]};Port={uri.Port};SSL Mode=Require;Trust Server Certificate=True;";
-}
-
-// Add Keep Alive to help prevent "connection forcibly closed" issues
-if (connectionString != null && !connectionString.Contains("Keep Alive", StringComparison.OrdinalIgnoreCase))
-{
-    connectionString = connectionString.TrimEnd(';') + ";Keep Alive=30;";
 }
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
