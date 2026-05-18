@@ -473,7 +473,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 })
                 .ToListAsync();
 
-            var today = DateTime.Today;
+            var today = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Utc);
             var currentTime = DateTime.Now.TimeOfDay;
 
             var activeReservations = await _db.Reservations
@@ -1034,8 +1034,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         private async Task<ReportsViewModel> BuildReportsViewModelAsync(string reportType, DateTime startDate, DateTime endDate, string? searchTerm)
         {
-            var normalizedStart = startDate.Date;
-            var normalizedEnd = endDate.Date.AddDays(1).AddTicks(-1);
+            var normalizedStart = DateTime.SpecifyKind(startDate.Date, DateTimeKind.Utc);
+            var normalizedEnd = DateTime.SpecifyKind(endDate.Date.AddDays(1).AddTicks(-1), DateTimeKind.Utc);
             var model = new ReportsViewModel
             {
                 ReportType = reportType,
@@ -1119,7 +1119,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         private async Task<List<DashboardCardViewModel>> BuildDashboardStatsAsync()
         {
-            var today = DateTime.Today;
+            var today = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Utc);
             
             // Using separate tasks to potentially allow EF to pipeline or at least structure cleanly
             // Note: Parallel execution on same context is not allowed, so these still run sequentially but are cleanly separated
@@ -1164,7 +1164,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         private async Task<DashboardAnalyticsViewModel> BuildDashboardAnalyticsAsync()
         {
-            var today = DateTime.Today;
+            var today = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Utc);
             var startDate = today.AddDays(-6);
             var dateRange = Enumerable.Range(0, 7)
                 .Select(offset => startDate.AddDays(offset))
