@@ -19,9 +19,9 @@ namespace ALARBA_SITIN_SYSTEM.Services
                 }
             }
 
-            const string adminUserName = "CSSADMIN123";
-            const string adminEmail = "admin@ccs.edu";
-            const string adminPassword = "Admin@123";
+            string adminUserName = Environment.GetEnvironmentVariable("ADMIN_USERNAME") ?? "CSSADMIN123";
+            string adminEmail = Environment.GetEnvironmentVariable("ADMIN_EMAIL") ?? "admin@ccs.edu";
+            string adminPassword = Environment.GetEnvironmentVariable("ADMIN_PASSWORD") ?? "Admin@123";
 
             var existingAdmin = await userManager.FindByNameAsync(adminUserName);
             if (existingAdmin == null)
