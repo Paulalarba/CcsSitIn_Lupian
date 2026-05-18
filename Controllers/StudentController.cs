@@ -245,9 +245,13 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAvailableSeats(string labName, DateTime date, TimeSpan startTime, TimeSpan endTime)
+        public async Task<IActionResult> GetAvailableSeats(string labName, DateTime date, string startTime, string endTime)
         {
             if (string.IsNullOrWhiteSpace(labName)) return Json(new List<object>());
+
+            // HTML time inputs send "HH:mm" — parse manually since TimeSpan binding requires "HH:mm:ss"
+            if (!TimeSpan.TryParse(startTime, out var start) || !TimeSpan.TryParse(endTime, out var end))
+                return Json(new List<object>());
 
             // Define 30 seats for each lab (A1-A10, B1-B10, C1-C10)
             var allSeats = new List<string>();
@@ -259,11 +263,16 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 }
             }
 
+            // For Postgres/Npgsql, we should avoid .Date in LINQ when possible and ensure UTC kind
+            var startDate = DateTime.SpecifyKind(date.Date, DateTimeKind.Utc);
+            var endDate = startDate.AddDays(1);
+
             var reservedSeats = await _db.Reservations
                 .Where(r => r.LabName == labName &&
-                            r.ReservationDate.Date == date.Date &&
+                            r.ReservationDate >= startDate &&
+                            r.ReservationDate < endDate &&
                             r.Status != "Denied" && r.Status != "Cancelled" &&
-                            startTime < r.EndTime && endTime > r.StartTime)
+                            start < r.EndTime && end > r.StartTime)
                 .Select(r => r.SeatNumber)
                 .ToListAsync();
 
@@ -437,7 +446,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (student == null) return RedirectToAction("Login", "Account");
 
             NormalizeStudentSessionState(student);
-            var reservationDate = model.ReservationDate.Date;
+            var reservationDate = DateTime.SpecifyKind(model.ReservationDate.Date, DateTimeKind.Utc);
             var labName = (model.LabName ?? string.Empty).Trim();
             var seatNumber = (model.SeatNumber ?? string.Empty).Trim().ToUpperInvariant();
             var purpose = (model.Purpose ?? string.Empty).Trim();
@@ -450,7 +459,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             }
 
             if (!ModelState.IsValid || string.IsNullOrWhiteSpace(labName) || string.IsNullOrWhiteSpace(seatNumber) ||
-                string.IsNullOrWhiteSpace(purpose) || model.EndTime <= model.StartTime || reservationDate < DateTime.Today)
+                string.IsNullOrWhiteSpace(purpose) || model.EndTime <= model.StartTime || reservationDate < DateTime.UtcNow.Date)
             {
                 TempData["ErrorMessage"] = "Please submit a valid future reservation time slot.";
                 return RedirectToAction(nameof(Reservations));
