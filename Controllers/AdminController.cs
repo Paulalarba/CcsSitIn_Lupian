@@ -1019,6 +1019,27 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             return RedirectToAction(nameof(Announcements));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAnnouncement(int id)
+        {
+            var announcement = await _db.Announcements.FindAsync(id);
+            if (announcement == null)
+            {
+                return NotFound();
+            }
+
+            var audience = announcement.Audience;
+            _db.Announcements.Remove(announcement);
+            await _db.SaveChangesAsync();
+
+            await _liveUpdates.AdminDataChangedAsync("announcement-deleted");
+            await _liveUpdates.AnnouncementChangedAsync(audience);
+
+            TempData["SuccessMessage"] = "Announcement deleted successfully.";
+            return RedirectToAction(nameof(Announcements));
+        }
+
         // FIXED: This was the "orphaned" code block. I've wrapped it in a proper method.
         [HttpGet]
         public async Task<IActionResult> ExportReport(string format, DateTime startDate, DateTime endDate, string? labFilter)
