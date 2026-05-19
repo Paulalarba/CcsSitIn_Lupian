@@ -147,6 +147,22 @@ namespace ALARBA_SITIN_SYSTEM.Services
 
             await db.SaveChangesAsync();
 
+            if (!await db.LabPCs.AnyAsync())
+            {
+                var labs = new[] { "lab502", "lab504", "lab506", "maclab" };
+                foreach (var labName in labs)
+                {
+                    // Create 30 PCs for each lab
+                    for (int i = 1; i <= 10; i++)
+                    {
+                        db.LabPCs.Add(new LabPC { LabName = labName, PCNumber = $"A{i}", IsAvailable = true });
+                        db.LabPCs.Add(new LabPC { LabName = labName, PCNumber = $"B{i}", IsAvailable = true });
+                        db.LabPCs.Add(new LabPC { LabName = labName, PCNumber = $"C{i}", IsAvailable = true });
+                    }
+                }
+                await db.SaveChangesAsync();
+            }
+
             if (!await db.Reservations.AnyAsync())
             {
                 var students = await userManager.GetUsersInRoleAsync("Student");

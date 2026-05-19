@@ -16,10 +16,10 @@
                             <label class="form-label small fw-bold">Laboratory</label>
                             <select asp-for="ReservationForm.LabName" class="form-select" id="labSelect">
                                 <option value="">Select Lab...</option>
-                                <option value="Lab 502">Lab 502</option>
-                                <option value="Lab 504">Lab 504</option>
-                                <option value="Lab 506">Lab 506</option>
-                                <option value="MAC Lab">MAC Lab</option>
+                                <option value="lab502">lab502</option>
+                                <option value="lab504">lab504</option>
+                                <option value="lab506">lab506</option>
+                                <option value="maclab">maclab</option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -34,10 +34,28 @@
                             <label class="form-label small fw-bold">End Time</label>
                             <input asp-for="ReservationForm.EndTime" type="time" class="form-control" id="endInput" />
                         </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-bold">Purpose</label>
-                            <textarea asp-for="ReservationForm.Purpose" class="form-control" rows="2" placeholder="Describe your activity..."></textarea>
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold">Programming Language</label>
+                            <select asp-for="ReservationForm.LanguageUsed" class="form-select" id="languageSelect">
+                                <option value="">-- Choose Language --</option>
+                                <option value="C">C</option>
+                                <option value="C++">C++</option>
+                                <option value="C#">C#</option>
+                                <option value="Java">Java</option>
+                                <option value="Python">Python</option>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="PHP">PHP</option>
+                                <option value="Swift">Swift</option>
+                                <option value="Go">Go</option>
+                                <option value="Kotlin">Kotlin</option>
+                                <option value="Ruby">Ruby</option>
+                                <option value="SQL">SQL</option>
+                                <option value="Assembly">Assembly</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span asp-validation-for="ReservationForm.LanguageUsed" class="text-danger small"></span>
                         </div>
+                        <input type="hidden" asp-for="ReservationForm.Purpose" id="purposeHidden" value="Lab Work" />
                         
                         <div class="col-12 mt-4">
                             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -186,7 +204,9 @@
                         if (labLayoutWrapper) labLayoutWrapper.classList.remove('d-none');
 
                         data.forEach(seat => {
-                            const status = seat.isAvailable ? 'available' : 'occupied';
+                            let status = seat.isAvailable ? 'available' : 'reserved';
+                            if (seat.isDisabled) status = 'Disabled';
+                            
                             if (typeof updateSeatStatus === 'function') {
                                 updateSeatStatus(seat.seatNumber, status);
                             }

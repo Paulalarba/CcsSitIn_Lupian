@@ -90,7 +90,10 @@ function fetchLabOccupancy() {
             if (typeof resetAllSeats === 'function') resetAllSeats();
             if (data && data.occupied) {
                 data.occupied.forEach(item => {
-                    const status = item.type === 'SitIn' ? 'occupied' : 'reserved';
+                    let status = 'occupied';
+                    if (item.type === 'Reservation') status = 'reserved';
+                    else if (item.type === 'Disabled') status = 'Disabled';
+
                     if (typeof updateSeatStatus === 'function') {
                         updateSeatStatus(item.seatNumber, status, item.studentName);
                     }

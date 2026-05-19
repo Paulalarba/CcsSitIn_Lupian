@@ -1,0 +1,183 @@
+@model List<ALARBA_SITIN_SYSTEM.ViewModels.StudentListItemViewModel>
+@{
+    ViewData["Title"] = "Leaderboard";
+}
+
+<style>
+    .lb-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 4rem;
+    }
+
+    .lb-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .lb-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        letter-spacing: -0.05em;
+        color: var(--accent-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .lb-subtitle {
+        font-size: 1.125rem;
+        color: rgba(15, 35, 35, 0.6);
+        font-weight: 500;
+    }
+
+    .lb-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(15, 35, 35, 0.08);
+        border-radius: 2.5rem;
+        padding: 2rem;
+        box-shadow: 0 32px 64px -12px rgba(15, 35, 35, 0.08);
+    }
+
+    .lb-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 0.75rem;
+    }
+
+    .lb-table th {
+        padding: 1rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: rgba(15, 35, 35, 0.4);
+        border: none;
+    }
+
+    .lb-row {
+        transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .lb-row:hover {
+        transform: scale(1.01) translateX(4px);
+    }
+
+    .lb-row td {
+        padding: 1.25rem 1rem;
+        background: #fff;
+        border-top: 1px solid rgba(15, 35, 35, 0.08);
+        border-bottom: 1px solid rgba(15, 35, 35, 0.08);
+    }
+
+    .lb-row td:first-child {
+        border-left: 1px solid rgba(15, 35, 35, 0.08);
+        border-top-left-radius: 1.25rem;
+        border-bottom-left-radius: 1.25rem;
+        font-weight: 900;
+        text-align: center;
+        width: 85px;
+        font-size: 1.35rem;
+    }
+
+    .lb-row td:last-child {
+        border-right: 1px solid rgba(15, 35, 35, 0.08);
+        border-top-right-radius: 1.25rem;
+        border-bottom-right-radius: 1.25rem;
+    }
+
+    .lb-row.top-1 td { background: linear-gradient(to right, rgba(212, 255, 93, 0.15), #fff); border-color: rgba(212, 255, 93, 0.4); }
+    .lb-row.top-2 td { background: linear-gradient(to right, rgba(15, 35, 35, 0.03), #fff); }
+
+    .lb-rank-1 { color: var(--accent-dark); text-shadow: 0 0 15px rgba(212, 255, 93, 0.5); }
+    .lb-rank-2 { color: #64748b; }
+    .lb-rank-3 { color: #b45309; }
+
+    .lb-name {
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--accent-dark);
+        display: block;
+    }
+
+    .lb-meta {
+        font-size: 0.8rem;
+        color: rgba(15, 35, 35, 0.5);
+        font-weight: 600;
+    }
+
+    .lb-points {
+        font-weight: 900;
+        color: var(--accent-dark);
+        font-size: 1.35rem;
+        text-align: right;
+        padding-right: 1.5rem !important;
+    }
+
+    .lb-points span {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: rgba(15, 35, 35, 0.4);
+    }
+</style>
+
+<div class="hero-gradient">
+    <div class="lb-container">
+        <header class="lb-header">
+            <h1 class="lb-title">Student <span>Leaderboard</span></h1>
+            <p class="lb-subtitle">Celebrating the top earners in our CCS laboratory community.</p>
+        </header>
+
+        <div class="lb-card">
+            <table class="lb-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student</th>
+                        <th>Course & Year</th>
+                        <th class="text-end">Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">No students ranked yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        for (int i = 0; i < Model.Count; i++)
+                        {
+                            var s = Model[i];
+                            var rank = i + 1;
+                            var topClass = rank <= 3 ? $"top-{rank}" : "";
+                            var rankIcon = rank switch
+                            {
+                                1 => "🥇",
+                                2 => "🥈",
+                                3 => "🥉",
+                                _ => rank.ToString()
+                            };
+
+                            <tr class="lb-row @topClass">
+                                <td class="lb-rank-@rank">@rankIcon</td>
+                                <td>
+                                    <span class="lb-name">@s.FullName</span>
+                                    <span class="lb-meta">@s.IdNumber</span>
+                                </td>
+                                <td>
+                                    <span class="lb-meta">@s.Course</span>
+                                    <div class="lb-meta">Year @s.YearLevel</div>
+                                </td>
+                                <td class="lb-points">
+                                    @s.Points <span>pts</span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

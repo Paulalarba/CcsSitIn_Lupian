@@ -20,10 +20,15 @@ namespace ALARBA_SITIN_SYSTEM.Models.Data
         public DbSet<RewardPoint> RewardPoints => Set<RewardPoint>();
         public DbSet<NotificationItem> Notifications => Set<NotificationItem>();
         public DbSet<LabRule> LabRules => Set<LabRule>();
+        public DbSet<LabPC> LabPCs => Set<LabPC>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<LabPC>()
+                .HasIndex(pc => new { pc.LabName, pc.PCNumber })
+                .IsUnique();
 
             builder.Entity<ApplicationUser>()
                 .HasIndex(user => user.IdNumber)

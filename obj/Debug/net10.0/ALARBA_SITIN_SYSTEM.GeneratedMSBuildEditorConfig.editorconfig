@@ -86,12 +86,12 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxBYm91dC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Home/Community.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxDb21tdW5pdHkuY3NodG1s
-build_metadata.AdditionalFiles.CssScope = 
-
 [C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Home/Leaderboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxMZWFkZXJib2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/alarb/OneDrive/Desktop/PROJECTS/MVC PROJECTS/SitInProject/ALARBA_SITIN_SYSTEM/Views/Shared/Error.cshtml]

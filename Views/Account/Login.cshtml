@@ -3,85 +3,139 @@
     ViewData["Title"] = "Login";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>CCS SIT-IN | Login</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+@section Head {
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
-</head>
-<body>
-    <main class="d-flex align-items-center justify-content-center px-3" style="min-height: 100vh;">
-        <div class="login-card">
-            <div class="card-header-section text-center">
-                <h1 class="card-title">Welcome Back</h1>
-                <p class="card-subtitle">Enter your credentials to access the laboratory portal</p>
+}
+
+<style>
+    /* ── Split Layout ── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    /* Remove full-page overflow hidden if it clashes with layout */
+    .split-wrapper {
+        display: flex;
+        height: calc(100vh - 80px); /* Adjust based on header height */
+        width: 100vw;
+        overflow: hidden;
+    }
+
+    /* ── RIGHT PANEL — Login Form ── */
+    .login-panel {
+        flex: 1;
+        background: #fcfaf2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 3rem;
+        overflow-y: auto;
+    }
+
+    .login-card-wrap {
+        width: 100%;
+        max-width: 440px;
+        animation: loginCardEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Override login-card to remove margin:auto since panel handles centering */
+    .login-card { margin: 0; }
+
+    /* Mobile: stack vertically */
+    @@media (max-width: 768px) {
+        .split-wrapper { flex-direction: column; height: auto; overflow-y: auto; overflow-x: hidden; }
+        .login-panel { padding: 2rem 1.5rem; }
+    }
+</style>
+
+<div class="split-wrapper">
+
+    <!-- ══════════════ LOGIN FORM ══════════════ -->
+    <main class="login-panel">
+        <div class="login-card-wrap">
+            <div class="login-card">
+                <div class="card-header-section text-center">
+                    <h1 class="card-title">Welcome Back</h1>
+                    <p class="card-subtitle">Enter your credentials to access the laboratory portal</p>
+                </div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert-success-toast d-flex align-items-center gap-2 mb-3 mx-4" role="alert">
+                        <span class="material-symbols-outlined" style="color:#16a34a;">check_circle</span>
+                        <span>@TempData["SuccessMessage"]</span>
+                    </div>
+                }
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert-error-toast d-flex align-items-center gap-2 mb-3 mx-4" role="alert"
+                         style="background:#fff0f3;border:1px solid #fecdd3;border-left:4px solid #e11d48;border-radius:10px;padding:14px 18px;color:#be123c;font-weight:500;font-size:.925rem;">
+                        <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
+                        <span>Invalid ID Number or password. Please try again.</span>
+                    </div>
+                }
+
+                <form class="login-form" asp-action="Login" asp-controller="Account" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group-custom mb-3">
+                        <label class="form-label-custom">ID Number</label>
+                        <div class="position-relative input-group-custom">
+                            <span class="material-symbols-outlined input-icon-left">person</span>
+                            <input class="input-field" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" autocomplete="off" />
+                        </div>
+                        <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="form-group-custom mb-3">
+                        <label class="form-label-custom">Password</label>
+                        <div class="position-relative input-group-custom">
+                            <span class="material-symbols-outlined input-icon-left">lock</span>
+                            <input class="input-field input-field-pr" asp-for="Password" type="password" placeholder="••••••••" autocomplete="off" />
+                            <button class="input-icon-right" type="button" id="toggle-password">
+                                <span class="material-symbols-outlined" id="visibility-icon">visibility</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end mb-4">
+                        <a class="link-primary small" href="#">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-register-submit w-100">
+                        Sign In
+                        <span class="material-symbols-outlined">login</span>
+                    </button>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small mb-0">
+                            Don't have an account?
+                            <a class="link-primary fw-bold" asp-action="Register" asp-controller="Account">Register here</a>
+                        </p>
+                    </div>
+                </form>
             </div>
-
-            @if (TempData["SuccessMessage"] != null)
-            {
-                <div class="alert-success-toast d-flex align-items-center gap-2 mb-3" role="alert">
-                    <span class="material-symbols-outlined" style="color:#16a34a;">check_circle</span>
-                    <span>@TempData["SuccessMessage"]</span>
-                </div>
-            }
-
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div class="alert-error-toast d-flex align-items-center gap-2 mb-3" role="alert">
-                    <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
-                    <span>Invalid ID Number or password. Please try again.</span>
-                </div>
-            }
-
-            <form class="login-form" asp-action="Login" asp-controller="Account" method="post">
-                @Html.AntiForgeryToken()
-
-                <div class="form-group-custom mb-3">
-                    <label class="form-label-custom">ID Number</label>
-                    <div class="position-relative input-group-custom">
-                        <span class="material-symbols-outlined input-icon-left">person</span>
-                        <input class="input-field" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" autocomplete="off" />
-                    </div>
-                    <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
-                </div>
-
-                <div class="form-group-custom mb-3">
-                    <label class="form-label-custom">Password</label>
-                    <div class="position-relative input-group-custom">
-                        <span class="material-symbols-outlined input-icon-left">lock</span>
-                        <input class="input-field input-field-pr" asp-for="Password" type="password" placeholder="••••••••" autocomplete="off" />
-                        <button class="input-icon-right" type="button" id="toggle-password">
-                            <span class="material-symbols-outlined" id="visibility-icon">visibility</span>
-                        </button>
-                    </div>
-                    <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
-                </div>
-
-                <div class="d-flex justify-content-end mb-4">
-                    <a class="link-primary small" href="#">Forgot Password?</a>
-                </div>
-
-                <button type="submit" class="btn-register-submit w-100">
-                    Sign In
-                    <span class="material-symbols-outlined">login</span>
-                </button>
-
-                <div class="text-center mt-4">
-                    <p class="text-muted small mb-0">
-                        Don't have an account?
-                        <a class="link-primary fw-bold" asp-action="Register" asp-controller="Account">Register here</a>
-                    </p>
-                </div>
-            </form>
         </div>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</div><!-- .split-wrapper -->
+
+@section Scripts {
     <script src="~/js/Validate.js" asp-append-version="true"></script>
-</body>
-</html>
+    <script>
+    (function () {
+        // Password toggle (from original)
+        const toggleBtn = document.getElementById('toggle-password');
+        const pwdInput = document.querySelector('input[type="password"]');
+        const visIcon = document.getElementById('visibility-icon');
+        if (toggleBtn && pwdInput) {
+            toggleBtn.addEventListener('click', () => {
+                const isPassword = pwdInput.type === 'password';
+                pwdInput.type = isPassword ? 'text' : 'password';
+                visIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+            });
+        }
+    })();
+    </script>
+}

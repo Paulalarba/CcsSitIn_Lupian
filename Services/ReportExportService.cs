@@ -67,25 +67,84 @@ namespace ALARBA_SITIN_SYSTEM.Services
 
         public byte[] BuildPdf(string title, IEnumerable<string[]> rows)
         {
-            var lines = new List<string> { title, string.Empty };
-            lines.AddRange(rows.Select(row => string.Join(" | ", row)));
-
+            var allRows = rows.ToList();
             var contentBuilder = new StringBuilder();
+            
+            // PDF Setup
             contentBuilder.AppendLine("BT");
-            contentBuilder.AppendLine("/F1 12 Tf");
-            contentBuilder.AppendLine("50 780 Td");
+            contentBuilder.AppendLine("/F1 16 Tf"); 
+            contentBuilder.AppendLine("50 760 Td");
+            contentBuilder.AppendLine($"({EscapePdfText(title)}) Tj");
+            contentBuilder.AppendLine("ET");
 
-            for (var index = 0; index < lines.Count; index++)
+            // Meta Info
+            contentBuilder.AppendLine("BT");
+            contentBuilder.AppendLine("/F1 10 Tf");
+            contentBuilder.AppendLine("50 740 Td");
+            contentBuilder.AppendLine($"(Generated on: {DateTime.Now:MMM dd, yyyy HH:mm}) Tj");
+            contentBuilder.AppendLine("ET");
+
+            // Table constants
+            float startX = 50;
+            float startY = 710;
+            float rowHeight = 22;
+            float[] columnWidths = { 70, 110, 50, 60, 80, 80, 50 }; 
+            float totalWidth = columnWidths.Sum();
+
+            // Render Rows
+            float currentY = startY;
+            for (int i = 0; i < allRows.Count; i++)
             {
-                if (index > 0)
+                var row = allRows[i];
+                bool isHeader = (i == 0);
+
+                // Draw background for header
+                if (isHeader)
                 {
-                    contentBuilder.AppendLine("0 -18 Td");
+                    contentBuilder.AppendLine("0.9 g"); 
+                    contentBuilder.AppendLine($"{startX} {currentY - rowHeight + 4} {totalWidth} {rowHeight} re f");
+                    contentBuilder.AppendLine("0 g"); 
                 }
 
-                contentBuilder.AppendLine($"({EscapePdfText(lines[index])}) Tj");
+                // Render Text in Cells
+                float currentX = startX + 5; 
+                for (int j = 0; j < Math.Min(row.Length, columnWidths.Length); j++)
+                {
+                    contentBuilder.AppendLine("BT");
+                    contentBuilder.AppendLine(isHeader ? "/F1 9 Tf" : "/F1 8 Tf");
+                    contentBuilder.AppendLine($"{currentX} {currentY - 12} Td"); // Position for this cell
+                    
+                    string text = TruncatePdfText(row[j], columnWidths[j]);
+                    contentBuilder.AppendLine($"({EscapePdfText(text)}) Tj");
+                    contentBuilder.AppendLine("ET");
+                    
+                    currentX += columnWidths[j]; // Move to next column start
+                }
+
+                // Draw Horizontal Line
+                contentBuilder.AppendLine("0.8 w");
+                contentBuilder.AppendLine($"{startX} {currentY - rowHeight + 4} m {startX + totalWidth} {currentY - rowHeight + 4} l S");
+
+                currentY -= rowHeight;
+                if (currentY < 60) break; // Leave space for footer
             }
 
+            // Draw Vertical Lines
+            contentBuilder.AppendLine("0.8 w");
+            float vX = startX;
+            for (int j = 0; j <= columnWidths.Length; j++)
+            {
+                contentBuilder.AppendLine($"{vX} {startY + 4} m {vX} {currentY + rowHeight + 4} l S");
+                if (j < columnWidths.Length) vX += columnWidths[j];
+            }
+
+            // Footer
+            contentBuilder.AppendLine("BT");
+            contentBuilder.AppendLine("/F1 9 Tf");
+            contentBuilder.AppendLine($"50 40 Td");
+            contentBuilder.AppendLine($"(Total Records: {allRows.Count - 1} | Page 1 of 1) Tj");
             contentBuilder.AppendLine("ET");
+
             var content = Encoding.ASCII.GetBytes(contentBuilder.ToString());
 
             using var stream = new MemoryStream();
@@ -138,6 +197,13 @@ namespace ALARBA_SITIN_SYSTEM.Services
             writer.Flush();
 
             return stream.ToArray();
+        }
+
+        private static string TruncatePdfText(string text, float width)
+        {
+            int maxChars = (int)(width / 5); // Rough estimate for Helvetica
+            if (text.Length > maxChars) return text.Substring(0, maxChars - 3) + "...";
+            return text;
         }
 
         private static string EscapeCsv(string input)

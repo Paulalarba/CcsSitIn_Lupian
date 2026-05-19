@@ -246,6 +246,35 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                     b.ToTable("Feedback");
                 });
 
+            modelBuilder.Entity("ALARBA_SITIN_SYSTEM.Models.LabPC", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LabName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("PCNumber")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LabName", "PCNumber")
+                        .IsUnique();
+
+                    b.ToTable("LabPCs");
+                });
+
             modelBuilder.Entity("ALARBA_SITIN_SYSTEM.Models.LabRule", b =>
                 {
                     b.Property<int>("Id")
@@ -330,6 +359,10 @@ namespace ALARBA_SITIN_SYSTEM.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
+
+                    b.Property<string>("LanguageUsed")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<string>("Notes")
                         .HasMaxLength(400)

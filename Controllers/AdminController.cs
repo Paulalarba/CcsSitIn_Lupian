@@ -31,12 +31,12 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Reports(string reportType = "Sessions", DateTime? startDate = null, DateTime? endDate = null, string? searchTerm = null)
+        public async Task<IActionResult> Reports(DateTime? startDate = null, DateTime? endDate = null, string? labFilter = null)
         {
             var start = startDate ?? DateTime.Today.AddDays(-30);
             var end = endDate ?? DateTime.Today;
 
-            var model = await BuildReportsViewModelAsync(reportType, start, end, searchTerm);
+            var model = await BuildReportsViewModelAsync(start, end, labFilter);
             return View(model);
         }
 
@@ -490,9 +490,57 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 })
                 .ToListAsync();
 
+            var disabledPCs = await _db.LabPCs
+                .Where(p => p.LabName == labName && !p.IsAvailable)
+                .Select(p => new
+                {
+                    seatNumber = (string?)p.PCNumber,
+                    studentName = "Unavailable",
+                    type = "Disabled"
+                })
+                .ToListAsync();
+
             return Json(new { 
-                occupied = activeSessions.Concat(activeReservations).ToList() 
+                occupied = activeSessions.Concat(activeReservations).Concat(disabledPCs).ToList() 
             });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdatePCStatus([FromBody] PCStatusUpdateModel model)
+        {
+            if (model == null || string.IsNullOrWhiteSpace(model.LabName) || model.PCNumbers == null || !model.PCNumbers.Any())
+            {
+                return Json(new { success = false, message = "Invalid data." });
+            }
+
+            foreach (var pcNumber in model.PCNumbers)
+            {
+                var pc = await _db.LabPCs.FirstOrDefaultAsync(p => p.LabName == model.LabName && p.PCNumber == pcNumber);
+                if (pc == null)
+                {
+                    pc = new LabPC { LabName = model.LabName, PCNumber = pcNumber, IsAvailable = model.IsAvailable };
+                    _db.LabPCs.Add(pc);
+                }
+                else
+                {
+                    pc.IsAvailable = model.IsAvailable;
+                }
+            }
+
+            await _db.SaveChangesAsync();
+            await _liveUpdates.AdminDataChangedAsync("pc-status-updated");
+            // Also notify all students as this affects reservation availability
+            await _liveUpdates.AnnouncementChangedAsync("All"); 
+
+            return Json(new { success = true });
+        }
+
+        public class PCStatusUpdateModel
+        {
+            public string LabName { get; set; } = string.Empty;
+            public List<string> PCNumbers { get; set; } = new();
+            public bool IsAvailable { get; set; }
         }
 
         [HttpPost]
@@ -576,6 +624,13 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (isSeatOccupied)
             {
                 TempData["ErrorMessage"] = "The selected seat is already occupied by another student.";
+                return RedirectToAction(nameof(SitIn));
+            }
+
+            var isPCDisabled = await _db.LabPCs.AnyAsync(p => p.LabName == model.LabName && p.PCNumber == model.SeatNumber && !p.IsAvailable);
+            if (isPCDisabled)
+            {
+                TempData["ErrorMessage"] = $"PC #{model.SeatNumber} is currently unavailable/disabled.";
                 return RedirectToAction(nameof(SitIn));
             }
 
@@ -966,17 +1021,45 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         // FIXED: This was the "orphaned" code block. I've wrapped it in a proper method.
         [HttpGet]
-        public async Task<IActionResult> ExportReport(string reportType, string format, DateTime startDate, DateTime endDate, string? searchTerm)
+        public async Task<IActionResult> ExportReport(string format, DateTime startDate, DateTime endDate, string? labFilter)
         {
-            var model = await BuildReportsViewModelAsync(reportType, startDate, endDate, searchTerm);
-            var fileRows = model.Rows ?? new List<string[]> { new[] { "No data found for the selected report." } };
+            var model = await BuildReportsViewModelAsync(startDate, endDate, labFilter);
+            
+            // Define comprehensive headers for "all data by column"
+            var headers = new[] { "Student ID", "Full Name", "Lab", "Purpose", "Time In", "Time Out", "Duration (Min)", "Status", "Violation", "Violation Remarks", "Points Awarded" };
+            
+            var fileRows = new List<string[]> { headers };
+            
+            foreach (var s in model.Sessions)
+            {
+                var duration = s.TimeOut.HasValue ? (s.TimeOut.Value - s.TimeIn).TotalMinutes.ToString("F1") : "N/A";
+                fileRows.Add(new[]
+                {
+                    s.Student?.IdNumber ?? string.Empty,
+                    s.Student?.FullName ?? string.Empty,
+                    s.LabName,
+                    s.Purpose,
+                    s.TimeIn.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                    s.TimeOut?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "Active",
+                    duration,
+                    s.Status,
+                    s.HasViolation ? "Yes" : "No",
+                    s.ViolationRemarks ?? string.Empty,
+                    s.PointsAwarded.ToString()
+                });
+            }
 
-            var fileName = $"{reportType.ToLower()}-report-{DateTime.Today:yyyyMMdd}";
+            if (fileRows.Count == 1) // Only headers
+            {
+                fileRows.Add(new[] { "No data found for the selected filters.", "", "", "", "", "", "", "", "", "", "" });
+            }
+
+            var fileName = $"sitin-report-{DateTime.Today:yyyyMMdd}";
             return format.ToLower() switch
             {
                 "csv" => File(_reportExportService.BuildCsv(fileRows), "text/csv", $"{fileName}.csv"),
-                "docx" => File(_reportExportService.BuildDocx($"{reportType} Report", fileRows), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"{fileName}.docx"),
-                "pdf" => File(_reportExportService.BuildPdf($"{reportType} Report", fileRows), "application/pdf", $"{fileName}.pdf"),
+                "docx" => File(_reportExportService.BuildDocx("Sit-In Comprehensive Report", fileRows), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"{fileName}.docx"),
+                "pdf" => File(_reportExportService.BuildPdf("Sit-In Comprehensive Report", fileRows), "application/pdf", $"{fileName}.pdf"),
                 _ => RedirectToAction(nameof(Reports))
             };
         }
@@ -1032,87 +1115,52 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (student.Points < 0) student.Points = 0;
         }
 
-        private async Task<ReportsViewModel> BuildReportsViewModelAsync(string reportType, DateTime startDate, DateTime endDate, string? searchTerm)
+        private async Task<ReportsViewModel> BuildReportsViewModelAsync(DateTime startDate, DateTime endDate, string? labFilter)
         {
             var normalizedStart = DateTime.SpecifyKind(startDate.Date, DateTimeKind.Utc);
             var normalizedEnd = DateTime.SpecifyKind(endDate.Date.AddDays(1).AddTicks(-1), DateTimeKind.Utc);
             var model = new ReportsViewModel
             {
-                ReportType = reportType,
                 StartDate = startDate.Date,
                 EndDate = endDate.Date,
-                SearchTerm = searchTerm
+                LabFilter = labFilter,
+                AvailableLabs = await _db.LabPCs.Select(p => p.LabName).Distinct().ToListAsync()
             };
 
-            if (reportType == "Reservations")
+            // Ensure specific labs are always available for selection
+            var requiredLabs = new[] { "lab502", "lab504", "lab506", "maclab" };
+            foreach (var lab in requiredLabs)
             {
-                var query = _db.Reservations.Include(item => item.Student).AsQueryable();
-                query = query.Where(item => item.ReservationDate >= normalizedStart && item.ReservationDate <= normalizedEnd);
-                if (!string.IsNullOrWhiteSpace(searchTerm))
+                if (!model.AvailableLabs.Contains(lab))
                 {
-                    query = query.Where(item => item.Student!.IdNumber.Contains(searchTerm) || item.Student!.FirstName.Contains(searchTerm) || item.Student!.LastName.Contains(searchTerm));
+                    model.AvailableLabs.Add(lab);
                 }
-
-                model.Reservations = await query.OrderByDescending(item => item.ReservationDate).ToListAsync();
-                model.Rows = model.Reservations
-                    .Select(item => new[]
-                    {
-                        item.Student?.IdNumber ?? string.Empty,
-                        item.Student?.FullName ?? string.Empty,
-                        item.LabName,
-                        item.ReservationDate.ToString("yyyy-MM-dd"),
-                        $"{item.StartTime:hh\\:mm} - {item.EndTime:hh\\:mm}",
-                        item.Status
-                    })
-                    .ToList();
             }
-            else if (reportType == "Rewards")
+            model.AvailableLabs = model.AvailableLabs.OrderBy(l => l).ToList();
+
+            var query = _db.SitInSessions.Include(item => item.Student).AsQueryable();
+            query = query.Where(item => item.TimeIn >= normalizedStart && item.TimeIn <= normalizedEnd);
+            
+            if (!string.IsNullOrWhiteSpace(labFilter))
             {
-                var query = _db.RewardPoints.Include(item => item.Student).AsQueryable();
-                query = query.Where(item => item.AwardedAt >= normalizedStart && item.AwardedAt <= normalizedEnd);
-                if (!string.IsNullOrWhiteSpace(searchTerm))
-                {
-                    query = query.Where(item => item.Student!.IdNumber.Contains(searchTerm) || item.Student!.FirstName.Contains(searchTerm) || item.Student!.LastName.Contains(searchTerm));
-                }
-
-                model.Rewards = await query.OrderByDescending(item => item.AwardedAt).ToListAsync();
-                model.Rows = model.Rewards
-                    .Select(item => new[]
-                    {
-                        item.Student?.IdNumber ?? string.Empty,
-                        item.Student?.FullName ?? string.Empty,
-                        item.Points.ToString(),
-                        item.Source,
-                        item.AwardedAt.ToString("yyyy-MM-dd HH:mm"),
-                        item.IsManual ? "Manual" : "Automatic"
-                    })
-                    .ToList();
+                query = query.Where(item => item.LabName == labFilter);
             }
-            else
-            {
-                var query = _db.SitInSessions.Include(item => item.Student).AsQueryable();
-                query = query.Where(item => item.TimeIn >= normalizedStart && item.TimeIn <= normalizedEnd);
-                if (!string.IsNullOrWhiteSpace(searchTerm))
+
+            var sessions = await query.ToListAsync();
+            model.Sessions = sessions.OrderByDescending(item => item.TimeIn).ToList();
+
+            model.Rows = model.Sessions
+                .Select(item => new[]
                 {
-                    query = query.Where(item => item.Student!.IdNumber.Contains(searchTerm) || item.Student!.FirstName.Contains(searchTerm) || item.Student!.LastName.Contains(searchTerm));
-                }
-
-                var sessions = await query.ToListAsync();
-                model.Sessions = sessions.OrderByDescending(item => item.TimeIn).ToList();
-
-                model.Rows = model.Sessions
-                    .Select(item => new[]
-                    {
-                        item.Student?.IdNumber ?? string.Empty,
-                        item.Student?.FullName ?? string.Empty,
-                        item.LabName,
-                        item.Purpose,
-                        item.TimeIn.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
-                        item.TimeOut?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "Active",
-                        item.Status
-                    })
-                    .ToList();
-            }
+                    item.Student?.IdNumber ?? string.Empty,
+                    item.Student?.FullName ?? string.Empty,
+                    item.LabName,
+                    item.Purpose,
+                    item.TimeIn.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+                    item.TimeOut?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "Active",
+                    item.Status
+                })
+                .ToList();
 
             return model;
         }

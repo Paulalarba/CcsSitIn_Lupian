@@ -267,6 +267,11 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             var startDate = DateTime.SpecifyKind(date.Date, DateTimeKind.Utc);
             var endDate = startDate.AddDays(1);
 
+            var disabledPCs = await _db.LabPCs
+                .Where(p => p.LabName == labName && !p.IsAvailable)
+                .Select(p => p.PCNumber)
+                .ToListAsync();
+
             var reservedSeats = await _db.Reservations
                 .Where(r => r.LabName == labName &&
                             r.ReservationDate >= startDate &&
@@ -279,7 +284,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             var result = allSeats.Select(s => new
             {
                 seatNumber = s,
-                isAvailable = !reservedSeats.Any(rs => rs.Equals(s, StringComparison.OrdinalIgnoreCase))
+                isAvailable = !disabledPCs.Contains(s) && !reservedSeats.Any(rs => rs.Equals(s, StringComparison.OrdinalIgnoreCase)),
+                isDisabled = disabledPCs.Contains(s)
             });
 
             return Json(result);
@@ -489,6 +495,13 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 return RedirectToAction(nameof(Reservations));
             }
 
+            var isPCDisabled = await _db.LabPCs.AnyAsync(p => p.LabName == labName && p.PCNumber == seatNumber && !p.IsAvailable);
+            if (isPCDisabled)
+            {
+                TempData["ErrorMessage"] = $"PC #{seatNumber} is currently unavailable. Please choose another.";
+                return RedirectToAction(nameof(Reservations));
+            }
+
             var reservation = new Reservation
             {
                 StudentId = student.Id,
@@ -497,6 +510,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 StartTime = model.StartTime,
                 EndTime = model.EndTime,
                 Purpose = purpose,
+                LanguageUsed = model.LanguageUsed,
                 Notes = notes,
                 SeatNumber = seatNumber,
                 Status = "Pending",

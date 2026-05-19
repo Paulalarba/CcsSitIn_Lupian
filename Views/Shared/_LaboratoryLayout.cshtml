@@ -177,6 +177,15 @@
     .pc-station.reserved i { color: #f59e0b; }
     .pc-station.reserved .seat-label { color: #92400e; }
 
+    .pc-station.disabled-pc {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        cursor: not-allowed;
+    }
+    .pc-station.disabled-pc i { color: #64748b; }
+    .pc-station.disabled-pc .seat-label { color: #475569; }
+    .pc-station.disabled-pc .student-tag { background: #64748b; }
+
     /* Tooltip/Student Name on Hover */
     .student-tag {
         position: absolute;
@@ -300,10 +309,51 @@
         <div class="legend-box" style="background: #fffbeb; border-color: #fef3c7;"></div>
         <span>Reserved</span>
     </div>
+    <div class="legend-item">
+        <div class="legend-box" style="background: #f1f5f9; border-color: #cbd5e1;"></div>
+        <span>Disabled</span>
+    </div>
 </div>
 
 <script>
+    let isManagementMode = false;
+    let selectedPCs = new Set();
+
+    function toggleManagementMode(enabled) {
+        isManagementMode = enabled;
+        selectedPCs.clear();
+        document.querySelectorAll('.pc-station.selected').forEach(el => el.classList.remove('selected'));
+        
+        if (enabled) {
+            document.querySelectorAll('.pc-station').forEach(el => {
+                el.onclick = (e) => handlePCSelection(el.getAttribute('data-seat'));
+            });
+        } else {
+            // Restore original onclick
+            document.querySelectorAll('.pc-station').forEach(el => {
+                const seatId = el.getAttribute('data-seat');
+                el.onclick = () => selectSeat(seatId);
+            });
+        }
+    }
+
+    function handlePCSelection(seatId) {
+        const el = document.getElementById('seat-' + seatId);
+        if (selectedPCs.has(seatId)) {
+            selectedPCs.delete(seatId);
+            el.classList.remove('selected');
+        } else {
+            selectedPCs.add(seatId);
+            el.classList.add('selected');
+        }
+        
+        // Update a display or hidden field if needed
+        const countDisplay = document.getElementById('selectedPCCount');
+        if (countDisplay) countDisplay.textContent = selectedPCs.size;
+    }
+
     function selectSeat(seatId) {
+        if (isManagementMode) return;
         const seatEl = document.getElementById('seat-' + seatId);
         if (seatEl.classList.contains('occupied')) {
             showSeatWarning('This station is currently occupied.');
@@ -311,6 +361,10 @@
         }
         if (seatEl.classList.contains('reserved')) {
             showSeatWarning('This station is reserved for another student.');
+            return;
+        }
+        if (seatEl.classList.contains('disabled-pc')) {
+            showSeatWarning('This station is currently disabled/unavailable.');
             return;
         }
 
@@ -345,13 +399,18 @@
         const tagEl = document.getElementById('tag-' + seatId);
         if (!seatEl) return;
 
-        seatEl.classList.remove('available', 'occupied', 'reserved', 'selected');
-        seatEl.classList.add(status);
-
-        if (tagEl) {
-            if (status === 'occupied') tagEl.textContent = studentName || 'Occupied';
-            else if (status === 'reserved') tagEl.textContent = studentName || 'Reserved';
-            else if (status === 'available') tagEl.textContent = 'Available';
+        seatEl.classList.remove('available', 'occupied', 'reserved', 'selected', 'disabled-pc');
+        
+        if (status === 'Disabled') {
+            seatEl.classList.add('disabled-pc');
+            if (tagEl) tagEl.textContent = 'Unavailable';
+        } else {
+            seatEl.classList.add(status);
+            if (tagEl) {
+                if (status === 'occupied') tagEl.textContent = studentName || 'Occupied';
+                else if (status === 'reserved') tagEl.textContent = studentName || 'Reserved';
+                else if (status === 'available') tagEl.textContent = 'Available';
+            }
         }
     }
 

@@ -2,134 +2,150 @@
 @{
     ViewData["Title"] = "Register";
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>CCS SIT-IN | Register</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/Register.css" asp-append-version="true" />
-</head>
-<body>
-    <main class="d-flex flex-column align-items-center justify-content-center px-3 py-5" style="min-height: 100vh;">
-        <div class="register-card">
-            <div class="text-center mb-5">
-                <h1 class="card-title">Create your account</h1>
-                <p class="card-subtitle">Join the CCS SIT-IN community and manage your sessions easily.</p>
-            </div>
 
-            @if (ViewData.ModelState[""]?.Errors?.Any() == true)
-            {
-                <div class="alert-error-toast d-flex align-items-center gap-2 mb-4" role="alert">
-                    <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
-                    <span>@ViewData.ModelState[""].Errors.First().ErrorMessage</span>
+@section Head {
+    <link rel="stylesheet" href="~/css/Register.css" asp-append-version="true" />
+}
+
+<main class="d-flex flex-column align-items-center justify-content-center px-3 py-5" style="min-height: calc(100vh - 80px);">
+    <div class="register-card">
+        <div class="text-center mb-5">
+            <h1 class="card-title">Create your account</h1>
+            <p class="card-subtitle">Join the CCS SIT-IN community and manage your sessions easily.</p>
+        </div>
+
+        @if (ViewData.ModelState.ContainsKey("") && ViewData.ModelState[""]?.Errors?.Any() == true)
+        {
+            <div class="alert-error-toast d-flex align-items-center gap-2 mb-4" role="alert">
+                <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
+                <span>@ViewData.ModelState[""]?.Errors.FirstOrDefault()?.ErrorMessage</span>
+            </div>
+        }
+
+        <form method="post" asp-action="Register" asp-controller="Account" id="registerForm" novalidate>
+            @Html.AntiForgeryToken()
+            <div class="d-flex flex-column gap-4">
+                <div class="form-group">
+                    <label class="form-label-custom" for="IdNumber">ID Number</label>
+                    <input class="input-pill" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" autocomplete="off" />
+                    <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
                 </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label-custom" for="FirstName">First Name</label>
+                        <input class="input-pill" asp-for="FirstName" type="text" autocomplete="off" />
+                        <span asp-validation-for="FirstName" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label-custom" for="MiddleName">Middle Name</label>
+                        <input class="input-pill" asp-for="MiddleName" type="text" autocomplete="off" />
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label-custom" for="LastName">Last Name</label>
+                        <input class="input-pill" asp-for="LastName" type="text" autocomplete="off" />
+                        <span asp-validation-for="LastName" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label-custom" for="Email">Email Address</label>
+                        <input class="input-pill" asp-for="Email" type="email" autocomplete="off" />
+                        <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label-custom" for="Course">Course</label>
+                        <div class="select-wrapper">
+                            <select class="input-pill" asp-for="Course">
+                                <option value="">Select your course</option>
+                                <option value="BSCS">BS Computer Science</option>
+                                <option value="BSIT">BS Information Technology</option>
+                                <option value="BSIS">BS Information Systems</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="Course" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label-custom" for="YearLevel">Course Level (Year)</label>
+                        <div class="select-wrapper">
+                            <select class="input-pill" asp-for="YearLevel">
+                                <option value="">Select year level</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                        <span asp-validation-for="YearLevel" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label-custom" for="Address">Home Address</label>
+                    <input class="input-pill" asp-for="Address" type="text" placeholder="Unit, Street, Barangay, City" />
+                    <span asp-validation-for="Address" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="row g-4 pb-2">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label-custom" for="Password">Password</label>
+                        <div class="password-wrapper position-relative">
+                            <input class="input-pill pe-5" asp-for="Password" type="password" placeholder="••••••••" autocomplete="off" />
+                            <button type="button" class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3" id="password-toggle">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label-custom" for="RepeatPassword">Repeat Password</label>
+                        <div class="password-wrapper position-relative">
+                            <input class="input-pill pe-5" asp-for="RepeatPassword" type="password" placeholder="••••••••" autocomplete="off" />
+                            <button type="button" class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3" id="repeat-toggle">
+                                <span class="material-symbols-outlined">visibility</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="RepeatPassword" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                </div>
+
+                <div class="pt-2 d-flex flex-column gap-3">
+                    <button class="btn-register-submit w-100" type="submit">Register Account</button>
+                    <p class="text-center mb-0 text-muted fw-medium">
+                        Already have an account?
+                        <a class="link-primary fw-bold" asp-action="Login" asp-controller="Account">Log in here</a>
+                    </p>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/js/Validate.js"></script>
+    <script>
+        (function() {
+            const pwdToggle = document.getElementById('password-toggle');
+            const repeatToggle = document.getElementById('repeat-toggle');
+            const pwdInput = document.getElementById('Password');
+            const repeatInput = document.getElementById('RepeatPassword');
+
+            if (pwdToggle && pwdInput) {
+                pwdToggle.addEventListener('click', () => {
+                    const type = pwdInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    pwdInput.setAttribute('type', type);
+                    pwdToggle.querySelector('.material-symbols-outlined').textContent = type === 'password' ? 'visibility' : 'visibility_off';
+                });
             }
 
-            <form method="post" asp-action="Register" asp-controller="Account" id="registerForm" novalidate>
-                @Html.AntiForgeryToken()
-                <div class="d-flex flex-column gap-4">
-                    <div class="form-group">
-                        <label class="form-label-custom" for="IdNumber">ID Number</label>
-                        <input class="input-pill" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" autocomplete="off" />
-                        <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
-                    </div>
-
-                    <div class="row g-4">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label-custom" for="FirstName">First Name</label>
-                            <input class="input-pill" asp-for="FirstName" type="text" autocomplete="off" />
-                            <span asp-validation-for="FirstName" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label-custom" for="MiddleName">Middle Name</label>
-                            <input class="input-pill" asp-for="MiddleName" type="text" autocomplete="off" />
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label-custom" for="LastName">Last Name</label>
-                            <input class="input-pill" asp-for="LastName" type="text" autocomplete="off" />
-                            <span asp-validation-for="LastName" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label-custom" for="Email">Email Address</label>
-                            <input class="input-pill" asp-for="Email" type="email" autocomplete="off" />
-                            <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                    </div>
-
-                    <div class="row g-4">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label-custom" for="Course">Course</label>
-                            <div class="select-wrapper">
-                                <select class="input-pill" asp-for="Course">
-                                    <option value="">Select your course</option>
-                                    <option value="BSCS">BS Computer Science</option>
-                                    <option value="BSIT">BS Information Technology</option>
-                                    <option value="BSIS">BS Information Systems</option>
-                                </select>
-                            </div>
-                            <span asp-validation-for="Course" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label-custom" for="YearLevel">Course Level (Year)</label>
-                            <div class="select-wrapper">
-                                <select class="input-pill" asp-for="YearLevel">
-                                    <option value="">Select year level</option>
-                                    <option value="1">1st Year</option>
-                                    <option value="2">2nd Year</option>
-                                    <option value="3">3rd Year</option>
-                                    <option value="4">4th Year</option>
-                                </select>
-                            </div>
-                            <span asp-validation-for="YearLevel" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label-custom" for="Address">Home Address</label>
-                        <input class="input-pill" asp-for="Address" type="text" placeholder="Unit, Street, Barangay, City" />
-                        <span asp-validation-for="Address" class="text-danger small mt-1 d-block"></span>
-                    </div>
-
-                    <div class="row g-4 pb-2">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label-custom" for="Password">Password</label>
-                            <div class="password-wrapper position-relative">
-                                <input class="input-pill pe-5" asp-for="Password" type="password" placeholder="••••••••" autocomplete="off" />
-                                <button type="button" class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3" id="password-toggle">
-                                    <span class="material-symbols-outlined">visibility</span>
-                                </button>
-                            </div>
-                            <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label-custom" for="RepeatPassword">Repeat Password</label>
-                            <div class="password-wrapper position-relative">
-                                <input class="input-pill pe-5" asp-for="RepeatPassword" type="password" placeholder="••••••••" autocomplete="off" />
-                                <button type="button" class="btn-toggle-visibility position-absolute top-50 end-0 translate-middle-y pe-3" id="repeat-toggle">
-                                    <span class="material-symbols-outlined">visibility</span>
-                                </button>
-                            </div>
-                            <span asp-validation-for="RepeatPassword" class="text-danger small mt-1 d-block"></span>
-                        </div>
-                    </div>
-
-                    <div class="pt-2 d-flex flex-column gap-3">
-                        <button class="btn-register-submit w-100" type="submit">Register Account</button>
-                        <p class="text-center mb-0 text-muted fw-medium">
-                            Already have an account?
-                            <a class="link-primary fw-bold" asp-action="Login" asp-controller="Account">Log in here</a>
-                        </p>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </main>
-
-    <script src="~/js/Validate.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+            if (repeatToggle && repeatInput) {
+                repeatToggle.addEventListener('click', () => {
+                    const type = repeatInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    repeatInput.setAttribute('type', type);
+                    repeatToggle.querySelector('.material-symbols-outlined').textContent = type === 'password' ? 'visibility' : 'visibility_off';
+                });
+            }
+        })();
+    </script>
+}

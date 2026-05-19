@@ -17,25 +17,23 @@
         <!-- FIXED: Changed method="post" to method="get" -->
         <form asp-action="Reports" asp-controller="Admin" method="get">
             <div class="row g-3">
-                <div class="col-12 col-md-3">
-                    <label class="field-label">Report Type</label>
-                    <select asp-for="ReportType" class="field-input">
-                        <option value="Sessions">Sessions</option>
-                        <option value="Reservations">Reservations</option>
-                        <option value="Rewards">Rewards</option>
+                <div class="col-12 col-md-4">
+                    <label class="field-label">Lab Filter</label>
+                    <select asp-for="LabFilter" class="field-input">
+                        <option value="">All Laboratories</option>
+                        @foreach (var lab in Model.AvailableLabs)
+                        {
+                            <option value="@lab">@lab</option>
+                        }
                     </select>
                 </div>
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-4">
                     <label class="field-label">Start Date</label>
                     <input asp-for="StartDate" type="date" class="field-input" />
                 </div>
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-4">
                     <label class="field-label">End Date</label>
                     <input asp-for="EndDate" type="date" class="field-input" />
-                </div>
-                <div class="col-12 col-md-3">
-                    <label class="field-label">Search</label>
-                    <input asp-for="SearchTerm" class="field-input" placeholder="ID or student name" />
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2 mt-3">
@@ -46,19 +44,17 @@
                    If you change the dropdown and click Export without clicking 
                    "Apply Filters" first, it will export the PREVIOUSLY filtered data.
                 *@
-                <a asp-action="Export" asp-controller="Admin"
-                   asp-route-reportType="@Model.ReportType"
+                <a asp-action="ExportReport" asp-controller="Admin"
                    asp-route-format="csv"
                    asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
                    asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
-                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-labFilter="@Model.LabFilter"
                    class="btn-table-action">Export CSV</a>
-                <a asp-action="Export" asp-controller="Admin"
-                   asp-route-reportType="@Model.ReportType"
+                <a asp-action="ExportReport" asp-controller="Admin"
                    asp-route-format="pdf"
                    asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")"
                    asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")"
-                   asp-route-searchTerm="@Model.SearchTerm"
+                   asp-route-labFilter="@Model.LabFilter"
                    class="btn-table-action">Export PDF</a>
             </div>
         </form>
@@ -69,33 +65,13 @@
             <table class="table dash-table mb-0">
                 <thead>
                     <tr>
-                        @if (Model.ReportType == "Reservations")
-                        {
-                            <th>ID Number</th>
-                            <th>Student</th>
-                            <th>Lab</th>
-                            <th>Date</th>
-                            <th>Schedule</th>
-                            <th>Status</th>
-                        }
-                        else if (Model.ReportType == "Rewards")
-                        {
-                            <th>ID Number</th>
-                            <th>Student</th>
-                            <th>Points</th>
-                            <th>Source</th>
-                            <th>Awarded At</th>
-                            <th>Mode</th>
-                        }
-                        else
-                        {
-                            <th>ID Number</th>
-                            <th>Student</th>
-                            <th>Lab</th>
-                            <th>Purpose</th>
-                            <th>Time In</th>
-                            <th>Status</th>
-                        }
+                        <th>ID Number</th>
+                        <th>Student</th>
+                        <th>Lab</th>
+                        <th>Purpose</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -114,7 +90,7 @@
                     else
                     {
                         <tr class="text-center text-muted py-5">
-                            <td colspan="6">No report data found for the selected filters.</td>
+                            <td colspan="7">No report data found for the selected filters.</td>
                         </tr>
                     }
                 </tbody>

@@ -30,6 +30,9 @@ namespace ALARBA_SITIN_SYSTEM.Models
         [StringLength(160)]
         public string Purpose { get; set; } = string.Empty;
 
+        [StringLength(50)]
+        public string? LanguageUsed { get; set; }
+
         [StringLength(400)]
         public string? Notes { get; set; }
 

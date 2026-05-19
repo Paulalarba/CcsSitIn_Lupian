@@ -153,5 +153,26 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
         [HttpGet]
         public IActionResult AccessDenied() => View();
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> LeaderboardData()
+        {
+            var top = await _db.Students
+                .Select(s => s.User!)
+                .OrderByDescending(u => u.Points)
+                .ThenBy(u => u.LastName)
+                .Take(10)
+                .Select(u => new
+                {
+                    name = (u.LastName + ", " + u.FirstName).Trim(),
+                    course = u.Course,
+                    points = u.Points,
+                    sessions = u.TotalSessionsUsed
+                })
+                .ToListAsync();
+
+            return Json(top);
+        }
     }
 }

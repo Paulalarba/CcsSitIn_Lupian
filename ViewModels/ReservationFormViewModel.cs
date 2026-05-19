@@ -20,6 +20,10 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
         [Display(Name = "End time")]
         public TimeSpan EndTime { get; set; } = new(10, 0, 0);
 
+        [Required(ErrorMessage = "Please select a programming language before submitting your reservation.")]
+        [Display(Name = "Programming Language")]
+        public string LanguageUsed { get; set; } = string.Empty;
+
         [Required]
         public string Purpose { get; set; } = string.Empty;
 
