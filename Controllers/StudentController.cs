@@ -253,9 +253,9 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             if (!TimeSpan.TryParse(startTime, out var start) || !TimeSpan.TryParse(endTime, out var end))
                 return Json(new List<object>());
 
-            // Define 30 seats for each lab (A1-A10, B1-B10, C1-C10)
+            // Define 50 seats for each lab (A1-A10, B1-B10, C1-C10, D1-D10, E1-E10)
             var allSeats = new List<string>();
-            foreach (var row in new[] { "A", "B", "C" })
+            foreach (var row in new[] { "A", "B", "C", "D", "E" })
             {
                 for (int i = 1; i <= 10; i++)
                 {

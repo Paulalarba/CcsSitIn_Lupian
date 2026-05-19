@@ -983,7 +983,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
                 existing.Title = model.Title;
                 existing.Content = model.Content;
-                existing.Audience = model.Audience;
+                existing.Audience = "All";
                 existing.UpdatedAt = DateTime.UtcNow;
             }
             else
@@ -992,7 +992,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 {
                     Title = model.Title,
                     Content = model.Content,
-                    Audience = model.Audience,
+                    Audience = "All",
                     PostedBy = admin.FullName,
                     AdminId = admin.Id,
                     CreatedAt = DateTime.UtcNow
@@ -1014,7 +1014,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
 
             await _db.SaveChangesAsync();
             await _liveUpdates.AdminDataChangedAsync("announcement-saved");
-            await _liveUpdates.AnnouncementChangedAsync(model.Audience);
+            await _liveUpdates.AnnouncementChangedAsync("All");
             TempData["SuccessMessage"] = "Announcement saved.";
             return RedirectToAction(nameof(Announcements));
         }
@@ -1079,8 +1079,8 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
             return format.ToLower() switch
             {
                 "csv" => File(_reportExportService.BuildCsv(fileRows), "text/csv", $"{fileName}.csv"),
-                "docx" => File(_reportExportService.BuildDocx("Sit-In Comprehensive Report", fileRows), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"{fileName}.docx"),
-                "pdf" => File(_reportExportService.BuildPdf("Sit-In Comprehensive Report", fileRows), "application/pdf", $"{fileName}.pdf"),
+                "docx" => File(_reportExportService.BuildDocx("CCS SitIn Report", fileRows), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"{fileName}.docx"),
+                "pdf" => File(_reportExportService.BuildPdf("CCS SitIn Report", fileRows), "application/pdf", $"{fileName}.pdf"),
                 _ => RedirectToAction(nameof(Reports))
             };
         }

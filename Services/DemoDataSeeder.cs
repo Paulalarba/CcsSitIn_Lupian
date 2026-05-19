@@ -152,12 +152,14 @@ namespace ALARBA_SITIN_SYSTEM.Services
                 var labs = new[] { "lab502", "lab504", "lab506", "maclab" };
                 foreach (var labName in labs)
                 {
-                    // Create 30 PCs for each lab
+                    // Create 50 PCs for each lab (A1-E10)
                     for (int i = 1; i <= 10; i++)
                     {
                         db.LabPCs.Add(new LabPC { LabName = labName, PCNumber = $"A{i}", IsAvailable = true });
                         db.LabPCs.Add(new LabPC { LabName = labName, PCNumber = $"B{i}", IsAvailable = true });
                         db.LabPCs.Add(new LabPC { LabName = labName, PCNumber = $"C{i}", IsAvailable = true });
+                        db.LabPCs.Add(new LabPC { LabName = labName, PCNumber = $"D{i}", IsAvailable = true });
+                        db.LabPCs.Add(new LabPC { LabName = labName, PCNumber = $"E{i}", IsAvailable = true });
                     }
                 }
                 await db.SaveChangesAsync();

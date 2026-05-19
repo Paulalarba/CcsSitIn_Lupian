@@ -33,14 +33,6 @@
                         <input name="Title" class="field-input" required />
                     </div>
                     <div>
-                        <label class="field-label">Audience</label>
-                        <select name="Audience" class="field-input">
-                            <option value="All">All</option>
-                            <option value="Students">Students</option>
-                            <option value="Admins">Admins</option>
-                        </select>
-                    </div>
-                    <div>
                         <label class="field-label">Content</label>
                         <textarea name="Content" rows="7" class="dash-textarea" required></textarea>
                     </div>
@@ -61,7 +53,7 @@
                                 <div class="d-flex justify-content-between align-items-start gap-3">
                                     <div>
                                         <p class="announcement-author mb-1">@announcement.Title</p>
-                                        <p class="small text-muted mb-2">@announcement.Audience • @announcement.PostedBy • @announcement.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</p>
+                                        <p class="small text-muted mb-2">@announcement.PostedBy • @announcement.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</p>
                                         <p class="announcement-text">@announcement.Content</p>
                                     </div>
                                     <form asp-action="DeleteAnnouncement" asp-controller="Admin" method="post">
