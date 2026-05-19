@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ALARBA_SITIN_SYSTEM")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6f24753a9058e32dc888a8f6a460eb06bf5840d4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7356e1538c8514e0d05ec67fe7beed32fb62a6b7")]
 [assembly: System.Reflection.AssemblyProductAttribute("ALARBA_SITIN_SYSTEM")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ALARBA_SITIN_SYSTEM")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

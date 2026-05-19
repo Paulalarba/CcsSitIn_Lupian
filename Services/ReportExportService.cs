@@ -88,7 +88,7 @@ namespace ALARBA_SITIN_SYSTEM.Services
             float startX = 50;
             float startY = 710;
             float rowHeight = 22;
-            float[] columnWidths = { 70, 110, 50, 60, 80, 80, 50 }; 
+            float[] columnWidths = { 70, 110, 50, 100, 80, 80, 50 }; 
             float totalWidth = columnWidths.Sum();
 
             // Render Rows

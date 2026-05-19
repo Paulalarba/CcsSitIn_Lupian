@@ -130,6 +130,22 @@
                                 </div>
 
                                 <div class="form-group">
+                                    <label class="sitin-field-label">Purpose of Sit-in</label>
+                                    <div class="sitin-input-wrap">
+                                        <span class="material-symbols-outlined sitin-input-icon">task</span>
+                                        <input class="sitin-input" asp-for="Purpose" list="purposeOptions" placeholder="e.g. eatweb, web dev, Java" />
+                                        <datalist id="purposeOptions">
+                                            <option value="Java">Java</option>
+                                            <option value="Python">Python</option>
+                                            <option value="C#">C#</option>
+                                            <option value="PHP">PHP</option>
+                                            <option value="eatweb">eatweb</option>
+                                            <option value="web dev">web dev</option>
+                                        </datalist>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
                                     <label class="sitin-field-label">Assigned Seat</label>
                                     <div class="sitin-input-wrap">
                                         <span class="material-symbols-outlined sitin-input-icon">event_seat</span>

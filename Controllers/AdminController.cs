@@ -572,7 +572,7 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
                 StudentId = student.Id,
                 LabName = model.Lab,
                 SeatNumber = model.SeatNumber,
-                Purpose = "Sit-in session",
+                Purpose = model.Purpose,
                 LanguageUsed = model.LanguageUsed
             });
         }

@@ -1,4 +1,4 @@
-﻿using ALARBA_SITIN_SYSTEM.Models;
+using ALARBA_SITIN_SYSTEM.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace ALARBA_SITIN_SYSTEM.ViewModels
@@ -16,6 +16,10 @@ namespace ALARBA_SITIN_SYSTEM.ViewModels
         [Required(ErrorMessage = "Please select a programming language")]
         [Display(Name = "Programming Language")]
         public string LanguageUsed { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Please enter the purpose of sit-in")]
+        [Display(Name = "Purpose")]
+        public string Purpose { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Please select a seat")]
         [Display(Name = "Seat Number")]

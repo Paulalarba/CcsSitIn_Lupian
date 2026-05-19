@@ -55,7 +55,20 @@
                             </select>
                             <span asp-validation-for="ReservationForm.LanguageUsed" class="text-danger small"></span>
                         </div>
-                        <input type="hidden" asp-for="ReservationForm.Purpose" id="purposeHidden" value="Lab Work" />
+
+                        <div class="col-md-12">
+                            <label class="form-label small fw-bold">Purpose of Sit-in</label>
+                            <input asp-for="ReservationForm.Purpose" class="form-control" list="purposeOptions" placeholder="e.g. eatweb, web dev, Java" />
+                            <datalist id="purposeOptions">
+                                <option value="Java">Java</option>
+                                <option value="Python">Python</option>
+                                <option value="C#">C#</option>
+                                <option value="PHP">PHP</option>
+                                <option value="eatweb">eatweb</option>
+                                <option value="web dev">web dev</option>
+                            </datalist>
+                            <span asp-validation-for="ReservationForm.Purpose" class="text-danger small"></span>
+                        </div>
                         
                         <div class="col-12 mt-4">
                             <div class="d-flex justify-content-between align-items-center mb-2">
