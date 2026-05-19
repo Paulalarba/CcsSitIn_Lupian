@@ -6,12 +6,27 @@
 
 
 <div class="container-xl py-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success-toast mb-4 animate-fade-in">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mb-4 rounded-3 animate-fade-in">@TempData["ErrorMessage"]</div>
+    }
+
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div>
             <h1 class="h3 mb-1">Students</h1>
             <p class="text-muted mb-0">Browse registered student accounts and current session balances.</p>
         </div>
-        <a asp-controller="Account" asp-action="Register" class="btn-dash-primary text-decoration-none">Add Student</a>
+        <div class="d-flex gap-2">
+            <form asp-action="ResetSessions" asp-controller="Admin" method="post" onsubmit="return confirm('Reset all student sessions? This cannot be undone.');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger rounded-pill px-4 fw-bold" style="font-size: 0.9rem;">Reset Sessions</button>
+            </form>
+            <a asp-controller="Account" asp-action="Register" class="btn-dash-primary text-decoration-none">Add Student</a>
+        </div>
     </div>
 
     <form asp-action="Students" asp-controller="Admin" method="get" class="dash-card p-3 mb-4">

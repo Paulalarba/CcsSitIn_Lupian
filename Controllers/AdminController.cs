@@ -1041,6 +1041,22 @@ namespace ALARBA_SITIN_SYSTEM.Controllers
         }
 
         // FIXED: This was the "orphaned" code block. I've wrapped it in a proper method.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetSessions()
+        {
+            var students = await _userManager.GetUsersInRoleAsync("Student");
+            foreach (var student in students)
+            {
+                student.RemainingSessions = ApplicationUser.DefaultSessionAllocation;
+                await _userManager.UpdateAsync(student);
+            }
+
+            await _liveUpdates.AdminDataChangedAsync("sessions-reset");
+            TempData["SuccessMessage"] = "All student sessions have been reset.";
+            return RedirectToAction(nameof(Students));
+        }
+
         [HttpGet]
         public async Task<IActionResult> ExportReport(string format, DateTime startDate, DateTime endDate, string? labFilter)
         {
