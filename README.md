@@ -60,7 +60,7 @@ The ALARBA_SITIN_SYSTEM is designed to modernize how educational institutions ma
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/yourusername/ALARBA_SITIN_SYSTEM.git
+   git clone https://github.com/Paulalarba/UcCcsSitIn.git
    cd ALARBA_SITIN_SYSTEM
    ```
 
