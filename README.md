@@ -1,4 +1,4 @@
-# ALARBA_SITIN_SYSTEM
+# UC CCS SITIN
 
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791.svg)](https://www.postgresql.org/)
@@ -8,7 +8,7 @@ A comprehensive **Laboratory Sit-in Management System** built with ASP.NET Core 
 
 ## 🚀 Overview
 
-The ALARBA_SITIN_SYSTEM is designed to modernize how educational institutions manage their computer laboratories. It provides a robust platform for students to reserve seats, admins to monitor lab usage, and instructors to broadcast announcements and manage laboratory rules.
+The UC CCS SITIN is designed to modernize how educational institutions manage their computer laboratories. It provides a robust platform for students to reserve seats, admins to monitor lab usage, and instructors to broadcast announcements and manage laboratory rules.
 
 ## ✨ Key Features
 
@@ -60,7 +60,7 @@ The ALARBA_SITIN_SYSTEM is designed to modernize how educational institutions ma
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/yourusername/ALARBA_SITIN_SYSTEM.git
+   git clone https://github.com/yourusername/.git
    cd ALARBA_SITIN_SYSTEM
    ```
 
