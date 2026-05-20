@@ -2,132 +2,101 @@
 @{
     ViewData["Title"] = "Student Dashboard";
     Layout = "_LayoutStudent";
+    var points = Math.Max(Model.Student.RewardPoints, Model.Student.Points);
 }
 
 <div class="container-xl py-5">
-    <!-- Welcome Section -->
-    <div class="mb-5 animate-fade-in">
-        <h1 class="h2 fw-800 text-dark mb-2">Welcome, @Model.Student.FirstName!</h1>
-        <p class="text-muted">Review the university guidelines and your account status below.</p>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+        <div>
+            <div class="premium-kicker">Student Portal</div>
+            <h1 class="premium-title mb-2">Welcome back, @Model.Student.FirstName.</h1>
+            <p class="premium-copy mb-0">Your sit-in status, available laboratories, reservations, and reward progress are ready.</p>
+        </div>
+        <a asp-action="Reservations" class="btn-primary-custom text-decoration-none"><span class="material-symbols-outlined">event_available</span> Reserve Seat</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <section class="dashboard-panel h-100 p-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <img src="@(string.IsNullOrEmpty(Model.Student.ProfilePicture) ? "/image/default-user.png" : Model.Student.ProfilePicture)" class="rounded-circle border" style="width:72px;height:72px;object-fit:cover;" />
+                    <div><h3 class="mb-1">@Model.Student.FullName</h3><p class="text-muted mb-0">@Model.Student.Course &bull; Year @Model.Student.YearLevel</p></div>
+                </div>
+                <div class="d-grid gap-3">
+                    <div class="info-row"><span>Student ID</span><strong>@Model.Student.IdNumber</strong></div>
+                    <div class="info-row"><span>Remaining hours</span><strong>@Model.Student.RemainingSessions sessions</strong></div>
+                    <div class="info-row"><span>XP points</span><strong>@points pts</strong></div>
+                </div>
+                <a asp-action="EditProfile" class="btn-secondary-custom text-decoration-none d-flex justify-content-center mt-4">Edit Profile</a>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="dashboard-panel h-100 p-4">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div><div class="premium-kicker">Current Status</div><h2 class="mb-0">Ready for check-in</h2></div>
+                    <span class="badge-smart"><span class="pulse-dot"></span> Verified</span>
+                </div>
+                <div class="checkin-card mb-3">
+                    <div class="d-flex justify-content-between"><span>Recommended lab</span><strong>Lab 506, Seat C-08</strong></div>
+                    <div class="lab-meter mt-3"><span style="width:64%"></span></div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-sm-6"><div class="info-row flex-column align-items-start"><span>Live timer</span><strong class="fs-3" id="studentTimer">00:00:00</strong></div></div>
+                    <div class="col-sm-6"><div class="info-row flex-column align-items-start"><span>Next slot</span><strong class="fs-3">2:30 PM</strong></div></div>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-3">
+            <section class="dashboard-panel h-100 p-4 text-center">
+                <div class="premium-kicker mb-3">QR Verification</div>
+                <div class="mx-auto mb-3" style="width:170px;height:170px;border-radius:24px;background:repeating-linear-gradient(45deg, var(--floral) 0 8px, var(--bone) 8px 16px);border:12px solid rgba(255,251,244,.1);"></div>
+                <p class="text-muted mb-0">Show this token to the lab assistant during check-in.</p>
+            </section>
+        </div>
     </div>
 
     <div class="row g-4">
-        <!-- LEFT COLUMN: RULES AND REGULATIONS -->
-        <div class="col-12 col-lg-8">
-            <div class="dashboard-panel animate-fade-in">
-                <div class="panel-header bg-dark text-white">
-                    <span class="material-symbols-outlined" style="color: var(--primary);">gavel</span>
-                    <h4 class="text-white">University of Cebu - CICS Rules</h4>
+        <div class="col-lg-7">
+            <section class="dashboard-panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4"><h2 class="section-title mb-0">Laboratory Availability</h2><span class="badge-smart">Live</span></div>
+                <div class="lab-status-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                    @foreach (var room in new[] { "Lab 502", "Lab 504", "Lab 506", "Mac Lab" })
+                    {
+                        var width = room == "Lab 506" ? 38 : room == "Lab 504" ? 72 : room == "Mac Lab" ? 58 : 46;
+                        <article class="premium-card">
+                            <div class="d-flex justify-content-between mb-3"><strong>@room</strong><span>@(40 - width / 4) slots</span></div>
+                            <div class="lab-meter"><span style="width:@width%"></span></div>
+                        </article>
+                    }
                 </div>
-                
-                <!-- SCROLLABLE AREA STARTS HERE -->
-                <div class="panel-body" style="max-height: 70vh; overflow-y: auto; padding-right: 10px;">
-                    
-                    <!-- SIT-IN SECTION -->
-                    <div class="rules-section mb-5">
-                        <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="material-symbols-outlined" style="color: var(--primary);">person_add</span>
-                            <h5 class="rules-section-title" style="border:none; margin:0;">SIT-IN RULES AND REGULATIONS</h5>
-                        </div>
-                        <p class="text-muted small mb-3 italic">To ensure a conducive and respectful learning environment for all, please adhere to the following Sit-In rules:</p>
-                        
-                        <ul class="rules-list">
-                            <li><strong>Prior Approval:</strong> Only authorized sit-in students with prior approval from the instructor are allowed.</li>
-                            <li><strong>Classroom Decorum:</strong> Sit-in students must not disrupt the class or engage in side conversations.</li>
-                            <li><strong>Electronic Devices:</strong> Mobile phones and other electronic devices must be set to silent mode during the session.</li>
-                            <li><strong>Computer Usage:</strong> Sit-in students must not use laboratory computers unless explicitly permitted by the instructor.</li>
-                            <li><strong>Seating Priority:</strong> Seats are prioritized for officially enrolled students. Sit-in students should occupy vacant seats only.</li>
-                            <li><strong>Participation:</strong> Participation in discussions or activities is allowed only if the instructor permits.</li>
-                            <li><strong>Hygiene:</strong> Eating, drinking, or any form of littering is strictly prohibited inside the classroom.</li>
-                            <li><strong>Guidelines:</strong> Sit-in students must follow the instructor’s guidelines and classroom rules at all times.</li>
-                            <li><strong>Conduct:</strong> Disruptive behavior, including excessive talking or arguing, will not be tolerated.</li>
-                            <li><strong>Compliance:</strong> Failure to follow these rules may result in immediate removal from the class.</li>
-                        </ul>
-                        
-                        <div class="disciplinary-box p-3 rounded-3 mt-3" style="background: #fff1f2; border-left: 4px solid #e11d48;">
-                            <div class="fw-bold text-danger small mb-2">SIT-IN DISCIPLINARY ACTION</div>
-                            <div class="small text-dark" style="line-height: 1.6;">
-                                <strong>1st Offense:</strong> A verbal warning will be issued by the instructor.<br />
-                                <strong>2nd Offense:</strong> The student will be asked to leave and reported to the administration.<br />
-                                <strong>3rd Offense:</strong> A formal complaint may be filed, leading to further disciplinary actions.
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr class="my-5" style="opacity: 0.1;" />
-
-                    <!-- LABORATORY SECTION -->
-                    <div class="rules-section">
-                        <div class="d-flex align-items-center gap-2 mb-3">
-                            <span class="material-symbols-outlined" style="color: var(--primary);">computer</span>
-                            <h5 class="rules-section-title" style="border:none; margin:0;">LABORATORY RULES AND REGULATIONS</h5>
-                        </div>
-                        <p class="text-muted small mb-3 italic">To avoid embarrassment and maintain camaraderie, please observe the following:</p>
-                        
-                        <ul class="rules-list">
-                            <li><strong>Discipline:</strong> Maintain silence and proper decorum. Switch off mobile phones and personal equipment.</li>
-                            <li><strong>Gaming:</strong> Games (computer, card, etc.) that disturb the operation of the lab are not allowed.</li>
-                            <li><strong>Internet:</strong> Surfing is allowed only with permission. Downloading/installing software is strictly prohibited.</li>
-                            <li><strong>Content:</strong> Accessing pornographic or illicit sites is strictly prohibited.</li>
-                            <li><strong>System Integrity:</strong> Deleting computer files and changing the setup of the computer is a major offense.</li>
-                            <li><strong>Time Limit:</strong> Observe computer time usage carefully (15-minute allowance).</li>
-                            <li><strong>Entry:</strong> Do not get inside the lab unless the instructor is present.</li>
-                            <li><strong>Bags:</strong> All bags and knapsacks must be deposited at the counter.</li>
-                            <li><strong>Seating:</strong> Follow the seating arrangement of your instructor.</li>
-                            <li><strong>Cleanup:</strong> Close all software programs and return chairs to their proper places after using.</li>
-                            <li><strong>Prohibited Items:</strong> Chewing gum, eating, drinking, and smoking are prohibited inside the lab.</li>
-                            <li><strong>Behavior:</strong> Hostile behavior, yelling, or disregarding lab personnel will result in removal.</li>
-                            <li><strong>Security:</strong> For serious offenses, the Civil Security Office (CSO) will be called for assistance.</li>
-                            <li><strong>Support:</strong> Any technical problem must be addressed to the supervisor or instructor immediately.</li>
-                        </ul>
-                        
-                        <div class="disciplinary-box p-3 rounded-3 mt-3" style="background: #fff1f2; border-left: 4px solid #e11d48;">
-                            <div class="fw-bold text-danger small mb-2">LAB DISCIPLINARY ACTION</div>
-                            <div class="small text-dark" style="line-height: 1.6;">
-                                <strong>1st Offense:</strong> Recommendation to the Guidance Center for suspension from classes.<br />
-                                <strong>2nd & Subsequent:</strong> Recommendation for a heavier sanction endorsed to the Guidance Center.
-                            </div>
-                        </div>
-                    </div>
-                </div> <!-- End of Scrollable Area -->
-            </div>
+            </section>
         </div>
-
-        <!-- RIGHT COLUMN: PROFILE INFO -->
-        <div class="col-12 col-lg-4">
-            <div class="dashboard-panel animate-fade-in" style="position: sticky; top: 100px;">
-                <div class="panel-header">
-                    <span class="material-symbols-outlined">account_circle</span>
-                    <h4 class="mb-0">My Profile</h4>
+        <div class="col-lg-5">
+            <section class="dashboard-panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4"><h2 class="section-title mb-0">Activity Timeline</h2><a asp-action="History" class="analytics-link">View history</a></div>
+                <div class="d-grid gap-3">
+                    <article class="announcement-feed-item p-3"><strong>Reservation window opened</strong><p class="text-muted mb-0">Seats are available for afternoon sessions.</p></article>
+                    <article class="announcement-feed-item p-3"><strong>Leaderboard streak</strong><p class="text-muted mb-0">You are @points points into the weekly ranking.</p></article>
+                    <article class="announcement-feed-item p-3"><strong>System notice</strong><p class="text-muted mb-0">QR verification is required before occupying a PC.</p></article>
                 </div>
-                <div class="panel-body text-center">
-                    <div class="mb-3">
-                        <img src="@(string.IsNullOrEmpty(Model.Student.ProfilePicture) ? "/image/default-user.png" : Model.Student.ProfilePicture)"
-                             class="rounded-circle border" style="width: 100px; height: 100px; object-fit: cover; border: 3px solid var(--primary)!" />
-                    </div>
-                    <h5 class="fw-bold mb-1">@Model.Student.FullName</h5>
-                    <p class="text-muted small mb-4">@Model.Student.Course • Year @Model.Student.YearLevel</p>
-                    
-                    <div class="text-start border-top pt-3">
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted small">Student ID:</span>
-                            <span class="fw-semibold small">@Model.Student.IdNumber</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted small">Remaining Sessions:</span>
-                            <span class="fw-bold text-success">@Model.Student.RemainingSessions</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted small">Reward Points:</span>
-                            <span class="fw-bold" style="color: var(--accent-dark);">@Math.Max(Model.Student.RewardPoints, Model.Student.Points) pts</span>
-                        </div>
-                    </div>
-
-                    <a asp-action="EditProfile" class="btn btn-dark w-100 mt-4 rounded-pill py-2 small fw-bold">
-                        Edit My Profile
-                    </a>
-                </div>
-            </div>
+            </section>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const timer = document.getElementById('studentTimer');
+            let seconds = 0;
+            setInterval(() => {
+                seconds++;
+                const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+                const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+                const s = String(seconds % 60).padStart(2, '0');
+                if (timer) timer.textContent = `${h}:${m}:${s}`;
+            }, 1000);
+        })();
+    </script>
+}
+

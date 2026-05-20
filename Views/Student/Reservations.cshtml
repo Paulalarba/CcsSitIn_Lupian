@@ -24,7 +24,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Date</label>
-                            <input asp-for="ReservationForm.ReservationDate" type="date" class="form-control" id="dateInput" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <input asp-for="ReservationForm.ReservationDate" type="date" class="form-control" id="dateInput" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold">Start Time</label>
@@ -70,29 +70,34 @@
                             <span asp-validation-for="ReservationForm.Purpose" class="text-danger small"></span>
                         </div>
                         
-                        <div class="col-12 mt-4">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <label class="form-label small fw-bold mb-0">Select a Seat</label>
-                                <div class="d-flex gap-3 small">
-                                    <span class="text-success"><i class="material-symbols-outlined fs-6 align-middle">check_circle</i> Available</span>
-                                    <span class="text-danger"><i class="material-symbols-outlined fs-6 align-middle">cancel</i> Taken</span>
+                        <div class="col-12 mt-4 reservation-seat-picker">
+                            <div class="seat-picker-header">
+                                <div>
+                                    <label class="form-label small fw-bold mb-1">Select a Seat</label>
+                                    <p class="seat-picker-copy mb-0">Choose from the live workstation map after selecting your schedule.</p>
+                                </div>
+                                <div class="seat-picker-selection">
+                                    <span class="material-symbols-outlined">event_seat</span>
+                                    <span>Seat</span>
+                                    <strong id="selectedSeatDisplay">None</strong>
                                 </div>
                             </div>
                             
                             <input type="hidden" asp-for="ReservationForm.SeatNumber" id="seatNumberInput" />
-                            <div id="seatSelectionContainer" class="p-3 border rounded bg-light" style="min-height: 200px;">
+                            <div id="seatSelectionContainer" class="seat-picker-surface">
                                 <div id="seatPlaceholder" class="text-center text-muted small py-5">
-                                    Please select Lab, Date and Time to see available seats.
+                                    <span class="material-symbols-outlined d-block mb-2" style="font-size:2rem;">event_seat</span>
+                                    Select a lab, date, and time to load available seats.
                                 </div>
                                 <div id="labLayoutWrapper" class="d-none">
-                                    @await Html.PartialAsync("_LaboratoryLayout")
+                                    <partial name="_LaboratoryLayout" />
                                 </div>
                             </div>
                             <div id="seatValidationMsg" class="text-danger small mt-1 d-none">This seat is already taken. Please choose another.</div>
                         </div>
 
                         <div class="col-12 text-end mt-4">
-                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold" style="background: var(--accent-dark); border: none;">
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold">
                                 Confirm Reservation
                             </button>
                         </div>
@@ -122,35 +127,45 @@
                                     <td colspan="4" class="text-center py-4 text-muted small">You haven't made any reservations yet.</td>
                                 </tr>
                             }
-                            @foreach (var res in Model.Reservations)
+                            @foreach (ALARBA_SITIN_SYSTEM.Models.Reservation reservationItem in Model.Reservations)
                             {
                                 <tr>
                                     <td>
-                                        <div class="fw-bold">@res.LabName</div>
-                                        <div class="small text-muted">Seat: @res.SeatNumber</div>
+                                        <div class="fw-bold">@reservationItem.LabName</div>
+                                        <div class="small text-muted">Seat: @reservationItem.SeatNumber</div>
                                     </td>
                                     <td class="small">
-                                        <div class="fw-bold">@res.ReservationDate.ToString("MMM dd, yyyy")</div>
-                                        <div>@res.StartTime.ToString(@"hh\:mm") - @res.EndTime.ToString(@"hh\:mm")</div>
+                                        <div class="fw-bold">@reservationItem.ReservationDate.ToShortDateString()</div>
+                                        <div>@reservationItem.StartTime to @reservationItem.EndTime</div>
                                     </td>
                                     <td>
-                                        @{
-                                            var badgeClass = res.Status switch {
-                                                "Approved" => "bg-success",
-                                                "Pending" => "bg-warning",
-                                                "Denied" => "bg-danger",
-                                                "Cancelled" => "bg-secondary",
-                                                _ => "bg-info"
-                                            };
+                                        @if (reservationItem.Status == "Approved")
+                                        {
+                                            <span class="badge bg-success">@reservationItem.Status</span>
                                         }
-                                        <span class="badge @badgeClass">@res.Status</span>
+                                        else if (reservationItem.Status == "Pending")
+                                        {
+                                            <span class="badge bg-warning">@reservationItem.Status</span>
+                                        }
+                                        else if (reservationItem.Status == "Denied")
+                                        {
+                                            <span class="badge bg-danger">@reservationItem.Status</span>
+                                        }
+                                        else if (reservationItem.Status == "Cancelled")
+                                        {
+                                            <span class="badge bg-secondary">@reservationItem.Status</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info">@reservationItem.Status</span>
+                                        }
                                     </td>
                                     <td>
-                                        @if (res.Status == "Pending")
+                                        @if (reservationItem.Status == "Pending")
                                         {
                                             <form asp-action="CancelReservation" method="post" onsubmit="return confirm('Cancel this reservation?')">
                                                 @Html.AntiForgeryToken()
-                                                <input type="hidden" name="id" value="@res.Id" />
+                                                <input type="hidden" name="id" value="@reservationItem.Id" />
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
                                             </form>
                                         }

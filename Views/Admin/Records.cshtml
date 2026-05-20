@@ -1,7 +1,7 @@
 @model List<ALARBA_SITIN_SYSTEM.Models.SitInRecord>
 @{
-    ViewData["Title"] = "Sit-in Records";
-    Layout = null;
+    ViewData["Title"] = "Sit-In Records";
+    Layout = "_LayoutAdmin";
 
     int page         = ViewBag.Page ?? 1;
     int totalPages   = ViewBag.TotalPages ?? 1;
@@ -11,314 +11,191 @@
     string? date     = ViewBag.Date;
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CCS SIT-IN | Records</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/AdminDashboard.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/SitInReconds.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/AdminLayout.css" asp-append-version="true" />
-    <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
-    <link href="~/css/modern-ui.css" rel="stylesheet" asp-append-version="true" />
-    <script>(function(){try{var t=localStorage.getItem('ccs-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
-</head>
-<script src="~/js/darkmode.js" asp-append-version="true"></script>
-<body>
+@section Styles {
+    <link rel="stylesheet" href="~/css/SitInRecords.css" asp-append-version="true" />
+}
 
-    @await Html.PartialAsync("_AdminHeader")
-
-    <main class="container-xl py-5">
-
-        <!-- Success Toast -->
-        @if (TempData["RecordSuccess"] != null)
-        {
-            <div class="alert-success-toast d-flex align-items-center gap-2 mb-4"
-                 role="alert">
-                <span class="material-symbols-outlined"
-                      style="color:#16a34a;font-size:1.25rem;">check_circle</span>
-                <span>@TempData["RecordSuccess"]</span>
-            </div>
-        }
-
-        <!-- Breadcrumb + Title -->
-        <div class="mb-4">
-            <div class="breadcrumb-custom">
-                <a asp-controller="Admin" asp-action="Index">Dashboard</a>
-                <span class="mx-1">/</span>
-                <span>Sit-in Records</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between
-                         flex-wrap gap-3">
-                <h1 style="font-size:1.75rem;font-weight:900;
-                            color:#0f2323;margin:0;letter-spacing:-0.02em;">
-                    Sit-in Records
-                </h1>
-                <div class="d-flex align-items-center gap-2">
-                    <button class="btn-print" onclick="window.print()">
-                        <span class="material-symbols-outlined"
-                              style="font-size:1rem;">print</span>
-                        Print
-                    </button>
-                    <a class="btn-export"
-                       asp-action="ExportCsv" asp-controller="Admin"
-                       asp-route-lab="@lab"
-                       asp-route-date="@date">
-                        <span class="material-symbols-outlined"
-                              style="font-size:1rem;">download</span>
-                        Export CSV
-                    </a>
-                </div>
-            </div>
+<div class="container-xl py-5">
+    <!-- Success Toast -->
+    @if (TempData["RecordSuccess"] != null)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2 mb-4 animate-fade-in" role="alert">
+            <span class="material-symbols-outlined">check_circle</span>
+            <span>@TempData["RecordSuccess"]</span>
         </div>
+    }
 
-        <!-- Filter Bar -->
-        <form method="get" asp-action="Records" asp-controller="Admin"
-              class="filter-bar mb-4">
+    <!-- Header & Actions -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="breadcrumb mb-0" style="font-size: 0.8rem;">
+                    <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Index" class="text-muted text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Sit-In Records</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-0 fw-bold">Sit-In Records</h1>
+            <p class="text-muted mb-0 small">Complete history of student laboratory sessions.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary rounded-pill px-3 fw-bold d-flex align-items-center gap-2" onclick="window.print()">
+                <span class="material-symbols-outlined" style="font-size:1.1rem;">print</span> Print
+            </button>
+            <a asp-action="ExportCsv" asp-controller="Admin" asp-route-lab="@lab" asp-route-date="@date" class="btn btn-outline-secondary rounded-pill px-3 fw-bold d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined" style="font-size:1.1rem;">download</span> Export CSV
+            </a>
+            <a asp-action="SitIn" asp-controller="Admin" class="btn btn-primary rounded-pill px-4 fw-bold">New Session</a>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="dashboard-panel p-4 mb-4">
+        <form method="get" asp-action="Records" asp-controller="Admin">
             <div class="row g-3 align-items-end">
-
-                <!-- Search -->
                 <div class="col-12 col-md-5">
-                    <div class="filter-input-wrap">
-                        <span class="material-symbols-outlined filter-input-icon">
-                            search
-                        </span>
-                        <input type="text"
-                               name="search"
-                               value="@search"
-                               class="filter-input with-icon"
-                               placeholder="Search by name or ID number..." />
+                    <label class="form-label small fw-bold text-uppercase tracking-wider">Search Student</label>
+                    <div class="position-relative">
+                        <span class="material-symbols-outlined position-absolute top-50 start-0 translate-middle-y ms-3 text-muted">search</span>
+                        <input type="text" name="search" value="@search" class="form-control ps-5" placeholder="Search by name or ID number..." />
                     </div>
                 </div>
-
-                <!-- Lab Filter -->
                 <div class="col-12 col-md-3">
-                    <select name="lab" class="filter-input">
+                    <label class="form-label small fw-bold text-uppercase tracking-wider">Laboratory</label>
+                    <select name="lab" class="form-select">
                         <option value="">All Laboratories</option>
-                        <option value="lab502">lab502</option>
-                        <option value="lab504">lab504</option>
-                        <option value="lab506">lab506</option>
-                        <option value="maclab">maclab</option>
+                        <option value="lab502" selected="@(lab == "lab502")">lab502</option>
+                        <option value="lab504" selected="@(lab == "lab504")">lab504</option>
+                        <option value="lab506" selected="@(lab == "lab506")">lab506</option>
+                        <option value="maclab" selected="@(lab == "maclab")">maclab</option>
                     </select>
                 </div>
-
-                <!-- Date Filter -->
                 <div class="col-12 col-md-2">
-                    <input type="date"
-                           name="date"
-                           value="@date"
-                           class="filter-input" />
+                    <label class="form-label small fw-bold text-uppercase tracking-wider">Date</label>
+                    <input type="date" name="date" value="@date" class="form-control" />
                 </div>
-
-                <!-- Buttons -->
                 <div class="col-12 col-md-2 d-flex gap-2">
-                    <button type="submit"
-                            style="flex:1;height:42px;background:#bdf33c;
-                                   border:none;border-radius:0.6rem;
-                                   font-weight:700;font-size:0.825rem;
-                                   cursor:pointer;transition:filter 0.15s;">
-                        Filter
-                    </button>
-                    <a asp-action="Records" asp-controller="Admin"
-                       style="flex:1;height:42px;background:#f8fafc;
-                              border:1.5px solid #e2e8f0;border-radius:0.6rem;
-                              font-weight:600;font-size:0.825rem;color:#64748b;
-                              text-decoration:none;display:flex;
-                              align-items:center;justify-content:center;
-                              transition:background 0.15s;">
-                        Clear
-                    </a>
+                    <button type="submit" class="btn btn-primary rounded-pill flex-grow-1 fw-bold">Filter</button>
+                    <a asp-action="Records" asp-controller="Admin" class="btn btn-outline-secondary rounded-pill px-3 fw-bold">Clear</a>
                 </div>
-
             </div>
         </form>
+    </div>
 
-        <!-- Records Table -->
-        <div class="records-card">
-            <div class="table-scroll overflow-x-auto">
-                <table class="table records-table mb-0">
-                    <thead>
+    <!-- Records Table -->
+    <div class="dashboard-panel p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table dash-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Lab</th>
+                        <th>Purpose</th>
+                        <th>Time Log</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
                         <tr>
-                            <th>Student ID</th>
-                            <th>Name</th>
-                            <th>Lab Room</th>
-                            <th>Purpose</th>
-                            <th>Time In</th>
-                            <th>Time Out</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (!Model.Any())
-                        {
-                            <tr>
-                                <td colspan="9"
-                                    class="text-center text-muted py-5">
-                                    <span class="material-symbols-outlined d-block mb-2"
-                                          style="font-size:2rem;color:#cbd5e1;">
-                                        inbox
-                                    </span>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <div class="py-4">
+                                    <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem; opacity:0.3;">inbox</span>
                                     No sit-in records found.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var record in Model)
+                        {
+                            <tr class="animate-fade-in">
+                                <td>
+                                    <div class="fw-bold">@record.User?.LastName, @record.User?.FirstName</div>
+                                    <div class="small text-muted">@record.User?.IdNumber</div>
+                                </td>
+                                <td><span class="badge bg-light bg-opacity-10 text-uppercase">@record.Lab</span></td>
+                                <td><span class="small">@(string.IsNullOrEmpty(record.Purpose) ? "—" : record.Purpose)</span></td>
+                                <td class="small">
+                                    <div class="fw-medium">In: @record.TimeIn.ToString("hh:mm tt")</div>
+                                    <div class="text-muted">Out: @(record.TimeOut.HasValue ? record.TimeOut.Value.ToString("hh:mm tt") : "Ongoing")</div>
+                                    <div class="text-muted" style="font-size: 0.7rem;">@record.TimeIn.ToString("MMM dd, yyyy")</div>
+                                </td>
+                                <td>
+                                    @if (record.Status == "Ongoing")
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 d-inline-flex align-items-center gap-1">
+                                            <span class="spinner-grow spinner-grow-sm" role="status" style="width: 8px; height: 8px;"></span>
+                                            Ongoing
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light bg-opacity-10 text-muted rounded-pill px-3">Done</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        @if (record.Status == "Ongoing")
+                                        {
+                                            <form asp-action="TimeOut" asp-controller="Admin" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@record.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-bold" onclick="return confirm('Log out this student?')">Time Out</button>
+                                            </form>
+                                        }
+                                        <form asp-action="DeleteRecord" asp-controller="Admin" method="post" onsubmit="return confirm('Delete this record?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@record.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold">Delete</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         }
-                        else
-                        {
-                            @foreach (var record in Model)
-                            {
-                                <tr>
-                                    <td class="student-id-cell">
-                                        @record.User?.IdNumber
-                                    </td>
-                                    <td>
-                                        @record.User?.LastName,
-                                        @record.User?.FirstName
-                                    </td>
-                                    <td>@record.Lab</td>
-                                    <td>
-                                        @(string.IsNullOrEmpty(record.Purpose)
-                                            ? "—" : record.Purpose)
-                                    </td>
-                                    <td class="time-cell">
-                                        @record.TimeIn.ToString("hh:mm tt")
-                                    </td>
-                                    <td class="time-cell">
-                                        @if (record.TimeOut.HasValue)
-                                        {
-                                            @record.TimeOut.Value.ToString("hh:mm tt")
-                                        }
-                                        else
-                                        {
-                                            <span style="color:#94a3b8;font-style:italic;">
-                                                Ongoing
-                                            </span>
-                                        }
-                                    </td>
-                                    <td>@record.TimeIn.ToString("MMM dd, yyyy")</td>
-                                    <td>
-                                        @if (record.Status == "Ongoing")
-                                        {
-                                            <span class="badge-ongoing">
-                                                <span class="pulse-dot"></span>
-                                                Ongoing
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge-done">Done</span>
-                                        }
-                                    </td>
-                                    <td class="text-end">
-                                        <div class="d-flex justify-content-end gap-2">
-
-                                            @* Timeout button — only for ongoing *@
-                                            @if (record.Status == "Ongoing")
-                                            {
-                                                <form asp-action="TimeOut"
-                                                      asp-controller="Admin"
-                                                      method="post">
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden"
-                                                           name="id"
-                                                           value="@record.Id" />
-                                                    <button type="submit"
-                                                            class="btn-timeout"
-                                                            onclick="return confirm('Log out this student?')">
-                                                        <span class="material-symbols-outlined"
-                                                              style="font-size:0.875rem;">
-                                                            logout
-                                                        </span>
-                                                        Time Out
-                                                    </button>
-                                                </form>
-                                            }
-
-                                            @* Delete *@
-                                            <form asp-action="DeleteRecord"
-                                                  asp-controller="Admin"
-                                                  method="post">
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden"
-                                                       name="id"
-                                                       value="@record.Id" />
-                                                <button type="submit"
-                                                        class="btn-del-record"
-                                                        onclick="return confirm('Delete this record?')">
-                                                    <span class="material-symbols-outlined"
-                                                          style="font-size:0.875rem;">
-                                                        delete
-                                                    </span>
-                                                </button>
-                                            </form>
-
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Pagination -->
-            <div class="pagination-wrap">
-                <span class="pagination-info">
-                    Showing
-                    @((page - 1) * 10 + 1)–@(Math.Min(page * 10, totalRecords))
-                    of @totalRecords record@(totalRecords != 1 ? "s" : "")
-                </span>
-
-                <div class="d-flex align-items-center gap-1">
-                    @* Previous *@
-                    <a class="page-btn @(page <= 1 ? "disabled" : "")"
-                       asp-action="Records" asp-controller="Admin"
-                       asp-route-page="@(page - 1)"
-                       asp-route-search="@search"
-                       asp-route-lab="@lab"
-                       asp-route-date="@date">
-                        <span class="material-symbols-outlined"
-                              style="font-size:1rem;">chevron_left</span>
-                    </a>
-
-                    @* Page numbers *@
-                    @for (int i = Math.Max(1, page - 2);
-                          i <= Math.Min(totalPages, page + 2); i++)
-                    {
-                        <a class="page-btn @(i == page ? "active" : "")"
-                           asp-action="Records" asp-controller="Admin"
-                           asp-route-page="@i"
-                           asp-route-search="@search"
-                           asp-route-lab="@lab"
-                           asp-route-date="@date">
-                            @i
-                        </a>
                     }
-
-                    @* Next *@
-                    <a class="page-btn @(page >= totalPages ? "disabled" : "")"
-                       asp-action="Records" asp-controller="Admin"
-                       asp-route-page="@(page + 1)"
-                       asp-route-search="@search"
-                       asp-route-lab="@lab"
-                       asp-route-date="@date">
-                        <span class="material-symbols-outlined"
-                              style="font-size:1rem;">chevron_right</span>
-                    </a>
-                </div>
-            </div>
-
+                </tbody>
+            </table>
         </div>
 
-    </main>
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <div class="p-4 border-top border-light border-opacity-10 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <span class="text-muted small">
+                    Showing @((page - 1) * 10 + 1)–@(Math.Min(page * 10, totalRecords)) of @totalRecords records
+                </span>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0 gap-1">
+                        <li class="page-item @(page <= 1 ? "disabled" : "")">
+                            <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:32px; height:32px;"
+                               asp-action="Records" asp-route-page="@(page - 1)" asp-route-search="@search" asp-route-lab="@lab" asp-route-date="@date">
+                                <span class="material-symbols-outlined" style="font-size:1rem;">chevron_left</span>
+                            </a>
+                        </li>
+                        @for (int i = Math.Max(1, page - 2); i <= Math.Min(totalPages, page + 2); i++)
+                        {
+                            <li class="page-item @(i == page ? "active" : "")">
+                                <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:32px; height:32px;"
+                                   asp-action="Records" asp-route-page="@i" asp-route-search="@search" asp-route-lab="@lab" asp-route-date="@date">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                            <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:32px; height:32px;"
+                               asp-action="Records" asp-route-page="@(page + 1)" asp-route-search="@search" asp-route-lab="@lab" asp-route-date="@date">
+                                <span class="material-symbols-outlined" style="font-size:1rem;">chevron_right</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+    </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@9.0.5/dist/browser/signalr.min.js"></script>
     <script src="~/js/realtime.js" asp-append-version="true"></script>
-</body>
-</html>
+}

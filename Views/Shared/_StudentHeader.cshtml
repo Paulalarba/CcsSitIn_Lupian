@@ -138,11 +138,11 @@
                 <span>History &amp; Feedback</span>
             </a>
 
-            <div style="height:1px;background:rgba(15,35,35,0.06);margin:0.5rem 0;"></div>
+            <div class="nav-mobile-divider"></div>
 
             <form asp-action="Logout" asp-controller="Account" method="post">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="sn-mobile-link" style="color:#e11d48;border-bottom:none;">
+                <button type="submit" class="sn-mobile-link nav-danger-action">
                     <span class="material-symbols-outlined">logout</span>
                     <span>Log Out</span>
                 </button>

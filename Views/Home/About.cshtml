@@ -2,174 +2,48 @@
     ViewData["Title"] = "About CCS SIT-IN";
 }
 
-<style>
-    .about-container {
-        max-width: 1000px;
-        margin: 0 auto;
-        padding: 4rem 1.5rem;
-    }
-
-    .about-header {
-        margin-bottom: 4rem;
-        animation: fadeInUp 0.7s ease-out both;
-    }
-
-    .about-title {
-        font-size: clamp(2.5rem, 5vw, 4rem);
-        font-weight: 900;
-        letter-spacing: -0.04em;
-        color: var(--accent-dark);
-        margin-bottom: 1.5rem;
-        line-height: 1.1;
-    }
-
-    .about-lead {
-        font-size: 1.25rem;
-        color: rgba(15, 35, 35, 0.6);
-        font-weight: 500;
-        line-height: 1.6;
-        max-width: 800px;
-    }
-
-    .feature-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 2rem;
-        margin-top: 4rem;
-    }
-
-    .feature-card {
-        background: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid rgba(15, 35, 35, 0.08);
-        border-radius: 2rem;
-        padding: 2.5rem;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        animation: fadeInUp 0.7s 0.2s ease-out both;
-    }
-
-    .feature-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 24px 48px rgba(15, 35, 35, 0.08);
-        background: #fff;
-    }
-
-    .feature-icon-box {
-        width: 3.5rem;
-        height: 3.5rem;
-        background-color: var(--primary);
-        border-radius: 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 1.5rem;
-    }
-
-    .feature-icon-box span {
-        font-size: 1.75rem;
-        color: var(--accent-dark);
-    }
-
-    .feature-title {
-        font-size: 1.5rem;
-        font-weight: 800;
-        color: var(--accent-dark);
-        margin-bottom: 1rem;
-        letter-spacing: -0.02em;
-    }
-
-    .feature-text {
-        font-size: 1rem;
-        color: rgba(15, 35, 35, 0.6);
-        line-height: 1.6;
-        font-weight: 500;
-    }
-
-    .mission-section {
-        margin-top: 6rem;
-        padding: 4rem;
-        background: var(--accent-dark);
-        border-radius: 3rem;
-        color: #fff;
-        text-align: center;
-        animation: fadeInUp 0.7s 0.4s ease-out both;
-    }
-
-    .mission-title {
-        font-size: 2rem;
-        font-weight: 800;
-        margin-bottom: 1.5rem;
-        color: var(--primary);
-    }
-
-    .mission-text {
-        font-size: 1.125rem;
-        opacity: 0.8;
-        max-width: 700px;
-        margin: 0 auto;
-        line-height: 1.7;
-    }
-
-    @@media (max-width: 768px) {
-        .about-container { padding: 2rem 1rem; }
-        .mission-section { padding: 2.5rem 1.5rem; border-radius: 2rem; }
-    }
-</style>
-
-<div class="hero-gradient">
-    <div class="about-container">
-        
-        <header class="about-header">
-            <h1 class="about-title">Modernizing Laboratory <span style="color: var(--accent-dark); opacity: 0.5;">Management</span></h1>
-            <p class="about-lead">
-                CCS SIT-IN is a comprehensive monitoring system designed specifically for the College of Computer Studies. We bridge the gap between students and laboratory resources through smart, real-time tracking and streamlined administrative workflows.
+<section class="premium-section">
+    <div class="container-xl px-4 px-md-5">
+        <div class="text-center mx-auto mb-5" style="max-width:860px;">
+            <div class="premium-kicker mb-3">About CCS Sit-In</div>
+            <h1 class="premium-title mx-auto">Modern laboratory management for CCS operations.</h1>
+            <p class="premium-copy mx-auto mt-4">
+                CCS SIT-IN connects students, laboratory staff, and administrators through real-time tracking, reservation workflows, seat visibility, and reliable activity records.
             </p>
-        </header>
-
-        <div class="feature-grid">
-            
-            <!-- Real-time Tracking -->
-            <div class="feature-card">
-                <div class="feature-icon-box">
-                    <span class="material-symbols-outlined">analytics</span>
-                </div>
-                <h3 class="feature-title">Real-time Monitoring</h3>
-                <p class="feature-text">
-                    Track student lab attendance and session durations with precision. Our system provides live updates on laboratory occupancy and seat availability.
-                </p>
-            </div>
-
-            <!-- Smart Registration -->
-            <div class="feature-card">
-                <div class="feature-icon-box" style="background-color: #f1f5f9;">
-                    <span class="material-symbols-outlined">app_registration</span>
-                </div>
-                <h3 class="feature-title">Easy Registration</h3>
-                <p class="feature-text">
-                    Say goodbye to manual logbooks. Students can register for sit-in sessions digitally, ensuring accurate data collection and faster laboratory access.
-                </p>
-            </div>
-
-            <!-- Rewards & Engagement -->
-            <div class="feature-card">
-                <div class="feature-icon-box">
-                    <span class="material-symbols-outlined">emoji_events</span>
-                </div>
-                <h3 class="feature-title">Gamified Experience</h3>
-                <p class="feature-text">
-                    Encourage productive lab time through our leaderboard and reward point system. Students earn points for their sessions, fostering a culture of active learning.
-                </p>
-            </div>
-
         </div>
 
-        <section class="mission-section">
-            <h2 class="mission-title">Our Mission</h2>
-            <p class="mission-text">
-                To provide a seamless, efficient, and data-driven environment for the computer laboratories of CCS, empowering both students and faculty with modern tools for better laboratory resource management.
+        <div class="feature-row">
+            <article class="premium-card">
+                <div class="ui-icon-chip mb-4">
+                    <span class="material-symbols-outlined">analytics</span>
+                </div>
+                <h3>Real-time Monitoring</h3>
+                <p>Track student laboratory attendance, seat availability, and active sessions with live operational visibility.</p>
+            </article>
+
+            <article class="premium-card">
+                <div class="ui-icon-chip mb-4">
+                    <span class="material-symbols-outlined">app_registration</span>
+                </div>
+                <h3>Fast Registration</h3>
+                <p>Replace manual logbooks with a digital sit-in flow that keeps student and laboratory data accurate.</p>
+            </article>
+
+            <article class="premium-card">
+                <div class="ui-icon-chip mb-4">
+                    <span class="material-symbols-outlined">emoji_events</span>
+                </div>
+                <h3>Student Engagement</h3>
+                <p>Use points, rankings, and session history to make productive laboratory participation visible.</p>
+            </article>
+        </div>
+
+        <section class="premium-card text-center mt-5 p-5">
+            <div class="premium-kicker mb-3">Mission</div>
+            <h2 class="premium-title fs-1 mx-auto">A cleaner operating layer for computer laboratories.</h2>
+            <p class="premium-copy mx-auto mb-0 mt-3">
+                The system gives CCS a dependable, data-driven way to manage laboratory resources while making access clearer for students.
             </p>
         </section>
-
     </div>
-</div>
+</section>

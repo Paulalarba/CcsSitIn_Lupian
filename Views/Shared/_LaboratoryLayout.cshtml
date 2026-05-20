@@ -1,10 +1,10 @@
 <style>
     .lab-container {
-        background: #f8fafc;
+        background: rgba(17,18,13,.5);
         border-radius: 1rem;
         padding: 2rem;
         position: relative;
-        border: 2px solid #e2e8f0;
+        border: 1px solid rgba(216,207,188,.14);
         box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
         margin-bottom: 1.5rem;
     }
@@ -23,27 +23,27 @@
 
     /* Room Elements */
     .room-object {
-        background: #e2e8f0;
-        border: 2px solid #cbd5e1;
+        background: rgba(255,251,244,.08);
+        border: 1px solid rgba(216,207,188,.16);
         border-radius: 4px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 0.7rem;
         font-weight: 700;
-        color: #64748b;
+        color: rgba(255,251,244,.68);
         text-transform: uppercase;
     }
 
     .teacher-desk-mini {
         width: 100px;
         height: 40px;
-        background: #f1f5f9;
+        background: rgba(255,251,244,.08);
     }
 
     .entrance-label-top {
-        background: #1e293b;
-        color: #fff;
+        background: rgba(17,18,13,.76);
+        color: #FFFBF4;
         padding: 4px 16px;
         border-radius: 20px;
         font-size: 0.8rem;
@@ -53,8 +53,8 @@
     .whiteboard {
         grid-area: front;
         height: 10px;
-        background: #fff;
-        border: 1px solid #94a3b8;
+        background: rgba(255,251,244,.72);
+        border: 1px solid rgba(216,207,188,.32);
         width: 60%;
         margin: 0 auto 20px;
         box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
@@ -66,7 +66,7 @@
         right: 40px;
         width: 50px;
         height: 50px;
-        background: #f1f5f9;
+        background: rgba(255,251,244,.08);
     }
 
     .docking-station {
@@ -75,7 +75,7 @@
         left: 40px;
         width: 80px;
         height: 40px;
-        background: #f1f5f9;
+        background: rgba(255,251,244,.08);
     }
 
     .entrance-door {
@@ -84,7 +84,7 @@
         right: 60px;
         width: 80px;
         height: 8px;
-        background: #94a3b8;
+        background: rgba(216,207,188,.55);
         border-radius: 4px 4px 0 0;
     }
     
@@ -94,7 +94,7 @@
         right: 75px;
         font-size: 0.65rem;
         font-weight: 800;
-        color: #94a3b8;
+        color: rgba(216,207,188,.66);
     }
 
     /* Seating Grid */
@@ -114,8 +114,8 @@
 
     .pc-station {
         aspect-ratio: 1;
-        background: #fff;
-        border: 2px solid #e2e8f0;
+        background: rgba(255,251,244,.09);
+        border: 1px solid rgba(216,207,188,.14);
         border-radius: 8px;
         cursor: pointer;
         display: flex;
@@ -129,62 +129,62 @@
 
     .pc-station:hover:not(.occupied) {
         transform: translateY(-2px);
-        border-color: #3b82f6;
+        border-color: rgba(255,251,244,.42);
         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
         z-index: 2;
     }
 
     .pc-station i {
         font-size: 1.2rem;
-        color: #94a3b8;
+        color: rgba(216,207,188,.72);
         margin-bottom: 2px;
     }
 
     .pc-station .seat-label {
         font-size: 0.65rem;
         font-weight: 700;
-        color: #64748b;
+        color: rgba(216,207,188,.72);
     }
 
     /* Seat Statuses */
     .pc-station.available {
-        background: #f0fdf4;
-        border-color: #bbf7d0;
+        background: rgba(216,207,188,.2);
+        border-color: rgba(216,207,188,.44);
     }
-    .pc-station.available i { color: #22c55e; }
-    .pc-station.available .seat-label { color: #166534; }
+    .pc-station.available i { color: #FFFBF4; }
+    .pc-station.available .seat-label { color: #FFFBF4; }
 
     .pc-station.selected {
-        background: #eff6ff;
-        border-color: #3b82f6;
+        background: #FFFBF4;
+        border-color: #FFFBF4;
         box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
     }
-    .pc-station.selected i { color: #2563eb; }
-    .pc-station.selected .seat-label { color: #1e40af; }
+    .pc-station.selected i { color: #11120D; }
+    .pc-station.selected .seat-label { color: #11120D; }
 
     .pc-station.occupied {
-        background: #fef2f2;
-        border-color: #fecaca;
+        background: rgba(122,75,67,.78);
+        border-color: rgba(255,251,244,.14);
         cursor: not-allowed;
     }
-    .pc-station.occupied i { color: #ef4444; }
-    .pc-station.occupied .seat-label { color: #991b1b; }
+    .pc-station.occupied i { color: #FFFBF4; }
+    .pc-station.occupied .seat-label { color: #FFFBF4; }
     
     .pc-station.reserved {
-        background: #fffbeb;
-        border-color: #fef3c7;
+        background: rgba(86,84,73,.78);
+        border-color: rgba(216,207,188,.24);
     }
-    .pc-station.reserved i { color: #f59e0b; }
-    .pc-station.reserved .seat-label { color: #92400e; }
+    .pc-station.reserved i { color: #FFFBF4; }
+    .pc-station.reserved .seat-label { color: #FFFBF4; }
 
     .pc-station.disabled-pc {
-        background: #f1f5f9;
-        border-color: #cbd5e1;
+        background: rgba(216,207,188,.08);
+        border-color: rgba(216,207,188,.2);
         cursor: not-allowed;
     }
-    .pc-station.disabled-pc i { color: #64748b; }
-    .pc-station.disabled-pc .seat-label { color: #475569; }
-    .pc-station.disabled-pc .student-tag { background: #64748b; }
+    .pc-station.disabled-pc i { color: rgba(216,207,188,.42); }
+    .pc-station.disabled-pc .seat-label { color: rgba(216,207,188,.42); }
+    .pc-station.disabled-pc .student-tag { background: #565449; }
 
     /* Tooltip/Student Name on Hover */
     .student-tag {
@@ -192,8 +192,8 @@
         bottom: 100%;
         left: 50%;
         transform: translateX(-50%) translateY(-8px);
-        background: #1e293b;
-        color: #fff;
+        background: #FFFBF4;
+        color: #11120D;
         padding: 4px 10px;
         border-radius: 6px;
         font-size: 0.65rem;
@@ -212,7 +212,7 @@
         left: 50%;
         transform: translateX(-50%);
         border: 6px solid transparent;
-        border-top-color: #1e293b;
+        border-top-color: #FFFBF4;
     }
 
     .pc-station:hover .student-tag {
@@ -229,9 +229,9 @@
         justify-content: center;
         margin-top: 2rem;
         padding: 1rem;
-        background: #fff;
+        background: rgba(17,18,13,.46);
         border-radius: 0.75rem;
-        border: 1px solid #e2e8f0;
+        border: 1px solid rgba(216,207,188,.14);
     }
 
     .legend-item {
@@ -240,7 +240,7 @@
         gap: 8px;
         font-size: 0.75rem;
         font-weight: 600;
-        color: #475569;
+        color: rgba(255,251,244,.78);
     }
 
     .legend-box {
@@ -294,23 +294,23 @@
 
 <div class="lab-legend">
     <div class="legend-item">
-        <div class="legend-box" style="background: #f0fdf4; border-color: #bbf7d0;"></div>
+        <div class="legend-box legend-available"></div>
         <span>Available</span>
     </div>
     <div class="legend-item">
-        <div class="legend-box" style="background: #eff6ff; border-color: #3b82f6;"></div>
+        <div class="legend-box legend-selected"></div>
         <span>Selected</span>
     </div>
     <div class="legend-item">
-        <div class="legend-box" style="background: #fef2f2; border-color: #fecaca;"></div>
+        <div class="legend-box legend-occupied"></div>
         <span>Occupied</span>
     </div>
     <div class="legend-item">
-        <div class="legend-box" style="background: #fffbeb; border-color: #fef3c7;"></div>
+        <div class="legend-box legend-reserved"></div>
         <span>Reserved</span>
     </div>
     <div class="legend-item">
-        <div class="legend-box" style="background: #f1f5f9; border-color: #cbd5e1;"></div>
+        <div class="legend-box legend-disabled"></div>
         <span>Disabled</span>
     </div>
 </div>

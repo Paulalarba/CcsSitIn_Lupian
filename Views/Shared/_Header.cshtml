@@ -1,38 +1,25 @@
-﻿
-<nav class="navbar px-4 px-md-4 py-4">
-    <div class="container-xl d-flex align-items-center justify-content-between w-100">
-
+<nav class="navbar py-3">
+    <div class="container-xl d-flex align-items-center justify-content-between">
         <!-- Brand -->
-        <div class="d-flex align-items-center gap-2">
+        <a class="navbar-brand d-flex align-items-center gap-3" asp-controller="Home" asp-action="Index">
             <div class="nav-logo-box">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                    <img src="~/image/logo.png" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;">
-                    </a>
-                </div>
-                <span class="nav-brand-name">ccs sit-in</span>
+                <img src="~/image/logo.png" alt="CCS Logo">
             </div>
+            <span class="nav-brand-name">CCS Sit-In</span>
+        </a>
 
-            <!-- Nav links (hidden on small screens) -->
-            <div class="d-none d-md-flex align-items-center gap-4">
-               <a class="nav-link-custom" asp-controller="Home" asp-action="Index">Home</a>
-               <a class="nav-link-custom" asp-controller="Home" asp-action="Leaderboard">Leaderboard</a>
-               <a class="nav-link-custom" asp-controller="Home" asp-action="About">About</a>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-
-                <a asp-controller="Account"
-                       asp-action="Login"
-                       style="color: var(--accent-dark); font-size: 0.875rem; font-weight: 700; text-decoration: none;">
-                    Log In
-                </a>
-
-                <!-- Register Action -->
-                <a asp-controller="Account"
-                       asp-action="Register"
-                       class="btn-register-nav"
-                       style="text-decoration: none;">
-                    Register
-                </a>
-            </div>
+        <!-- Desktop Navigation -->
+        <div class="d-none d-md-flex align-items-center gap-4 mx-auto">
+            <a class="nav-link-custom" asp-controller="Home" asp-action="Index">Home</a>
+            <a class="nav-link-custom" asp-controller="Home" asp-action="Leaderboard">Leaderboard</a>
+            <a class="nav-link-custom" asp-controller="Home" asp-action="About">About</a>
         </div>
-    </nav>
+
+        <!-- Auth Actions -->
+        <div class="d-flex align-items-center gap-3">
+            <a asp-controller="Account" asp-action="Login" class="nav-auth-link">Log In</a>
+            <a asp-controller="Account" asp-action="Register" class="btn-register-nav text-decoration-none">Register</a>
+        </div>
+    </div>
+</nav>
+

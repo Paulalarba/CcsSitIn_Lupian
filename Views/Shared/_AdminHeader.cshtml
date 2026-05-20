@@ -13,141 +13,134 @@
     }
 }
 
-<nav class="admin-navbar navbar px-3 px-lg-4 py-3">
-    <div class="container-xl d-flex align-items-center justify-content-between flex-wrap gap-3 w-100">
-        <a class="d-flex align-items-center gap-3 text-decoration-none" asp-controller="Admin" asp-action="Index">
+<nav class="admin-navbar navbar navbar-expand-xl py-0">
+    <div class="container-xl d-flex align-items-center h-100">
+        <!-- Brand Section -->
+        <a class="navbar-brand d-flex align-items-center gap-2 py-3" asp-controller="Admin" asp-action="Index">
             <div class="nav-logo-box">
                 <img src="~/image/logo.png" alt="CCS Sit-In logo" />
             </div>
-            <div class="d-flex flex-column">
+            <div class="d-flex flex-column lh-1">
                 <span class="nav-brand-name">CCS Sit-In</span>
+                <span class="nav-brand-subtitle">ADMIN PANEL</span>
             </div>
         </a>
 
-        <div class="d-none d-xl-flex align-items-center flex-wrap justify-content-center gap-2 admin-nav-links">
-            <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")"
-                   asp-controller="Admin" asp-action="Index">
+        <!-- Desktop Navigation Links -->
+        <div class="d-none d-xl-flex align-items-center mx-auto admin-nav-links h-100">
+            <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")" asp-controller="Admin" asp-action="Index">
                 <span class="material-symbols-outlined sh-nav-icon">dashboard</span>
                 <span>Dashboard</span>
             </a>
 
-            <a class="sh-nav-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-active" : "")"
-                   asp-controller="Admin" asp-action="Students">
+            <a class="sh-nav-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-active" : "")" asp-controller="Admin" asp-action="Students">
                 <span class="material-symbols-outlined sh-nav-icon">group</span>
                 <span>Students</span>
             </a>
 
-            <a class="sh-nav-link @(IsActive("Admin", "Reservations") ? "sh-active" : "")"
-                   asp-controller="Admin" asp-action="Reservations">
+            <a class="sh-nav-link @(IsActive("Admin", "Reservations") ? "sh-active" : "")" asp-controller="Admin" asp-action="Reservations">
                 <span class="material-symbols-outlined sh-nav-icon">event_available</span>
                 <span>Reservations</span>
             </a>
     
-            <a class="sh-nav-link @(IsActive("Admin", "SitIn") ? "sh-active" : "")"
-                   asp-controller="Admin" asp-action="SitIn">
+            <a class="sh-nav-link @(IsActive("Admin", "SitIn") ? "sh-active" : "")" asp-controller="Admin" asp-action="SitIn">
                 <span class="material-symbols-outlined sh-nav-icon">computer</span>
-                <span>SitIn</span>
+                <span>Sit-In</span>
             </a>
 
-            <a class="sh-nav-link @(IsActive("Admin", "Announcements") ? "sh-active" : "")"
-                   asp-controller="Admin" asp-action="Announcements">
+            <a class="sh-nav-link @(IsActive("Admin", "Announcements") ? "sh-active" : "")" asp-controller="Admin" asp-action="Announcements">
                 <span class="material-symbols-outlined sh-nav-icon">campaign</span>
-                <span>Announcements</span>
+                <span>News</span>
             </a>
 
-            <a class="sh-nav-link @(IsActive("Admin", "Reports") ? "sh-active" : "")"
-                   asp-controller="Admin" asp-action="Reports">
+            <a class="sh-nav-link @(IsActive("Admin", "Reports") ? "sh-active" : "")" asp-controller="Admin" asp-action="Reports">
                 <span class="material-symbols-outlined sh-nav-icon">bar_chart</span>
                 <span>Reports</span>
             </a>
 
-            <a class="sh-nav-link @(IsActive("Admin", "Leaderboard") ? "sh-active" : "")"
-                   asp-controller="Admin" asp-action="Leaderboard">
+            <a class="sh-nav-link @(IsActive("Admin", "Leaderboard") ? "sh-active" : "")" asp-controller="Admin" asp-action="Leaderboard">
                 <span class="material-symbols-outlined sh-nav-icon">workspace_premium</span>
-                <span>Leaderboard</span>
+                <span>Top</span>
             </a>
         </div>
 
-
-        <div class="d-flex align-items-center gap-2 gap-lg-3 ms-auto">
-            <div class="sh-user-pill d-none d-lg-flex">
+        <!-- Right Side Actions -->
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <div class="sh-user-pill d-none d-lg-flex me-1">
                 <div class="sh-user-dot">
-                    <span class="material-symbols-outlined" style="font-size:0.8rem;color:#d4ff5d;">shield_person</span>
+                    <span class="material-symbols-outlined" style="font-size: 0.9rem;">shield_person</span>
                 </div>
                 <span>Administrator</span>
             </div>
 
-            <form asp-action="Logout" asp-controller="Account" method="post" class="mb-0">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="sh-logout-btn">Log Out</button>
-            </form>
+            <div class="d-flex align-items-center gap-1">
+                <button class="dm-toggle" id="themeToggle" aria-label="Toggle dark mode" type="button">
+                    <span class="material-symbols-outlined dm-icon" style="font-size:1.1rem;">dark_mode</span>
+                </button>
 
-            <button class="dm-toggle" aria-label="Toggle dark mode" type="button">
-                <span class="material-symbols-outlined dm-icon" style="font-size:1.15rem;">dark_mode</span>
-            </button>
+                <form asp-action="Logout" asp-controller="Account" method="post" class="d-inline mb-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sh-logout-btn-new" title="Log Out">
+                        <span class="material-symbols-outlined">logout</span>
+                    </button>
+                </form>
 
-            <button class="sh-mobile-toggle d-xl-none" id="shMobileToggle" type="button" aria-label="Toggle navigation">
-                <span class="material-symbols-outlined" id="shMenuIcon">menu</span>
-            </button>
+                <button class="sh-mobile-toggle d-xl-none ms-1" id="shMobileToggle" type="button" aria-label="Toggle navigation">
+                    <span class="material-symbols-outlined" id="shMenuIcon">menu</span>
+                </button>
+            </div>
         </div>
     </div>
 
+    <!-- Mobile Navigation Menu -->
     <div id="shMobileNav" class="sh-mobile-nav">
-        <div class="container-xl px-0">
-            <div class="d-flex d-xl-none flex-column gap-1 admin-nav-links">
-                <a class="sh-nav-link @(IsActive("Admin", "Index") ? "sh-active" : "")"
-                       asp-controller="Admin" asp-action="Index">
-                    <span class="material-symbols-outlined sh-nav-icon">dashboard</span>
+        <div class="container-xl px-0 py-3">
+            <div class="d-flex flex-column gap-1">
+                <a class="sh-mobile-link @(IsActive("Admin", "Index") ? "active" : "")" asp-controller="Admin" asp-action="Index">
+                    <span class="material-symbols-outlined">dashboard</span>
                     <span>Dashboard</span>
                 </a>
 
-                <a class="sh-nav-link @(IsActive("Admin", "Students", "StudentDetails") ? "sh-active" : "")"
-                       asp-controller="Admin" asp-action="Students">
-                    <span class="material-symbols-outlined sh-nav-icon">group</span>
-                    <span>Students</span>
+                <a class="sh-mobile-link @(IsActive("Admin", "Students", "StudentDetails") ? "active" : "")" asp-controller="Admin" asp-action="Students">
+                    <span class="material-symbols-outlined">group</span>
+                    <span>Student Directory</span>
                 </a>
 
-                <a class="sh-nav-link @(IsActive("Admin", "Reservations") ? "sh-active" : "")"
-                       asp-controller="Admin" asp-action="Reservations">
-                    <span class="material-symbols-outlined sh-nav-icon">event_available</span>
+                <a class="sh-mobile-link @(IsActive("Admin", "Reservations") ? "active" : "")" asp-controller="Admin" asp-action="Reservations">
+                    <span class="material-symbols-outlined">event_available</span>
                     <span>Reservations</span>
                 </a>
     
-                <a class="sh-nav-link @(IsActive("Admin", "SitIn") ? "sh-active" : "")"
-                       asp-controller="Admin" asp-action="SitIn">
-                    <span class="material-symbols-outlined sh-nav-icon">computer</span>
-                    <span>SitIn</span>
+                <a class="sh-mobile-link @(IsActive("Admin", "SitIn") ? "active" : "")" asp-controller="Admin" asp-action="SitIn">
+                    <span class="material-symbols-outlined">computer</span>
+                    <span>Sit-In Sessions</span>
                 </a>
 
-                <a class="sh-nav-link @(IsActive("Admin", "Announcements") ? "sh-active" : "")"
-                       asp-controller="Admin" asp-action="Announcements">
-                    <span class="material-symbols-outlined sh-nav-icon">campaign</span>
+                <a class="sh-mobile-link @(IsActive("Admin", "Announcements") ? "active" : "")" asp-controller="Admin" asp-action="Announcements">
+                    <span class="material-symbols-outlined">campaign</span>
                     <span>Announcements</span>
                 </a>
 
-                <a class="sh-nav-link @(IsActive("Admin", "Reports") ? "sh-active" : "")"
-                       asp-controller="Admin" asp-action="Reports">
-                    <span class="material-symbols-outlined sh-nav-icon">bar_chart</span>
-                    <span>Reports</span>
+                <a class="sh-mobile-link @(IsActive("Admin", "Reports") ? "active" : "")" asp-controller="Admin" asp-action="Reports">
+                    <span class="material-symbols-outlined">bar_chart</span>
+                    <span>System Reports</span>
                 </a>
 
-                <a class="sh-nav-link @(IsActive("Admin", "Leaderboard") ? "sh-active" : "")"
-                       asp-controller="Admin" asp-action="Leaderboard">
-                    <span class="material-symbols-outlined sh-nav-icon">workspace_premium</span>
+                <a class="sh-mobile-link @(IsActive("Admin", "Leaderboard") ? "active" : "")" asp-controller="Admin" asp-action="Leaderboard">
+                    <span class="material-symbols-outlined">workspace_premium</span>
                     <span>Leaderboard</span>
                 </a>
+
+                <div class="sh-mobile-divider my-3"></div>
+
+                <form asp-action="Logout" asp-controller="Account" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sh-mobile-link text-danger">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
             </div>
-
-
-            <div class="sh-mobile-divider"></div>
-
-            <form asp-action="Logout" asp-controller="Account" method="post">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="sh-mobile-link" style="color:#e11d48;border-bottom:none;">
-                    <span class="material-symbols-outlined">logout</span>
-                    <span>Log Out</span>
-                </button>
-            </form>
         </div>
     </div>
 </nav>
@@ -159,13 +152,14 @@
         const menuIcon = document.getElementById('shMenuIcon');
         if (!toggle || !nav || !menuIcon) return;
 
-        toggle.addEventListener('click', () => {
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
             const isOpen = nav.classList.toggle('open');
             menuIcon.textContent = isOpen ? 'close' : 'menu';
         });
 
         document.addEventListener('click', (event) => {
-            if (!toggle.contains(event.target) && !nav.contains(event.target)) {
+            if (!nav.contains(event.target) && !toggle.contains(event.target)) {
                 nav.classList.remove('open');
                 menuIcon.textContent = 'menu';
             }

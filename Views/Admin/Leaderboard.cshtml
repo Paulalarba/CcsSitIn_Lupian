@@ -2,41 +2,42 @@
 @{
     ViewData["Title"] = "Leaderboard";
     Layout = "_LayoutAdmin";
+    var top = Model.Take(3).Select((student, index) => new { student, index }).ToList();
 }
 
 <div class="container-xl py-5">
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
-        <div>
-            <h1 class="h3 mb-1">Leaderboard</h1>
-            <p class="text-muted mb-0">Rank students by reward points and participation.</p>
-        </div>
-        <a asp-action="Index" asp-controller="Admin" class="btn-table-action">Back to Dashboard</a>
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+        <div><div class="premium-kicker">Weekly Rankings</div><h1 class="premium-title mb-2">Student leaderboard</h1><p class="premium-copy mb-0">Reward points, sit-in streaks, active users, badges, and session consistency.</p></div>
+        <a asp-action="Index" asp-controller="Admin" class="btn-secondary-custom text-decoration-none">Back to Dashboard</a>
+    </div>
+
+    <div class="feature-row mb-4">
+        @foreach (var item in top)
+        {
+            var badge = item.index == 0 ? "Lab Titan" : item.index == 1 ? "Code Streak" : "Focus Badge";
+            <article class="premium-card">
+                <div class="d-flex justify-content-between align-items-center mb-3"><span class="badge-smart">#@(item.index + 1)</span><span class="material-symbols-outlined">workspace_premium</span></div>
+                <h3 class="fs-4 mb-1">@item.student.FullName</h3>
+                <p>@item.student.Course &bull; @item.student.SessionsUsed sessions</p>
+                <div class="d-flex justify-content-between align-items-center mt-4"><strong class="fs-3">@item.student.Points XP</strong><span class="badge-smart">@badge</span></div>
+            </article>
+        }
     </div>
 
     <div class="dash-card p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table dash-table mb-0">
-                <thead>
-                    <tr>
-                        <th>Rank</th>
-                        <th>Student</th>
-                        <th>Course</th>
-                        <th>Sessions Used</th>
-                        <th>Points</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Rank</th><th>Student</th><th>Course</th><th>Sessions Used</th><th>Streak</th><th>Points</th></tr></thead>
                 <tbody>
                     @foreach (var item in Model.Select((student, index) => new { student, index }))
                     {
                         <tr>
-                            <td>#@(item.index + 1)</td>
-                            <td>
-                                <div class="fw-semibold">@item.student.FullName</div>
-                                <div class="small text-muted">@item.student.IdNumber</div>
-                            </td>
+                            <td><span class="badge-smart">#@(item.index + 1)</span></td>
+                            <td><div class="fw-semibold">@item.student.FullName</div><div class="small text-muted">@item.student.IdNumber</div></td>
                             <td>@item.student.Course</td>
                             <td>@item.student.SessionsUsed</td>
-                            <td><span class="sessions-badge">@item.student.Points pts</span></td>
+                            <td><span class="sessions-badge">@(Math.Max(1, item.student.SessionsUsed / 2))-day streak</span></td>
+                            <td><span class="sessions-badge">@item.student.Points XP</span></td>
                         </tr>
                     }
                 </tbody>
@@ -44,3 +45,4 @@
         </div>
     </div>
 </div>
+

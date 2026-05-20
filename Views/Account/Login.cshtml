@@ -5,137 +5,381 @@
 
 @section Head {
     <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+    <style>
+        .ccs-login-page {
+            width: 100%;
+            min-height: calc(100vh - 92px);
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr);
+            color: var(--floral, #FFFBF4);
+        }
+
+        .ccs-login-hero {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: clamp(2rem, 5vw, 5rem);
+            border-right: 1px solid rgba(216, 207, 188, 0.14);
+            overflow: hidden;
+        }
+
+        .ccs-login-hero::before {
+            content: "";
+            position: absolute;
+            inset: 8% auto auto 12%;
+            width: 22rem;
+            height: 22rem;
+            border: 1px solid rgba(216, 207, 188, 0.14);
+            border-radius: 42px;
+            transform: rotate(12deg);
+            background: rgba(255, 251, 244, 0.045);
+            pointer-events: none;
+        }
+
+        .ccs-login-hero-inner {
+            position: relative;
+            width: min(100%, 680px);
+            z-index: 1;
+        }
+
+        .ccs-login-title {
+            margin: 1.2rem 0;
+            color: var(--floral, #FFFBF4);
+            font-size: clamp(3rem, 6vw, 6rem);
+            font-weight: 900;
+            line-height: 0.96;
+            letter-spacing: -0.04em;
+        }
+
+        .ccs-login-copy {
+            max-width: 620px;
+            color: rgba(216, 207, 188, 0.74);
+            font-size: 1.05rem;
+            line-height: 1.75;
+            margin: 0;
+        }
+
+        .ccs-login-preview {
+            margin-top: 2rem;
+            width: min(100%, 560px);
+            padding: 1.15rem;
+            border-radius: 28px;
+            background: rgba(255, 251, 244, 0.075);
+            border: 1px solid rgba(216, 207, 188, 0.14);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(18px);
+        }
+
+        .ccs-login-preview-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .ccs-window-dots {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .ccs-window-dots span {
+            width: 0.55rem;
+            height: 0.55rem;
+            border-radius: 50%;
+            background: rgba(216, 207, 188, 0.38);
+        }
+
+        .ccs-login-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        .ccs-login-metric {
+            min-height: 118px;
+            padding: 1rem;
+            border-radius: 20px;
+            background: rgba(17, 18, 13, 0.5);
+            border: 1px solid rgba(216, 207, 188, 0.12);
+        }
+
+        .ccs-login-metric small,
+        .ccs-login-note small {
+            display: block;
+            color: rgba(216, 207, 188, 0.64);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .ccs-login-metric strong {
+            display: block;
+            margin-top: 0.5rem;
+            color: var(--floral, #FFFBF4);
+            font-size: 2.2rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .ccs-login-note {
+            grid-column: 1 / -1;
+            padding: 1rem;
+            border-radius: 20px;
+            background: rgba(216, 207, 188, 0.12);
+            border: 1px solid rgba(216, 207, 188, 0.14);
+        }
+
+        .ccs-login-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(1.25rem, 4vw, 4rem);
+        }
+
+        .ccs-login-card {
+            width: min(100%, 470px);
+            padding: clamp(1.4rem, 3vw, 2rem);
+            border-radius: 28px;
+            background: rgba(255, 251, 244, 0.085);
+            border: 1px solid rgba(216, 207, 188, 0.16);
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+            backdrop-filter: blur(22px);
+        }
+
+        .ccs-login-card h1 {
+            margin: 0;
+            color: var(--floral, #FFFBF4);
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            letter-spacing: -0.035em;
+            line-height: 1;
+        }
+
+        .ccs-login-card p {
+            color: rgba(216, 207, 188, 0.7);
+        }
+
+        .ccs-login-card .login-form {
+            padding: 0;
+            gap: 1rem;
+        }
+
+        .ccs-login-card .form-group-custom {
+            margin-bottom: 0 !important;
+        }
+
+        .ccs-login-card .input-group-custom {
+            position: relative;
+        }
+
+        .ccs-login-card .input-field {
+            height: 3.45rem;
+            padding-left: 3rem;
+            padding-right: 1rem;
+        }
+
+        .ccs-login-card .input-field-pr {
+            padding-right: 3.15rem;
+        }
+
+        .ccs-login-card .input-icon-left,
+        .ccs-login-card .input-icon-right {
+            z-index: 3;
+        }
+
+        .ccs-login-verification {
+            padding: 0.9rem 1rem;
+            border-radius: 18px;
+            background: rgba(17, 18, 13, 0.42);
+            border: 1px solid rgba(216, 207, 188, 0.12);
+        }
+
+        .ccs-login-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 0.25rem 0 0.4rem;
+        }
+
+        .ccs-login-card .btn-register-submit,
+        .ccs-login-card .btn-secondary-custom {
+            min-height: 3.4rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+        }
+
+        @@media (max-width: 992px) {
+            .ccs-login-page {
+                grid-template-columns: 1fr;
+            }
+
+            .ccs-login-hero {
+                min-height: auto;
+                border-right: 0;
+                border-bottom: 1px solid rgba(216, 207, 188, 0.14);
+                padding-bottom: 2rem;
+            }
+
+            .ccs-login-panel {
+                padding-top: 2rem;
+            }
+        }
+
+        @@media (max-width: 640px) {
+            .ccs-login-hero {
+                padding: 1.4rem;
+            }
+
+            .ccs-login-title {
+                font-size: 3rem;
+            }
+
+            .ccs-login-preview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ccs-login-note {
+                grid-column: auto;
+            }
+
+            .ccs-login-panel {
+                padding: 1rem;
+            }
+        }
+    </style>
 }
 
-<style>
-    /* ── Split Layout ── */
-    *, *::before, *::after { box-sizing: border-box; }
+<div class="ccs-login-page">
+    <aside class="ccs-login-hero">
+        <div class="ccs-login-hero-inner">
+            <span class="eyebrow">Secure Access</span>
+            <h1 class="ccs-login-title">Laboratory command starts here.</h1>
+            <p class="ccs-login-copy">Sign in to monitor sessions, reserve workstations, review points, and receive real-time laboratory updates.</p>
 
-    /* Remove full-page overflow hidden if it clashes with layout */
-    .split-wrapper {
-        display: flex;
-        height: calc(100vh - 80px); /* Adjust based on header height */
-        width: 100vw;
-        overflow: hidden;
-    }
-
-    /* ── RIGHT PANEL — Login Form ── */
-    .login-panel {
-        flex: 1;
-        background: #fcfaf2;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem 3rem;
-        overflow-y: auto;
-    }
-
-    .login-card-wrap {
-        width: 100%;
-        max-width: 440px;
-        animation: loginCardEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    /* Override login-card to remove margin:auto since panel handles centering */
-    .login-card { margin: 0; }
-
-    /* Mobile: stack vertically */
-    @@media (max-width: 768px) {
-        .split-wrapper { flex-direction: column; height: auto; overflow-y: auto; overflow-x: hidden; }
-        .login-panel { padding: 2rem 1.5rem; }
-    }
-</style>
-
-<div class="split-wrapper">
-
-    <!-- ══════════════ LOGIN FORM ══════════════ -->
-    <main class="login-panel">
-        <div class="login-card-wrap">
-            <div class="login-card">
-                <div class="card-header-section text-center">
-                    <h1 class="card-title">Welcome Back</h1>
-                    <p class="card-subtitle">Enter your credentials to access the laboratory portal</p>
+            <div class="ccs-login-preview" aria-label="Login dashboard preview">
+                <div class="ccs-login-preview-top">
+                    <div class="ccs-window-dots"><span></span><span></span><span></span></div>
+                    <span class="eyebrow" style="padding:6px 10px;">Verified</span>
                 </div>
-
-                @if (TempData["SuccessMessage"] != null)
-                {
-                    <div class="alert-success-toast d-flex align-items-center gap-2 mb-3 mx-4" role="alert">
-                        <span class="material-symbols-outlined" style="color:#16a34a;">check_circle</span>
-                        <span>@TempData["SuccessMessage"]</span>
+                <div class="ccs-login-preview-grid">
+                    <div class="ccs-login-metric">
+                        <small>Room 504</small>
+                        <strong>Live</strong>
                     </div>
-                }
-
-                @if (!ViewData.ModelState.IsValid)
-                {
-                    <div class="alert-error-toast d-flex align-items-center gap-2 mb-3 mx-4" role="alert"
-                         style="background:#fff0f3;border:1px solid #fecdd3;border-left:4px solid #e11d48;border-radius:10px;padding:14px 18px;color:#be123c;font-weight:500;font-size:.925rem;">
-                        <span class="material-symbols-outlined" style="color:#e11d48;">error</span>
-                        <span>Invalid ID Number or password. Please try again.</span>
+                    <div class="ccs-login-metric">
+                        <small>QR Checks</small>
+                        <strong>98%</strong>
                     </div>
-                }
-
-                <form class="login-form" asp-action="Login" asp-controller="Account" method="post">
-                    @Html.AntiForgeryToken()
-
-                    <div class="form-group-custom mb-3">
-                        <label class="form-label-custom">ID Number</label>
-                        <div class="position-relative input-group-custom">
-                            <span class="material-symbols-outlined input-icon-left">person</span>
-                            <input class="input-field" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" autocomplete="off" />
+                    <div class="ccs-login-note">
+                        <small>System status</small>
+                        <div class="d-flex align-items-center justify-content-between mt-2">
+                            <span>Reservations, audit trails, and seat monitoring are online.</span>
+                            <span class="pulse-dot"></span>
                         </div>
-                        <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
                     </div>
-
-                    <div class="form-group-custom mb-3">
-                        <label class="form-label-custom">Password</label>
-                        <div class="position-relative input-group-custom">
-                            <span class="material-symbols-outlined input-icon-left">lock</span>
-                            <input class="input-field input-field-pr" asp-for="Password" type="password" placeholder="••••••••" autocomplete="off" />
-                            <button class="input-icon-right" type="button" id="toggle-password">
-                                <span class="material-symbols-outlined" id="visibility-icon">visibility</span>
-                            </button>
-                        </div>
-                        <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
-                    </div>
-
-                    <div class="d-flex justify-content-end mb-4">
-                        <a class="link-primary small" href="#">Forgot Password?</a>
-                    </div>
-
-                    <button type="submit" class="btn-register-submit w-100">
-                        Sign In
-                        <span class="material-symbols-outlined">login</span>
-                    </button>
-
-                    <div class="text-center mt-4">
-                        <p class="text-muted small mb-0">
-                            Don't have an account?
-                            <a class="link-primary fw-bold" asp-action="Register" asp-controller="Account">Register here</a>
-                        </p>
-                    </div>
-                </form>
+                </div>
             </div>
         </div>
-    </main>
+    </aside>
 
-</div><!-- .split-wrapper -->
+    <main class="ccs-login-panel">
+        <section class="ccs-login-card" aria-labelledby="loginTitle">
+            <div class="text-center mb-4">
+                <h1 id="loginTitle">Welcome Back</h1>
+                <p class="mt-3 mb-0">Enter your credentials to access the laboratory portal.</p>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success d-flex align-items-center gap-2 mb-3" role="alert">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <span>@TempData["SuccessMessage"]</span>
+                </div>
+            }
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+                    <span class="material-symbols-outlined">error</span>
+                    <span>Invalid ID Number or password. Please try again.</span>
+                </div>
+            }
+
+            <button type="button" class="btn-secondary-custom w-100 mb-3">
+                <span class="material-symbols-outlined">account_circle</span>
+                Continue with Google
+            </button>
+
+            <form class="login-form" asp-action="Login" asp-controller="Account" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom" asp-for="IdNumber">ID Number</label>
+                    <div class="input-group-custom">
+                        <span class="material-symbols-outlined input-icon-left">person</span>
+                        <input class="input-field" asp-for="IdNumber" type="text" placeholder="e.g. 23745418" autocomplete="off" />
+                    </div>
+                    <span asp-validation-for="IdNumber" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom" asp-for="Password">Password</label>
+                    <div class="input-group-custom">
+                        <span class="material-symbols-outlined input-icon-left">lock</span>
+                        <input class="input-field input-field-pr" asp-for="Password" type="password" placeholder="Password" autocomplete="off" />
+                        <button class="input-icon-right" type="button" id="toggle-password" aria-label="Toggle password visibility">
+                            <span class="material-symbols-outlined" id="visibility-icon">visibility</span>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="ccs-login-verification">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="metric-label">Student ID verification</span>
+                        <strong>Required</strong>
+                    </div>
+                </div>
+
+                <div class="ccs-login-actions">
+                    <span class="metric-label">Role-aware access</span>
+                    <a class="link-primary small" href="#">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="btn-register-submit w-100">
+                    Sign In
+                    <span class="material-symbols-outlined">login</span>
+                </button>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted small mb-0">
+                        Do not have an account?
+                        <a class="link-primary fw-bold" asp-action="Register" asp-controller="Account">Register here</a>
+                    </p>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
 
 @section Scripts {
     <script src="~/js/Validate.js" asp-append-version="true"></script>
     <script>
-    (function () {
-        // Password toggle (from original)
-        const toggleBtn = document.getElementById('toggle-password');
-        const pwdInput = document.querySelector('input[type="password"]');
-        const visIcon = document.getElementById('visibility-icon');
-        if (toggleBtn && pwdInput) {
-            toggleBtn.addEventListener('click', () => {
-                const isPassword = pwdInput.type === 'password';
-                pwdInput.type = isPassword ? 'text' : 'password';
-                visIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
-            });
-        }
-    })();
+        (function () {
+            const toggleBtn = document.getElementById('toggle-password');
+            const pwdInput = document.querySelector('input[type="password"]');
+            const visIcon = document.getElementById('visibility-icon');
+            if (toggleBtn && pwdInput && visIcon) {
+                toggleBtn.addEventListener('click', () => {
+                    const isPassword = pwdInput.type === 'password';
+                    pwdInput.type = isPassword ? 'text' : 'password';
+                    visIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+                });
+            }
+        })();
     </script>
 }

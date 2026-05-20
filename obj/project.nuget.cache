@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "IGs74wFrj2k=",
+  "dgSpecHash": "gpVnoiWCeFA=",
   "success": true,
-  "projectFilePath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+  "projectFilePath": "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\alarb\\.nuget\\packages\\dotnetenv\\3.2.0\\dotnetenv.3.2.0.nupkg.sha512",
     "C:\\Users\\alarb\\.nuget\\packages\\humanizer\\2.14.1\\humanizer.2.14.1.nupkg.sha512",
@@ -120,9 +120,9 @@
       "code": "NU1901",
       "level": "Warning",
       "message": "Package 'NuGet.Packaging' 6.12.1 has a known low severity vulnerability, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
-      "projectPath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+      "projectPath": "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj",
       "warningLevel": 1,
-      "filePath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+      "filePath": "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj",
       "libraryId": "NuGet.Packaging",
       "targetGraphs": [
         "net10.0"
@@ -132,9 +132,9 @@
       "code": "NU1901",
       "level": "Warning",
       "message": "Package 'NuGet.Protocol' 6.12.1 has a known low severity vulnerability, https://github.com/advisories/GHSA-g4vj-cjjj-v7hg",
-      "projectPath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+      "projectPath": "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj",
       "warningLevel": 1,
-      "filePath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+      "filePath": "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj",
       "libraryId": "NuGet.Protocol",
       "targetGraphs": [
         "net10.0"

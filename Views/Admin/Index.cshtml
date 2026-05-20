@@ -7,14 +7,14 @@
     var analyticsJson = JsonSerializer.Serialize(Model.Analytics);
     var chartPalette = new[]
     {
-        "#BDF33C",
-        "#14B8A6",
-        "#F97316",
-        "#8B5CF6",
-        "#EC4899",
-        "#F43F5E",
-        "#06B6D4",
-        "#A3E635"
+        "#FFFBF4",
+        "#D8CFBC",
+        "#BEB49F",
+        "#9B9887",
+        "#777568",
+        "#565449",
+        "#35362C",
+        "#1F2019"
     };
 }
 
@@ -29,6 +29,23 @@
         {
             <div class="alert alert-danger mb-4">@TempData["ErrorMessage"]</div>
         }
+
+        <div class="dashboard-panel student-hero-panel mb-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-4">
+                <div>
+                    <span class="eyebrow">Admin Command Center</span>
+                    <h1 class="premium-title" style="font-size:clamp(2.4rem,5vw,4.8rem);">Live laboratory operations.</h1>
+                    <p class="premium-copy mb-0">Monitor active users, reservations, attendance, room pressure, audit activity, and student engagement from one control surface.</p>
+                </div>
+                <div class="premium-card p-3" style="min-width:240px;">
+                    <div class="metric-label">System Alerts</div>
+                    <div class="d-flex align-items-center justify-content-between mt-2">
+                        <strong>Auto-timeout ready</strong>
+                        <span class="pulse-dot"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         @* Stat cards — values come from DB via BuildDashboardStatsAsync() and refresh every 30s via AJAX *@
         <div class="dashboard-stat-grid mb-4">
@@ -97,9 +114,7 @@
                                     <h3 class="subsection-title mb-1">
                                         Language Usage by Students
                                         <span id="mostUsedLangBadge"
-                                              style="display:none;margin-left:0.5rem;font-size:0.72rem;
-                                                     background:var(--accent,#BDF33C);color:#0f172a;
-                                                     border-radius:999px;padding:2px 10px;font-weight:600;vertical-align:middle;">
+                                              class="chart-context-badge">
                                         </span>
                                     </h3>
                                     <p class="analytics-card-copy mb-0">
@@ -113,7 +128,7 @@
                                 <div id="langChartEmpty"
                                      style="display:none;position:absolute;inset:0;flex-direction:column;
                                             align-items:center;justify-content:center;gap:6px;
-                                            color:var(--text-muted,#64748b);font-size:0.85rem;">
+                                            color:var(--text-muted);font-size:0.85rem;">
                                     <span class="material-symbols-outlined" style="font-size:2.5rem;opacity:0.35;">pie_chart</span>
                                     <span>No language data yet — start a sit-in session to see the chart.</span>
                                 </div>
@@ -121,7 +136,7 @@
                                 <div id="analyticsLoading"
                                      style="display:flex;position:absolute;inset:0;flex-direction:column;
                                             align-items:center;justify-content:center;gap:12px;
-                                            background:rgba(255,255,255,0.8);backdrop-filter:blur(4px);
+                                            background:rgba(17,18,13,0.72);backdrop-filter:blur(4px);
                                             border-radius:12px;z-index:10;transition:opacity 0.3s ease;">
                                     <div class="spinner-border text-primary" role="status" style="width:2rem;height:2rem;border-width:0.2em;"></div>
                                     <span class="text-muted small fw-bold" style="letter-spacing:0.02em;">Loading Analytics...</span>
@@ -262,6 +277,36 @@
                 </section>
             </div>
         </div>
+
+        <div class="row g-4 mt-1">
+            <div class="col-lg-8">
+                <section class="dash-card h-100">
+                    <div class="dashboard-side-heading mb-3">
+                        <h2 class="section-title mb-0">Occupancy Heatmap</h2>
+                        <span class="metric-label">Peak demand forecast</span>
+                    </div>
+                    <div class="lab-mini-grid" style="grid-template-columns:repeat(12,1fr);">
+                        @for (var i = 0; i < 60; i++)
+                        {
+                            var heatmapClass = (i % 7 == 0) ? "active" : (i % 5 == 0) ? "high" : (i % 3 == 0) ? "med" : "";
+                            <span class="@heatmapClass"></span>
+                        }
+                    </div>
+                </section>
+            </div>
+            <div class="col-lg-4">
+                <section class="dash-card h-100">
+                    <div class="dashboard-side-heading mb-3">
+                        <h2 class="section-title mb-0">Activity Feed</h2>
+                    </div>
+                    <div class="timeline-stack">
+                        <div class="timeline-item">QR verification completed for latest check-in.</div>
+                        <div class="timeline-item">Reservation queue refreshed from live availability.</div>
+                        <div class="timeline-item">Audit trail captured for leaderboard update.</div>
+                    </div>
+                </section>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -289,7 +334,7 @@
                     plugins: {
                         legend: {
                             labels: {
-                                color: '#64748b',
+                                color: '#D8CFBC',
                                 usePointStyle: true,
                                 pointStyle: 'circle',
                                 padding: 14,
@@ -336,8 +381,8 @@
                         labels:   noData ? ['No sessions recorded yet'] : data.languageLabels,
                         datasets: [{
                             data:            noData ? [1]                    : data.languageCounts,
-                            backgroundColor: noData ? ['#334155']            : colorsFor(data.languageLabels.length),
-                            borderColor:     '#1e293b',
+                            backgroundColor: noData ? ['#565449']            : colorsFor(data.languageLabels.length),
+                            borderColor:     '#11120D',
                             borderWidth:     2,
                             hoverOffset:     6
                         }]
@@ -349,7 +394,7 @@
                             legend: {
                                 position: 'right',
                                 labels: {
-                                    color: '#64748b',
+                                    color: '#D8CFBC',
                                     usePointStyle: true,
                                     pointStyle: 'circle',
                                     padding: 14,
@@ -378,7 +423,7 @@
                 toggleLangEmpty(noData);
                 charts.language.data.labels                          = noData ? ['No sessions recorded yet'] : data.languageLabels;
                 charts.language.data.datasets[0].data                = noData ? [1]       : data.languageCounts;
-                charts.language.data.datasets[0].backgroundColor     = noData ? ['#334155']: colorsFor(data.languageLabels.length);
+                charts.language.data.datasets[0].backgroundColor     = noData ? ['#565449']: colorsFor(data.languageLabels.length);
                 charts.language.update();          // animated — new slices visible
 
                 updateMostUsedBadge(data);

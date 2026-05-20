@@ -1,146 +1,174 @@
 @model ALARBA_SITIN_SYSTEM.ViewModels.StudentProfileViewModel
 @{
     ViewData["Title"] = "Edit Profile";
-    Layout = null;
+    Layout = "_LayoutStudent";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Edit Profile | CCS SIT-IN</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+@section Styles {
     <link rel="stylesheet" href="~/css/EditStudentProfile.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/StudentLayout.css" asp-append-version="true" />
-    <link href="~/css/darkmode.css" rel="stylesheet" asp-append-version="true" />
-</head>
-<body>
-    @await Html.PartialAsync("_StudentHeader")
+}
 
-    <div class="container-xl py-5">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="profile-card">
-                    <!-- Header -->
-                    <div class="profile-card-header text-center">
-                        <label for="profilePictureInput" class="profile-avatar-upload" id="avatarContainer">
-                            @if (!string.IsNullOrEmpty(Model.CurrentProfilePicture))
-                            {
-                                <img src="@Model.CurrentProfilePicture" id="avatarPreview" alt="Profile" />
-                            }
-                            else
-                            {
-                                <span class="material-symbols-outlined" id="avatarIcon">person</span>
-                                <img id="avatarPreview" alt="Profile" style="display:none;" />
-                            }
-                            <div class="avatar-overlay">
-                                <span class="material-symbols-outlined">photo_camera</span>
+<div class="container-xl py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="dashboard-panel p-0 overflow-hidden animate-fade-in">
+                <!-- Header -->
+                <div class="profile-card-header text-center py-5" style="background: rgba(255,251,244,0.03); border-bottom: 1px solid rgba(216,207,188,0.1);">
+                    <label for="profilePictureInput" class="profile-avatar-upload mx-auto" id="avatarContainer" style="cursor: pointer; position: relative; width: 120px; height: 120px; border-radius: 50%; overflow: hidden; display: block;">
+                        @if (!string.IsNullOrEmpty(Model.CurrentProfilePicture))
+                        {
+                            <img src="@Model.CurrentProfilePicture" id="avatarPreview" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div id="avatarPlaceholder" class="d-flex align-items-center justify-content-center bg-secondary h-100 w-100">
+                                <span class="material-symbols-outlined" style="font-size: 4rem;">person</span>
                             </div>
-                            <!-- Uploading Spinner -->
-                            <div id="uploadSpinner" class="spinner-border text-primary position-absolute" style="display:none; width: 3rem; height: 3rem; top: calc(50% - 1.5rem); left: calc(50% - 1.5rem); z-index: 10;" role="status">
-                                <span class="visually-hidden">Uploading...</span>
-                            </div>
-                        </label>
-                        <h2 class="mt-3">@Model.LastName, @Model.FirstName</h2>
-                        <p class="text-muted">Update your laboratory profile</p>
-                    </div>
+                            <img id="avatarPreview" alt="Profile" style="display:none; width: 100%; height: 100%; object-fit: cover;" />
+                        }
+                        <div class="avatar-overlay" style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.5); color: white; padding: 4px; opacity: 0; transition: opacity 0.2s;">
+                            <span class="material-symbols-outlined">photo_camera</span>
+                        </div>
+                        <!-- Uploading Spinner -->
+                        <div id="uploadSpinner" class="spinner-border text-primary position-absolute" style="display:none; width: 2rem; height: 2rem; top: calc(50% - 1rem); left: calc(50% - 1rem); z-index: 10;" role="status">
+                            <span class="visually-hidden">Uploading...</span>
+                        </div>
+                    </label>
+                    <h2 class="mt-3 fw-bold">@Model.LastName, @Model.FirstName</h2>
+                    <p class="text-muted small">Update your laboratory profile</p>
+                </div>
 
-                    <div class="profile-card-body">
-                        <form asp-action="EditProfile" method="post" enctype="multipart/form-data" id="editProfileForm">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" asp-for="Id" />
-                            <input type="hidden" asp-for="IdNumber" />
-                            <input type="hidden" asp-for="CurrentProfilePicture" id="currentProfilePictureHidden" />
+                <div class="p-4 p-md-5">
+                    <form asp-action="EditProfile" method="post" enctype="multipart/form-data" id="editProfileForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="IdNumber" />
+                        <input type="hidden" asp-for="CurrentProfilePicture" id="currentProfilePictureHidden" />
 
-                            <input type="file" id="profilePictureInput" name="file" accept="image/*" style="display:none;" />
+                        <input type="file" id="profilePictureInput" name="file" accept="image/*" style="display:none;" />
 
-                            <div class="form-section">Personal Details</div>
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                                <span class="material-symbols-outlined me-2">person</span> Personal Details
+                            </h5>
                             <div class="row g-3">
                                 <div class="col-12">
-                                    <label class="field-label">Student ID Number</label>
-                                    <input class="field-input" asp-for="IdNumber" readonly />
+                                    <label class="form-label small fw-bold">Student ID Number</label>
+                                    <input class="form-control" asp-for="IdNumber" readonly disabled />
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="field-label">First Name</label>
-                                    <input class="field-input" asp-for="FirstName" autocomplete="off" />
+                                    <label class="form-label small fw-bold">First Name</label>
+                                    <input class="form-control" asp-for="FirstName" placeholder="Enter first name" />
+                                    <span asp-validation-for="FirstName" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="field-label">Middle Name</label>
-                                    <input class="field-input" asp-for="MiddleName" autocomplete="off" />
+                                    <label class="form-label small fw-bold">Middle Name</label>
+                                    <input class="form-control" asp-for="MiddleName" placeholder="Optional" />
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="field-label">Last Name</label>
-                                    <input class="field-input" asp-for="LastName" autocomplete="off" />
+                                    <label class="form-label small fw-bold">Last Name</label>
+                                    <input class="form-control" asp-for="LastName" placeholder="Enter last name" />
+                                    <span asp-validation-for="LastName" class="text-danger small"></span>
                                 </div>
                                 <div class="col-12">
-                                    <label class="field-label">Email Address</label>
-                                    <input class="field-input" asp-for="Email" autocomplete="off" />
-                                    <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                                    <label class="form-label small fw-bold">Email Address</label>
+                                    <input class="form-control" asp-for="Email" placeholder="email@example.com" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
                                 </div>
                                 <div class="col-12">
-                                    <label class="field-label">Address</label>
-                                    <input class="field-input" asp-for="Address" autocomplete="off" />
+                                    <label class="form-label small fw-bold">Address</label>
+                                    <input class="form-control" asp-for="Address" placeholder="Home address" />
+                                    <span asp-validation-for="Address" class="text-danger small"></span>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="form-section mt-4">Academic Details</div>
+                        <div class="mb-4 pt-3" style="border-top: 1px solid rgba(216,207,188,0.1);">
+                            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                                <span class="material-symbols-outlined me-2">school</span> Academic Details
+                            </h5>
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="field-label">Course</label>
-                                    <input class="field-input" asp-for="Course" autocomplete="off" />
+                                    <label class="form-label small fw-bold">Course</label>
+                                    <input class="form-control" asp-for="Course" placeholder="e.g. BSIT" />
+                                    <span asp-validation-for="Course" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="field-label">Year Level</label>
-                                    <input class="field-input" asp-for="YearLevel" autocomplete="off" />
+                                    <label class="form-label small fw-bold">Year Level</label>
+                                    <select class="form-select" asp-for="YearLevel">
+                                        <option value="">Select Year...</option>
+                                        <option value="1">1st Year</option>
+                                        <option value="2">2nd Year</option>
+                                        <option value="3">3rd Year</option>
+                                        <option value="4">4th Year</option>
+                                        <option value="5">5th Year</option>
+                                    </select>
+                                    <span asp-validation-for="YearLevel" class="text-danger small"></span>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="form-section mt-4">Security</div>
+                        <div class="mb-5 pt-3" style="border-top: 1px solid rgba(216,207,188,0.1);">
+                            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                                <span class="material-symbols-outlined me-2">lock</span> Security
+                            </h5>
                             <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="field-label">Current Password</label>
-                                    <input class="field-input" asp-for="CurrentPassword" type="password" autocomplete="off" />
-                                    <span asp-validation-for="CurrentPassword" class="text-danger small mt-1 d-block"></span>
+                                <div class="col-md-12">
+                                    <label class="form-label small fw-bold">Current Password</label>
+                                    <input class="form-control" asp-for="CurrentPassword" type="password" placeholder="Required to save changes" />
+                                    <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="field-label">New Password</label>
-                                    <input class="field-input" asp-for="NewPassword" type="password" autocomplete="off" />
-                                    <span asp-validation-for="NewPassword" class="text-danger small mt-1 d-block"></span>
+                                    <label class="form-label small fw-bold">New Password</label>
+                                    <input class="form-control" asp-for="NewPassword" type="password" placeholder="Leave blank to keep current" />
+                                    <span asp-validation-for="NewPassword" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="field-label">Confirm New Password</label>
-                                    <input class="field-input" asp-for="ConfirmNewPassword" type="password" autocomplete="off" />
-                                    <span asp-validation-for="ConfirmNewPassword" class="text-danger small mt-1 d-block"></span>
+                                    <label class="form-label small fw-bold">Confirm New Password</label>
+                                    <input class="form-control" asp-for="ConfirmNewPassword" type="password" placeholder="Repeat new password" />
+                                    <span asp-validation-for="ConfirmNewPassword" class="text-danger small"></span>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="d-flex gap-3 mt-5">
-                                <a asp-action="Index" class="btn btn-outline-secondary w-100">Cancel</a>
-                                <button type="submit" class="btn btn-primary w-100">Save Changes</button>
-                            </div>
-                        </form>
-                    </div>
+                        <div class="d-flex flex-column flex-md-row gap-3">
+                            <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-bold order-1 order-md-2">
+                                Save Changes
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary px-5 py-2 rounded-pill fw-bold order-2 order-md-1">
+                                Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script>
+        // Profile Avatar Hover Effect
+        const avatarContainer = document.getElementById('avatarContainer');
+        const overlay = avatarContainer.querySelector('.avatar-overlay');
+        avatarContainer.onmouseenter = () => overlay.style.opacity = '1';
+        avatarContainer.onmouseleave = () => overlay.style.opacity = '0';
+
         // Image Immediate Upload Logic
         document.getElementById('profilePictureInput').onchange = async evt => {
             const [file] = document.getElementById('profilePictureInput').files;
             if (file) {
                 // Show preview immediately
                 const reader = new FileReader();
+                const avatarPreview = document.getElementById('avatarPreview');
+                const placeholder = document.getElementById('avatarPlaceholder');
+                
                 reader.onload = e => {
-                    document.getElementById('avatarPreview').src = e.target.result;
-                    document.getElementById('avatarPreview').style.display = 'block';
-                    if (document.getElementById('avatarIcon')) document.getElementById('avatarIcon').style.display = 'none';
-                    document.getElementById('avatarPreview').style.opacity = '0.5';
+                    avatarPreview.src = e.target.result;
+                    avatarPreview.style.display = 'block';
+                    if (placeholder) placeholder.style.display = 'none';
+                    avatarPreview.style.opacity = '0.5';
                 };
                 reader.readAsDataURL(file);
 
@@ -164,21 +192,20 @@
                     if (result.success) {
                         // Update hidden field and set preview to final URL
                         document.getElementById('currentProfilePictureHidden').value = result.profilePictureUrl;
-                        document.getElementById('avatarPreview').src = result.profilePictureUrl + '?t=' + new Date().getTime(); // Bust cache
-                        document.getElementById('avatarPreview').style.opacity = '1';
+                        avatarPreview.src = result.profilePictureUrl + '?t=' + new Date().getTime(); // Bust cache
+                        avatarPreview.style.opacity = '1';
                     } else {
                         alert('Upload failed: ' + result.message);
-                        document.getElementById('avatarPreview').style.opacity = '1';
+                        avatarPreview.style.opacity = '1';
                     }
                 } catch (error) {
                     console.error('Error uploading profile picture:', error);
                     alert('An error occurred during upload.');
-                    document.getElementById('avatarPreview').style.opacity = '1';
+                    avatarPreview.style.opacity = '1';
                 } finally {
                     document.getElementById('uploadSpinner').style.display = 'none';
                 }
             }
         }
     </script>
-</body>
-</html>
+}

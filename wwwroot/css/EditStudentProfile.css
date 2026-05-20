@@ -1,33 +1,40 @@
 /* ══════════════════════════════════════
-   PROFILE EDIT PAGE (Matched to Admin)
+   STUDENT PROFILE EDIT PAGE
+   Aligned with the system dark-smoky design
+   (modern-ui.css tokens: --smoky, --bone, --floral, --line, --panel)
 ══════════════════════════════════════ */
 
-.profile-card {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 1.5rem;
-    box-shadow: var(--shadow-md);
-    overflow: hidden;
-    animation: profileCardEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
+/* ── Card Entry Animation ── */
 @keyframes profileCardEnter {
     from {
         opacity: 0;
         transform: translateY(24px) scale(0.97);
     }
-
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
     }
 }
 
+/* ── Profile Card Wrapper ── */
+.profile-card {
+    background: rgba(255, 251, 244, 0.075);
+    border: 1px solid rgba(216, 207, 188, 0.14);
+    border-radius: 28px;
+    box-shadow: 0 16px 42px rgba(17, 18, 13, 0.2);
+    overflow: hidden;
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    animation: profileCardEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Profile Header Band ── */
 .profile-card-header {
-    background: linear-gradient(135deg, #0f2323 0%, #1e3a3a 100%);
+    background: linear-gradient(135deg, rgba(17, 18, 13, 0.88) 0%, rgba(86, 84, 73, 0.55) 100%);
+    border-bottom: 1px solid rgba(216, 207, 188, 0.14);
     padding: 3rem 2rem;
     text-align: center;
-    color: #fff;
+    color: #FFFBF4;
     position: relative;
 }
 
@@ -35,20 +42,22 @@
     font-weight: 800;
     margin: 0;
     font-size: 1.5rem;
+    color: #FFFBF4;
+    letter-spacing: -0.02em;
 }
 
 .profile-card-header p {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(216, 207, 188, 0.68);
     font-size: 0.85rem;
     margin: 0;
 }
 
-/* Avatar Upload */
+/* ── Avatar Upload Circle ── */
 .profile-avatar-upload {
     width: 120px;
     height: 120px;
-    background: #f1f5f9;
-    border: 4px solid var(--primary);
+    background: rgba(255, 251, 244, 0.08);
+    border: 3px solid rgba(216, 207, 188, 0.5);
     border-radius: 50%;
     margin: 0 auto 1rem auto;
     cursor: pointer;
@@ -56,17 +65,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;           /* keep image clipped to circle */
-    transition: transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 0 0 4px rgba(212, 255, 93, 0.25);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    box-shadow: 0 0 0 4px rgba(216, 207, 188, 0.12);
 }
 
 .profile-avatar-upload:hover {
     transform: scale(1.05);
-    box-shadow: 0 0 0 6px rgba(212, 255, 93, 0.4);
+    border-color: rgba(255, 251, 244, 0.72);
+    box-shadow: 0 0 0 6px rgba(216, 207, 188, 0.2), 0 16px 34px rgba(0, 0, 0, 0.28);
 }
 
-/* Image inside the upload circle */
+/* ── Avatar Image ── */
 .profile-avatar-upload img {
     width: 100%;
     height: 100%;
@@ -75,43 +85,45 @@
     display: block;
 }
 
-/* Default icon when no image */
+/* ── Avatar Default Icon ── */
 .profile-avatar-upload .material-symbols-outlined#avatarIcon {
     font-size: 3rem;
-    color: var(--text-muted);
+    color: rgba(216, 207, 188, 0.68);
 }
 
+/* ── Camera Overlay on Hover ── */
 .avatar-overlay {
     position: absolute;
-    bottom: 4px;
-    right: 4px;
-    background: var(--accent-dark);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(17, 18, 13, 0.72);
+    color: #FFFBF4;
+    padding: 6px;
+    opacity: 0;
+    transition: opacity 0.2s;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid #fff;
-    z-index: 2;
 }
 
 .avatar-overlay .material-symbols-outlined {
-    font-size: 0.85rem;
-    color: #fff;
+    font-size: 1.1rem;
+    color: #FFFBF4;
 }
 
-/* Form Styling */
+/* ── Form Card Body ── */
 .profile-card-body {
     padding: 2.5rem;
 }
 
+/* ── Section Label Divider ── */
 .form-section {
     font-size: 0.75rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    color: rgba(216, 207, 188, 0.68);
     margin-bottom: 1rem;
     margin-top: 2rem;
     display: flex;
@@ -123,49 +135,70 @@
     content: '';
     flex: 1;
     height: 1px;
-    background: var(--border);
+    background: rgba(216, 207, 188, 0.14);
 }
 
+/* ── Field Label ── */
 .field-label {
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--text-muted);
+    color: rgba(216, 207, 188, 0.68);
     margin-bottom: 0.4rem;
     display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
+/* ── Field Input (student profile page) ── */
 .field-input {
     width: 100%;
-    height: 45px;
+    height: 48px;
     padding: 0 1rem;
-    background: #f8fafc;
-    border: 1.5px solid var(--border);
-    border-radius: 0.6rem;
+    background: rgba(255, 251, 244, 0.07);
+    border: 1px solid rgba(216, 207, 188, 0.14);
+    border-radius: 16px;
     font-size: 0.9rem;
-    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    color: #FFFBF4;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     outline: none;
+    min-height: 48px;
+    box-shadow: none;
+}
+
+.field-input::placeholder {
+    color: rgba(216, 207, 188, 0.46);
 }
 
 .field-input:focus {
-    border-color: #d4ff5d;
-    box-shadow: 0 0 0 3px rgba(212, 255, 93, 0.22);
-    background: #fff;
+    border-color: rgba(255, 251, 244, 0.42);
+    box-shadow: 0 0 0 4px rgba(216, 207, 188, 0.12);
+    background: rgba(255, 251, 244, 0.10);
 }
 
+.field-input:disabled,
+.field-input[readonly] {
+    background: rgba(255, 251, 244, 0.04);
+    color: rgba(216, 207, 188, 0.46);
+    cursor: not-allowed;
+    border-color: rgba(216, 207, 188, 0.08);
+}
+
+/* ── Save Button ── */
 .btn-save {
-    background: #d4ff5d;
-    color: var(--accent-dark);
+    background: #FFFBF4;
+    color: #11120D;
     font-weight: 800;
-    border: none;
+    border: 1px solid rgba(255, 251, 244, 0.72);
     padding: 0.8rem 2rem;
     border-radius: 9999px;
     transition: filter 0.2s, transform 0.18s, box-shadow 0.2s;
-    box-shadow: 0 8px 22px -5px rgba(212, 255, 93, 0.45);
+    box-shadow: 0 18px 42px rgba(216, 207, 188, 0.18);
     cursor: pointer;
 }
 
 .btn-save:hover {
-    filter: brightness(1.06);
+    filter: brightness(0.96);
     transform: translateY(-2px);
-    box-shadow: 0 14px 32px -6px rgba(212, 255, 93, 0.55);
+    box-shadow: 0 24px 52px rgba(216, 207, 188, 0.25);
 }

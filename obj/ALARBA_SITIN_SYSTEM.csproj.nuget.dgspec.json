@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj": {}
+    "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj": {}
   },
   "projects": {
-    "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj": {
+    "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+        "projectUniqueName": "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj",
         "projectName": "ALARBA_SITIN_SYSTEM",
-        "projectPath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\ALARBA_SITIN_SYSTEM.csproj",
+        "projectPath": "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\ALARBA_SITIN_SYSTEM.csproj",
         "packagesPath": "C:\\Users\\alarb\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\obj\\",
+        "outputPath": "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\alarb\\OneDrive\\Desktop\\PROJECTS\\MVC PROJECTS\\SitInProject\\ALARBA_SITIN_SYSTEM\\NuGet.Config",
+          "C:\\Users\\alarb\\MVC Project\\LupianCCSitIn\\UcCcsSitIn\\NuGet.Config",
           "C:\\Users\\alarb\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
